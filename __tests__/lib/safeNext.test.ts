@@ -128,6 +128,16 @@ describe('safeReturnPath : tout résultat non nul reste sur le site', () => {
   });
 });
 
+/** Valeurs dont le chemin résolu n'est plus une URL valide une fois relu. */
+const RELECTURE_INVALIDE = ['/..//', '/.//[', '/x/..//:99999'];
+
+describe('safeReturnPath : relecture impossible', () => {
+  it.each(RELECTURE_INVALIDE)('%p → null, sans lever d’erreur', (raw) => {
+    expect(() => f(raw)).not.toThrow();
+    expect(f(raw)).toBeNull();
+  });
+});
+
 describe('loginThenReturnTo', () => {
   it('connexion athlète qui ramène sur l’invitation', () => {
     expect(loginThenReturnTo('/rejoindre/abc123')).toBe('/login/athlete?next=%2Frejoindre%2Fabc123');

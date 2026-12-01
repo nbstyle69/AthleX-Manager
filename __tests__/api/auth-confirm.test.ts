@@ -149,6 +149,21 @@ describe('GET /auth/confirm : lien de retour filtré', () => {
     expect(url.origin).toBe(SITE);
   });
 
+  it.each(['/..//', '/.//[', '/x/..//:99999'])(
+    'relecture impossible : %p redirige sur le site, jamais d’erreur',
+    async (valeur) => {
+      verifyOtp.mockResolvedValue({ data: SESSION, error: null });
+      for (const query of [
+        `?next=${encodeURIComponent(valeur)}`,
+        `?token_hash=abc&type=recovery&next=${encodeURIComponent(valeur)}`,
+      ]) {
+        const { url } = await call(query);
+        expect(url.origin).toBe(SITE);
+        expect(url.pathname).toBe('/update-password');
+      }
+    },
+  );
+
   it('garde un retour interne valide', async () => {
     verifyOtp.mockResolvedValue({ data: SESSION, error: null });
     const { url } = await call(`?token_hash=abc&type=email&next=${encodeURIComponent('/compte?x=1')}`);
