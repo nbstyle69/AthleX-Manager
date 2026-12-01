@@ -14,7 +14,7 @@ jest.mock('@supabase/ssr', () => ({
 }));
 
 import { GET } from '../../app/auth/confirm/route';
-import { safeNext, recoveryErrorFrom } from '../../lib/auth/recovery';
+import { recoveryErrorFrom } from '../../lib/auth/recovery';
 
 const SITE = 'https://athlexapp.eu';
 
@@ -105,14 +105,70 @@ describe('GET /auth/confirm', () => {
   });
 });
 
-describe('safeNext', () => {
-  it('garde un chemin du site, rejette tout le reste', () => {
-    expect(safeNext('/update-password')).toBe('/update-password');
-    expect(safeNext(`${SITE}/update-password?lang=en`)).toBe('/update-password?lang=en');
-    expect(safeNext(null)).toBe('/update-password');
-    expect(safeNext('//exemple-pirate.tld')).toBe('/update-password');
-    expect(safeNext('https://exemple-pirate.tld/vol')).toBe('/update-password');
-    expect(safeNext('athlex://update-password')).toBe('/update-password');
+describe('GET /auth/confirm : lien de retour filtré', () => {
+  const PIEGES = [
+    '/\t/evil.example',
+    '/\n/evil.example',
+    '/\r/evil.example',
+    '//evil.example',
+    '/\\evil.example',
+    'https://evil.example/x',
+    'javascript:alert(1)',
+    '/login',
+    '/.//evil.example',
+    '/..//evil.example',
+    '/x/..//evil.example',
+    '/%2e//evil.example',
+    `${SITE}//evil.example`,
+    '/compte/..//evil.example',
+  ];
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://exemple.supabase.co';
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'cle-publique';
+  });
+
+  it.each(PIEGES)('échec sans jeton : %p ne quitte pas le site', async (piege) => {
+    const { url } = await call(`?next=${encodeURIComponent(piege)}`);
+    expect(url.origin).toBe(SITE);
+    expect(url.pathname).toBe('/update-password');
+    expect(url.searchParams.get('error')).toBe('incomplete');
+    expect(verifyOtp).not.toHaveBeenCalled();
+  });
+
+  it.each(PIEGES)('succès : %p ne quitte pas le site', async (piege) => {
+    verifyOtp.mockResolvedValue({ data: SESSION, error: null });
+    const { url } = await call(`?token_hash=abc&type=recovery&next=${encodeURIComponent(piege)}`);
+    expect(url.origin).toBe(SITE);
+    expect(url.pathname).toBe('/update-password');
+  });
+
+  it.each(PIEGES)('encodé deux fois : %p reste sur le site', async (piege) => {
+    const { url } = await call(`?next=${encodeURIComponent(encodeURIComponent(piege))}`);
+    expect(url.origin).toBe(SITE);
+  });
+
+  it.each(['/..//', '/.//[', '/x/..//:99999'])(
+    'relecture impossible : %p redirige sur le site, jamais d’erreur',
+    async (valeur) => {
+      verifyOtp.mockResolvedValue({ data: SESSION, error: null });
+      for (const query of [
+        `?next=${encodeURIComponent(valeur)}`,
+        `?token_hash=abc&type=recovery&next=${encodeURIComponent(valeur)}`,
+      ]) {
+        const { url } = await call(query);
+        expect(url.origin).toBe(SITE);
+        expect(url.pathname).toBe('/update-password');
+      }
+    },
+  );
+
+  it('garde un retour interne valide', async () => {
+    verifyOtp.mockResolvedValue({ data: SESSION, error: null });
+    const { url } = await call(`?token_hash=abc&type=email&next=${encodeURIComponent('/compte?x=1')}`);
+    expect(url.pathname).toBe('/compte');
+    expect(url.searchParams.get('x')).toBe('1');
   });
 });
 

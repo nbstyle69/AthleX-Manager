@@ -7,7 +7,7 @@ import { Loader2, AlertCircle, ArrowLeft } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useLanguage } from '@/components/language-provider';
 import { postLoginPath } from '@/lib/authz/post-login';
-import { safeLoginNext } from '@/lib/auth/loginNext';
+import { safeReturnPath } from '@/lib/auth/safeNext';
 import type { BoxRole } from '@/lib/authz/coach-perimeter';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -23,7 +23,6 @@ export default function LoginForm({ audience }: { audience: Audience }) {
   const { t } = useLanguage();
   const l = t.funnel.login;
   const params = useSearchParams();
-  const next = safeLoginNext(params.get('next'));
   const [email, setEmail]       = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading]   = useState(false);
@@ -56,6 +55,7 @@ export default function LoginForm({ audience }: { audience: Audience }) {
       const json = await res.json();
       if (!json.ok) { setError(l.serverError + json.error); setLoading(false); return; }
 
+      const next = safeReturnPath(params.get('next'), window.location.origin);
       if (next) { window.location.href = next; return; }
 
       // Check role to redirect super_admin to /admin
