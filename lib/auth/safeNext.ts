@@ -10,8 +10,7 @@
  *    désigner un autre hôte ;
  * 2. sur l'URL résolue contre l'origine attendue : même origine exigée, et l'on
  *    ne rend que chemin + requête + ancre, jamais la valeur reçue ;
- * 3. sur ce qui est rendu, relu contre la même origine : même origine et même
- *    chemin exigés.
+ * 3. sur ce qui est rendu, relu contre la même origine : même origine exigée.
  *
  * Un retour vers la connexion ou vers `/auth/*` est refusé (boucle).
  *
@@ -37,9 +36,6 @@ export function safeReturnPath(raw: string | null | undefined, origin: string): 
     return null;
   }
   if (url.origin !== base.origin) return null;
-  // La résolution des segments « . » et « .. » peut faire naître un « // » en
-  // tête du chemin rendu, que le navigateur lirait comme un autre hôte.
-  if (url.pathname.startsWith('//')) return null;
 
   let path = url.pathname;
   try {
@@ -52,8 +48,10 @@ export function safeReturnPath(raw: string | null | undefined, origin: string): 
     return null;
   }
 
-  // Ce qui est rendu est relu comme le relira l'appelant : il doit désigner
-  // exactement le même chemin du même site.
+  // Garantie du filtre : ce que le navigateur fera de la valeur rendue reste
+  // sur ce site. La valeur est relue comme la relira l'appelant (la résolution
+  // des segments « . » et « .. » peut faire naître un « // » de tête, lu comme
+  // un autre hôte). L'appelant ne doit jamais décoder la valeur rendue.
   const rendu = `${url.pathname}${url.search}${url.hash}`;
   let relu: URL;
   try {
@@ -61,7 +59,7 @@ export function safeReturnPath(raw: string | null | undefined, origin: string): 
   } catch {
     return null;
   }
-  if (relu.origin !== base.origin || relu.pathname !== url.pathname) return null;
+  if (relu.origin !== base.origin) return null;
 
   return rendu;
 }
