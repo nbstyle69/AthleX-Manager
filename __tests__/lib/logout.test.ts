@@ -26,7 +26,8 @@ import { logout } from '@/lib/auth/logout';
 
 describe('POST /api/auth/clear-session', () => {
   it('efface les deux cookies de session du serveur', async () => {
-    const res = (await clearSession()) as unknown as Response;
+    const sansCookie = { cookies: { get: () => undefined } } as any;
+    const res = (await clearSession(sansCookie)) as unknown as Response;
     const cookies = res.headers.getSetCookie();
 
     for (const name of ['sb-access-token', 'sb-refresh-token']) {
