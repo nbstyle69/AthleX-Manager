@@ -4,9 +4,10 @@ import { NextResponse, type NextRequest } from 'next/server';
 import {
   isConfirmType,
   recoveryErrorFrom,
-  safeNext,
+  RECOVERY_DEFAULT_NEXT,
   type RecoveryError,
 } from '@/lib/auth/recovery';
+import { safeReturnPath } from '@/lib/auth/safeNext';
 
 /**
  * Atterrissage des liens d'e-mail Supabase, vérifiés côté serveur.
@@ -36,7 +37,8 @@ export async function GET(request: NextRequest) {
   const type = params.get('type');
   // L'origine acceptée est celle qui sert la route : le domaine public en
   // production, l'URL de preview quand le lien est testé sur une preview.
-  const next = safeNext(params.get('next'), here.origin);
+  // Filtré avant tout usage : l'échec comme le succès redirigent vers `next`.
+  const next = safeReturnPath(params.get('next'), here.origin) ?? RECOVERY_DEFAULT_NEXT;
 
   if (!tokenHash || !isConfirmType(type)) {
     return failure(request, next, 'incomplete');

@@ -9,8 +9,6 @@
  * état local.
  */
 
-import { SITE_URL } from '@/lib/site-url';
-
 /** Types de jeton qu'un lien d'e-mail AthleX peut porter vers cette route. */
 export const CONFIRM_TYPES = ['recovery', 'email', 'invite', 'magiclink'] as const;
 export type ConfirmType = (typeof CONFIRM_TYPES)[number];
@@ -38,30 +36,8 @@ export function recoveryErrorFrom(message?: string | null): RecoveryError {
   return 'invalid';
 }
 
-const DEFAULT_NEXT = '/update-password';
-
 /**
- * Destination après vérification, ramenée à un chemin de ce site.
- *
- * Le template d'e-mail est partagé par le web et l'application mobile : chacun
- * passe son `redirectTo`, donc la valeur arrive ici en absolu. On n'en garde
- * que le chemin, et seulement si l'origine est la nôtre — un `next` étranger
- * recopié tel quel ferait de cette route un redirecteur ouvert, avec une
- * session fraîche dans les cookies.
+ * Destination par défaut après vérification d'un lien, quand `next` manque ou
+ * est refusé par le filtre des liens de retour (`lib/auth/safeNext.ts`).
  */
-export function safeNext(next: string | null, origin: string = SITE_URL): string {
-  if (!next) return DEFAULT_NEXT;
-  let path = next;
-  if (/^https?:\/\//i.test(next)) {
-    try {
-      const url = new URL(next);
-      if (url.origin !== new URL(origin).origin) return DEFAULT_NEXT;
-      path = `${url.pathname}${url.search}`;
-    } catch {
-      return DEFAULT_NEXT;
-    }
-  }
-  // `//host` et `/\host` sont des URL protocol-relative, pas des chemins.
-  if (!path.startsWith('/') || path.startsWith('//') || path.startsWith('/\\')) return DEFAULT_NEXT;
-  return path;
-}
+export const RECOVERY_DEFAULT_NEXT = '/update-password';
