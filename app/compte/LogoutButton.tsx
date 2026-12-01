@@ -2,20 +2,14 @@
 
 import { useState } from 'react';
 import { LogOut, Loader2 } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
+import { logout } from '@/lib/auth/logout';
 
 export default function LogoutButton() {
   const [loading, setLoading] = useState(false);
 
   async function handleLogout() {
     setLoading(true);
-    try {
-      const supabase = createClient();
-      await supabase.auth.signOut();
-      await fetch('/api/auth/clear-session', { method: 'POST' });
-    } finally {
-      window.location.href = '/login';
-    }
+    await logout();
   }
 
   return (
