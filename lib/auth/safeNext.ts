@@ -9,7 +9,9 @@
  *    ou les réinterprète, et qu'une valeur d'apparence interne peut alors
  *    désigner un autre hôte ;
  * 2. sur l'URL résolue contre l'origine attendue : même origine exigée, et l'on
- *    ne rend que chemin + requête + ancre, jamais la valeur reçue.
+ *    ne rend que chemin + requête + ancre, jamais la valeur reçue ;
+ * 3. sur ce qui est rendu, relu contre la même origine : même origine et même
+ *    chemin exigés.
  *
  * Un retour vers la connexion ou vers `/auth/*` est refusé (boucle).
  *
@@ -35,6 +37,9 @@ export function safeReturnPath(raw: string | null | undefined, origin: string): 
     return null;
   }
   if (url.origin !== base.origin) return null;
+  // La résolution des segments « . » et « .. » peut faire naître un « // » en
+  // tête du chemin rendu, que le navigateur lirait comme un autre hôte.
+  if (url.pathname.startsWith('//')) return null;
 
   let path = url.pathname;
   try {
@@ -47,5 +52,16 @@ export function safeReturnPath(raw: string | null | undefined, origin: string): 
     return null;
   }
 
-  return `${url.pathname}${url.search}${url.hash}`;
+  // Ce qui est rendu est relu comme le relira l'appelant : il doit désigner
+  // exactement le même chemin du même site.
+  const rendu = `${url.pathname}${url.search}${url.hash}`;
+  let relu: URL;
+  try {
+    relu = new URL(rendu, base);
+  } catch {
+    return null;
+  }
+  if (relu.origin !== base.origin || relu.pathname !== url.pathname) return null;
+
+  return rendu;
 }

@@ -10,29 +10,69 @@ function resteSurLeSite(rendu: string | null): boolean {
   return rendu === null || new URL(rendu, SITE).origin === SITE;
 }
 
+const ACCEPTES: [string, string][] = [
+  ['/rejoindre/abc123', '/rejoindre/abc123'],
+  ['/compte', '/compte'],
+  ['/compte/creer-ma-box', '/compte/creer-ma-box'],
+  ['/pricing?box_id=b1', '/pricing?box_id=b1'],
+  ['/pricing/manage?box_id=b1', '/pricing/manage?box_id=b1'],
+  ['/update-password', '/update-password'],
+  ['/compte#abonnement', '/compte#abonnement'],
+  // Le redirectTo absolu des modèles d'e-mail : réduit à son chemin.
+  [`${SITE}/update-password?lang=en`, '/update-password?lang=en'],
+];
+
+const CTRL = ['\t', '\n', '\r', '\u0000', '\u007f'];
+const AVEC_CONTROLE = CTRL.flatMap((c) => [`/${c}/evil.example`, `${c}//evil.example`, `/com${c}pte`]);
+
+/** Valeurs dont la résolution des segments « . » et « .. » fait naître « // ». */
+const SEGMENTS_POINT = [
+  '/.//evil.example',
+  '/..//evil.example',
+  '/x/..//evil.example',
+  '/%2e//evil.example',
+  `${SITE}//evil.example`,
+  '/compte/..//evil.example',
+];
+
+const REFUSES: [string, string][] = [
+  ['« // » vers un autre hôte', '//evil.example/x'],
+  ['« // » même vers ce site', '//athlexapp.eu/compte'],
+  ['barre inversée en tête', '/\\evil.example/x'],
+  ['barre inversée ailleurs', '/compte\\x'],
+  ['schéma https: sans //', 'https:evil.example'],
+  ['URL d’une autre origine', 'https://evil.example/x'],
+  ['hôte qui commence comme le nôtre', 'https://athlexapp.eu.evil.example/x'],
+  ['autre port', 'https://athlexapp.eu:8443/compte'],
+  ['http au lieu de https', 'http://athlexapp.eu/compte'],
+  ['javascript:', 'javascript:alert(1)'],
+  ['data:', 'data:text/html,x'],
+  ['schéma de l’app', 'athlex://update-password'],
+  ['chemin relatif', 'rejoindre/abc'],
+  ['retour vers la connexion', '/login'],
+  ['retour vers une page de connexion', '/login/athlete?next=/compte'],
+  ['retour vers la connexion, casse changée', '/LOGIN'],
+  ['retour vers la connexion, encodé', '/%6Cogin'],
+  ['retour vers la connexion, absolu', `${SITE}/login/box`],
+  ['retour vers /auth/*', '/auth/confirm?type=recovery'],
+  ...SEGMENTS_POINT.map((v): [string, string] => [`segments « . » qui font naître « // » : ${v}`, v]),
+];
+
 describe('safeReturnPath : retours acceptés', () => {
-  it.each([
-    ['/rejoindre/abc123', '/rejoindre/abc123'],
-    ['/compte', '/compte'],
-    ['/compte/creer-ma-box', '/compte/creer-ma-box'],
-    ['/pricing?box_id=b1', '/pricing?box_id=b1'],
-    ['/pricing/manage?box_id=b1', '/pricing/manage?box_id=b1'],
-    ['/update-password', '/update-password'],
-    ['/compte#abonnement', '/compte#abonnement'],
-    // Le redirectTo absolu des modèles d'e-mail : réduit à son chemin.
-    [`${SITE}/update-password?lang=en`, '/update-password?lang=en'],
-  ])('%p → %p', (raw, attendu) => {
+  it.each(ACCEPTES)('%p → %p', (raw, attendu) => {
     expect(f(raw)).toBe(attendu);
   });
 
   it('suit l’origine passée (preview, développement local)', () => {
     expect(safeReturnPath('http://localhost:3000/compte', 'http://localhost:3000')).toBe('/compte');
   });
+
+  it('un « .. » qui revient sur le site peut être accepté, jamais hors du site', () => {
+    expect(resteSurLeSite(f('/compte/../compte'))).toBe(true);
+  });
 });
 
 describe('safeReturnPath : retours refusés', () => {
-  const CTRL = ['\t', '\n', '\r', '\u0000', '\u007f'];
-
   it.each([null, ''])('valeur vide %p', (raw) => {
     expect(f(raw)).toBeNull();
   });
@@ -46,27 +86,7 @@ describe('safeReturnPath : retours refusés', () => {
     },
   );
 
-  it.each([
-    ['« // » vers un autre hôte', '//evil.example/x'],
-    ['« // » même vers ce site', '//athlexapp.eu/compte'],
-    ['barre inversée en tête', '/\\evil.example/x'],
-    ['barre inversée ailleurs', '/compte\\x'],
-    ['schéma https: sans //', 'https:evil.example'],
-    ['URL d’une autre origine', 'https://evil.example/x'],
-    ['hôte qui commence comme le nôtre', 'https://athlexapp.eu.evil.example/x'],
-    ['autre port', 'https://athlexapp.eu:8443/compte'],
-    ['http au lieu de https', 'http://athlexapp.eu/compte'],
-    ['javascript:', 'javascript:alert(1)'],
-    ['data:', 'data:text/html,x'],
-    ['schéma de l’app', 'athlex://update-password'],
-    ['chemin relatif', 'rejoindre/abc'],
-    ['retour vers la connexion', '/login'],
-    ['retour vers une page de connexion', '/login/athlete?next=/compte'],
-    ['retour vers la connexion, casse changée', '/LOGIN'],
-    ['retour vers la connexion, encodé', '/%6Cogin'],
-    ['retour vers la connexion, absolu', `${SITE}/login/box`],
-    ['retour vers /auth/*', '/auth/confirm?type=recovery'],
-  ])('%s', (_nom, raw) => {
+  it.each(REFUSES)('%s', (_nom, raw) => {
     expect(f(raw)).toBeNull();
   });
 
@@ -81,6 +101,31 @@ describe('safeReturnPath : retours refusés', () => {
       }
     },
   );
+
+  // Reçue encore encodée (une fois de plus que ce que décode `searchParams`).
+  it.each(SEGMENTS_POINT)('segments « . » encodés une fois : %p reste sur le site', (raw) => {
+    expect(resteSurLeSite(f(encodeURIComponent(raw)))).toBe(true);
+  });
+});
+
+describe('safeReturnPath : tout résultat non nul reste sur le site', () => {
+  const TOUTES = [
+    ...ACCEPTES.map(([raw]) => raw),
+    ...REFUSES.map(([, raw]) => raw),
+    ...AVEC_CONTROLE,
+    ...SEGMENTS_POINT.map((v) => encodeURIComponent(v)),
+    ...CTRL.map((c) => `/${encodeURIComponent(c)}/evil.example`),
+    '/compte/../compte',
+  ];
+
+  it.each(TOUTES.map((v) => [JSON.stringify(v), v]))('%s', (_nom, raw) => {
+    const rendu = f(raw);
+    if (rendu !== null) {
+      expect(new URL(rendu, SITE).origin).toBe(SITE);
+      expect(rendu.startsWith('/')).toBe(true);
+      expect(rendu.startsWith('//')).toBe(false);
+    }
+  });
 });
 
 describe('loginThenReturnTo', () => {
@@ -88,7 +133,7 @@ describe('loginThenReturnTo', () => {
     expect(loginThenReturnTo('/rejoindre/abc123')).toBe('/login/athlete?next=%2Frejoindre%2Fabc123');
   });
 
-  it.each(['//evil.example', '/\t/evil.example', 'https://evil.example', '/login'])(
+  it.each(['//evil.example', '/\t/evil.example', 'https://evil.example', '/login', '/.//evil.example'])(
     '%p ne devient jamais un retour',
     (raw) => {
       expect(loginThenReturnTo(raw)).toBe('/login/athlete');

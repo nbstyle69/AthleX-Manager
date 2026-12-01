@@ -115,6 +115,12 @@ describe('GET /auth/confirm : lien de retour filtré', () => {
     'https://evil.example/x',
     'javascript:alert(1)',
     '/login',
+    '/.//evil.example',
+    '/..//evil.example',
+    '/x/..//evil.example',
+    '/%2e//evil.example',
+    `${SITE}//evil.example`,
+    '/compte/..//evil.example',
   ];
 
   beforeEach(() => {
