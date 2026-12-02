@@ -2,6 +2,7 @@ import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import { cache } from 'react';
 import { boxAccessState } from '@/lib/boxAccess';
+import { boxHint } from '@/lib/auth/destination';
 
 const SUPABASE_URL     = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
@@ -109,37 +110,48 @@ export async function getAdminBoxes(
   return (data ?? []) as BoxRow[];
 }
 
-/**
- * Où mène « l'accueil » pour l'appelant, décidé par son titre réel.
- *
- * Le titre sort de `get_my_admin_boxes()` — la même source que les routes
- * argent — et pas d'une déduction côté client : un lien d'accueil qui devine
- * le rôle envoie l'athlète sur l'écran du gérant, ce qui était le défaut.
- *
- * gérant/co-gérant → `/` · coach → `/wods` · adhérent connecté → `/compte` ·
- * visiteur → `/landing`.
- */
-export async function resolveHomeHref(): Promise<string> {
-  const user = await getServerUser();
-  if (!user) return '/landing';
-  const supabase = await createClient();
-  const boxes = await getAdminBoxes(supabase);
-  if (boxes.some((b) => b.my_role === 'owner')) return '/';
-  if (boxes.length > 0) return '/wods';
-  return '/compte';
-}
+export type MyDestination = { destination: string; box_id: string | null; box_role: BoxRole | null };
+
+/** Options du cookie de box active, partagées par le sélecteur et la route de destination. */
+export const ACTIVE_BOX_COOKIE_OPTIONS = {
+  // Pas httpOnly : le résolveur client (getMyBox) le lit. La valeur n'est qu'un
+  // identifiant de box, revalidé côté serveur à chaque lecture.
+  httpOnly: false,
+  sameSite: 'lax' as const,
+  path: '/',
+  maxAge: 60 * 60 * 24 * 365,
+};
 
 /**
- * The currently-active box for the dashboard. Resolves the `active_box_id`
- * cookie against the set of boxes the user is authorized to administrate
- * (rejecting a forged/stale cookie to prevent IDOR), and falls back to the
- * first box otherwise. Returns null when the user administrates no box.
+ * Destination de l'appelant et box retenue, décidées par la base
+ * (`get_my_destination`), avec le cookie de box active comme simple indice :
+ * la fonction ne le suit que s'il désigne une box du titre retenu.
+ */
+export const getMyDestination = cache(async (): Promise<MyDestination> => {
+  const supabase = await createClient();
+  const hint = boxHint((await cookies()).get(ACTIVE_BOX_COOKIE)?.value);
+  const { data, error } = await supabase.rpc('get_my_destination', { p_box_hint: hint });
+  if (error) throw new Error(`get_my_destination a échoué : ${error.message}`);
+  const row = (Array.isArray(data) ? data[0] : data) as MyDestination | undefined;
+  return row ?? { destination: 'compte', box_id: null, box_role: null };
+});
+
+/**
+ * The currently-active box for the dashboard: celle que rend
+ * `get_my_destination` (un gérant de A et coach de B est sur A, même si le
+ * cookie désigne B). Sans box rendue (compte admin qui gère aussi une box), le
+ * cookie revalidé contre les box administrées, sinon la plus ancienne.
+ * Returns null when the user administrates no box.
  */
 export async function getActiveBox(
   supabase: Awaited<ReturnType<typeof createClient>>,
 ): Promise<BoxRow | null> {
   const boxes = await getAdminBoxes(supabase);
   if (boxes.length === 0) return null;
+
+  const { box_id } = await getMyDestination();
+  const chosen = box_id ? boxes.find((b) => b.id === box_id) : undefined;
+  if (chosen) return chosen;
 
   const cookieStore = await cookies();
   const wanted = cookieStore.get(ACTIVE_BOX_COOKIE)?.value;

@@ -10,7 +10,7 @@ import { useTheme } from '@/components/ThemeProvider';
 import BoxSwitcher, { type SwitcherBox } from '@/components/layout/BoxSwitcher';
 import MobileNavBar, { useMobileMenu } from '@/components/layout/MobileNavBar';
 import { COACH_HREFS } from '@/lib/authz/coach-perimeter';
-import { ATHLETE_HOME } from '@/lib/authz/post-login';
+import { ATHLETE_HOME } from '@/lib/auth/destination';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 
