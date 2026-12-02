@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ArrowLeft, Building2 } from 'lucide-react';
 import { createClient, getAdminBoxes, getServerUser } from '@/lib/supabase/server';
+import { loginThenReturnTo } from '@/lib/auth/loginNext';
 import CreateBoxForm from './CreateBoxForm';
 
 export const dynamic = 'force-dynamic';
@@ -16,7 +17,7 @@ export const dynamic = 'force-dynamic';
  */
 export default async function CreateMyBoxPage() {
   const user = await getServerUser();
-  if (!user) redirect('/login/athlete?next=/compte/creer-ma-box');
+  if (!user) redirect(loginThenReturnTo('/compte/creer-ma-box'));
 
   const supabase = await createClient();
   const boxes = await getAdminBoxes(supabase);

@@ -139,14 +139,14 @@ describe('safeReturnPath : relecture impossible', () => {
 });
 
 describe('loginThenReturnTo', () => {
-  it('connexion athlète qui ramène sur l’invitation', () => {
-    expect(loginThenReturnTo('/rejoindre/abc123')).toBe('/login/athlete?next=%2Frejoindre%2Fabc123');
+  it('connexion qui ramène sur l’invitation', () => {
+    expect(loginThenReturnTo('/rejoindre/abc123')).toBe('/login?next=%2Frejoindre%2Fabc123');
   });
 
   it.each(['//evil.example', '/\t/evil.example', 'https://evil.example', '/login', '/.//evil.example'])(
     '%p ne devient jamais un retour',
     (raw) => {
-      expect(loginThenReturnTo(raw)).toBe('/login/athlete');
+      expect(loginThenReturnTo(raw)).toBe('/login');
     },
   );
 });

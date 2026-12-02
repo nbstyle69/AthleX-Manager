@@ -179,4 +179,28 @@ describe('recoveryErrorFrom', () => {
     expect(recoveryErrorFrom('unexpected_failure')).toBe('invalid');
     expect(recoveryErrorFrom(undefined)).toBe('invalid');
   });
+
+  it.each(['email', 'magiclink'])('%s sans next : destination calculée par la base', async (type) => {
+    verifyOtp.mockResolvedValue({ data: SESSION, error: null });
+    const { url } = await call(`?token_hash=abc&type=${type}`);
+    expect(url.pathname).toBe('/auth/destination');
+    expect(url.search).toBe('');
+  });
+
+  it.each(['recovery', 'invite'])('%s sans next : page de mot de passe', async (type) => {
+    verifyOtp.mockResolvedValue({ data: SESSION, error: null });
+    expect((await call(`?token_hash=abc&type=${type}`)).url.pathname).toBe('/update-password');
+  });
+
+  it('email avec un next valide : le next passe avant la destination', async () => {
+    verifyOtp.mockResolvedValue({ data: SESSION, error: null });
+    expect((await call('?token_hash=abc&type=email&next=/compte')).url.pathname).toBe('/compte');
+  });
+
+  it('email en échec sans next : l’erreur s’affiche sur la page de mot de passe', async () => {
+    verifyOtp.mockResolvedValue({ data: null, error: { message: 'Token has expired' } });
+    const { url } = await call('?token_hash=abc&type=email');
+    expect(url.pathname).toBe('/update-password');
+    expect(url.searchParams.get('error')).toBe('expired');
+  });
 });
