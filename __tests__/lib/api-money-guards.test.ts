@@ -59,7 +59,6 @@ const CLASSIFICATION: Record<string, Classe> = {
   'admin/volume-caps': 'platform_admin',
   'auth/browser-session': 'auth',
   'auth/clear-session': 'auth',
-  'auth/login': 'auth',
   'auth/set-session': 'auth',
   'auth/signup': 'auth',
   'box-export': 'owner_admin',
