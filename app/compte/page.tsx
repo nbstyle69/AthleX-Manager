@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { createClient, createServiceClient, getAdminBoxes, getServerUser } from '@/lib/supabase/server';
+import { createClient, createServiceClient, getAdminBoxes, getMyDestination, getServerUser } from '@/lib/supabase/server';
+import { DESTINATION_ROUTE } from '@/lib/auth/destination';
 import { CreditCard, Ticket, Dumbbell, CalendarClock, Search, Building2 } from 'lucide-react';
 import AccountProfileForm from './AccountProfileForm';
 import ManageSubscription from './ManageSubscription';
@@ -78,10 +79,15 @@ export default async function AccountPage() {
   // vient de la session auth, qui le porte déjà.
   const { data: profileRows } = await supabase.rpc('get_my_profile');
   // Ce que ce compte administre déjà : décide si on propose « Créer ma box »
-  // ou « Gérer ma box ». C'est le seul chemin d'un athlète vers le rôle de
+  // ou « Mon Manager ». C'est le seul chemin d'un athlète vers le rôle de
   // gérant (issue #342) : le tunnel d'inscription refuse un compte existant.
   const adminBoxes = await getAdminBoxes(supabase);
   const ownsBox = adminBoxes.some((b) => b.my_role === 'owner');
+  // « Mon Manager » : pour tout compte que la base envoie au Manager, gérant
+  // comme coach. Le lien passe par la route de destination, qui choisit la
+  // page et la box.
+  const { destination } = await getMyDestination();
+  const hasManager = destination === 'manager_owner' || destination === 'manager_coach';
   const profile = ((profileRows ?? []) as ProfileRow[])[0] ?? null;
 
   // Son propre abonnement : les colonnes nominatives (plan_id, subscription_*,
@@ -254,27 +260,35 @@ export default async function AccountPage() {
         )}
       </section>
 
-      {/* Ma box : le chemin par lequel un athlète devient gérant */}
-      <section className="bg-[#111] border border-white/[0.06] rounded-2xl p-6" data-testid="section-ma-box">
-        <h2 className="text-base font-black text-white mb-4 flex items-center gap-2">
-          <Building2 size={18} className="text-emerald-400" /> Ma box
-        </h2>
-        {ownsBox ? (
-          <div className="space-y-3">
-            <p className="text-sm text-gray-500">Tu gères {adminBoxes.length > 1 ? 'des box' : `la box ${adminBoxes[0]?.name ?? ''}`}.</p>
-            <Link href="/" className="inline-flex items-center gap-2 bg-white hover:bg-gray-100 text-[#0A0A0A] text-sm font-bold px-4 py-2.5 rounded-xl transition-colors" data-testid="gerer-ma-box">
-              <Building2 size={15} /> Gérer ma box
-            </Link>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            <p className="text-sm text-gray-500">Tu gères une salle ? Crée ta box depuis ce compte : tu en deviens le gérant, ton historique d&apos;athlète reste intact.</p>
-            <Link href="/compte/creer-ma-box" className="inline-flex items-center gap-2 border border-white/20 hover:border-white/40 text-white text-sm font-bold px-4 py-2.5 rounded-xl transition-colors" data-testid="creer-ma-box-lien">
-              <Building2 size={15} /> Créer ma box
-            </Link>
-          </div>
-        )}
-      </section>
+      {/* Ma box : l'accès au Manager, et le chemin par lequel un athlète devient gérant */}
+      {(hasManager || !ownsBox) && (
+        <section className="bg-[#111] border border-white/[0.06] rounded-2xl p-6" data-testid="section-ma-box">
+          <h2 className="text-base font-black text-white mb-4 flex items-center gap-2">
+            <Building2 size={18} className="text-emerald-400" /> Ma box
+          </h2>
+          {hasManager && (
+            <div className="space-y-3">
+              <p className="text-sm text-gray-500">
+                {ownsBox
+                  ? `Tu gères ${adminBoxes.length > 1 ? 'des box' : `la box ${adminBoxes[0]?.name ?? ''}`}.`
+                  : `Tu es coach ${adminBoxes.length > 1 ? 'de plusieurs box' : `de la box ${adminBoxes[0]?.name ?? ''}`}.`}
+              </p>
+              {/* Une route serveur qui redirige : lien plein, pas de navigation client. */}
+              <a href={DESTINATION_ROUTE} className="inline-flex items-center gap-2 bg-white hover:bg-gray-100 text-[#0A0A0A] text-sm font-bold px-4 py-2.5 rounded-xl transition-colors" data-testid="mon-manager">
+                <Building2 size={15} /> Mon Manager
+              </a>
+            </div>
+          )}
+          {!ownsBox && (
+            <div className={hasManager ? 'space-y-3 mt-5' : 'space-y-3'}>
+              <p className="text-sm text-gray-500">Tu gères une salle ? Crée ta box depuis ce compte : tu en deviens le gérant, ton historique d&apos;athlète reste intact.</p>
+              <Link href="/compte/creer-ma-box" className="inline-flex items-center gap-2 border border-white/20 hover:border-white/40 text-white text-sm font-bold px-4 py-2.5 rounded-xl transition-colors" data-testid="creer-ma-box-lien">
+                <Building2 size={15} /> Créer ma box
+              </Link>
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Crédits : Drop-in & Carnet */}
       <section className="bg-[#111] border border-white/[0.06] rounded-2xl p-6">
