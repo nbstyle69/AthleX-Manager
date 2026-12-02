@@ -6,9 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { Loader2, AlertCircle, ArrowLeft } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useLanguage } from '@/components/language-provider';
-import { postLoginPath } from '@/lib/authz/post-login';
-import { safeReturnPath } from '@/lib/auth/safeNext';
-import type { BoxRole } from '@/lib/authz/coach-perimeter';
+import { destinationHref } from '@/lib/auth/destination';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 
@@ -55,24 +53,9 @@ export default function LoginForm({ audience }: { audience: Audience }) {
       const json = await res.json();
       if (!json.ok) { setError(l.serverError + json.error); setLoading(false); return; }
 
-      const next = safeReturnPath(params.get('next'), window.location.origin);
-      if (next) { window.location.href = next; return; }
-
-      // Check role to redirect super_admin to /admin
-      const { data: profile } = await supabase
-        .from('profiles').select('role').eq('id', data.user.id).single();
-      const role = profile?.role;
-      if (role === 'super_admin' || role === 'admin') {
-        window.location.href = '/admin';
-        return;
-      }
-
-      // La destination suit le titre prononcé par le serveur. Refaire « qui est
-      // staff » ici avait envoyé les coachs dans l'espace athlète : la barre
-      // latérale leur ouvrait un back-office qu'aucun lien n'atteignait.
-      const { data: boxes, error: boxesError } = await supabase.rpc('get_my_admin_boxes');
-      if (boxesError) { setError(l.serverError + boxesError.message); setLoading(false); return; }
-      window.location.href = postLoginPath((boxes ?? []) as { my_role: BoxRole }[]);
+      // La destination est calculée par le serveur, `next` compris : la route
+      // le filtre, puis demande à la base (get_my_destination).
+      window.location.href = destinationHref(params.get('next'));
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : t.funnel.common.networkError);
       setLoading(false);
