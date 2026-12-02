@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { getServerUser } from '@/lib/supabase/server';
 import { clientIp, takeToken } from '@/lib/trialRateLimit';
+import { TRIAL_DAYS, parseRequestedPlan, type PlanId } from '@/lib/plans';
 
 /**
  * Création d'une box — trois intentions, chacune nommée par `mode`.
@@ -125,8 +126,9 @@ async function ownedBoxId(supabase: Admin, userId: string): Promise<string | nul
 /**
  * Crée la box, son code d'invitation, son essai, et bascule le profil en
  * gérant. Commun aux deux intentions qui créent : compte neuf, compte connecté.
+ * Le plan est écrit dès la ligne d'essai : ses limites valent pendant l'essai.
  */
-async function createBoxFor(supabase: Admin, userId: string, f: BoxFields) {
+async function createBoxFor(supabase: Admin, userId: string, f: BoxFields, plan: PlanId) {
   let inviteCode = generateInviteCode();
   let attempts = 0;
   while (attempts < 5) {
@@ -167,27 +169,21 @@ async function createBoxFor(supabase: Admin, userId: string, f: BoxFields) {
   // Le rôle suit la box, jamais l'inverse : il n'est écrit qu'ici, après l'insert.
   await supabase.from('profiles').update({ role: 'box_owner' }).eq('id', userId);
 
-  let isEarlyAdopter = false;
-  try {
-    const { data: countData } = await supabase.rpc('get_total_box_count');
-    isEarlyAdopter = (Number(countData) || 0) <= 5;
-  } catch (_) { /* ignore */ }
-
-  const trialDays = isEarlyAdopter ? 30 : 14;
-  const trialEndsAt = new Date(Date.now() + trialDays * 24 * 60 * 60 * 1000).toISOString();
+  const trialEndsAt = new Date(Date.now() + TRIAL_DAYS * 24 * 60 * 60 * 1000).toISOString();
   await supabase.from('box_subscriptions').insert({
     box_id: box.id,
     plan_tier: 'trial',
     status: 'trialing',
     trial_ends_at: trialEndsAt,
-    is_early_adopter: isEarlyAdopter,
+    is_early_adopter: false,
+    plan,
   });
 
   return NextResponse.json({
     box_id: box.id,
     invite_code: inviteCode,
-    is_early_adopter: isEarlyAdopter,
-    trial_days: trialDays,
+    trial_days: TRIAL_DAYS,
+    plan,
   });
 }
 
@@ -217,10 +213,12 @@ export async function POST(req: NextRequest) {
       const user = await getServerUser();
       if (!user) return NextResponse.json({ error: 'Connecte-toi pour créer ta box.' }, { status: 401 });
       if (!body.box_name?.trim()) return NextResponse.json({ error: 'Nom de la box requis' }, { status: 400 });
+      const plan = parseRequestedPlan(body.plan);
+      if (!plan) return NextResponse.json({ error: 'Plan inconnu' }, { status: 400 });
 
       const existing = await ownedBoxId(supabase, user.id);
       if (existing) return NextResponse.json({ box_id: existing, already_exists: true });
-      return createBoxFor(supabase, user.id, body);
+      return createBoxFor(supabase, user.id, body, plan);
     }
 
     // ── login : ne crée plus rien ────────────────────────────────────────────
@@ -238,6 +236,9 @@ export async function POST(req: NextRequest) {
     if (!body.box_name?.trim()) {
       return NextResponse.json({ error: 'Nom de la box requis' }, { status: 400 });
     }
+    // Sans plan fourni : box. Un plan inconnu est refusé avant toute création.
+    const plan = parseRequestedPlan(body.plan);
+    if (!plan) return NextResponse.json({ error: 'Plan inconnu' }, { status: 400 });
 
     // Refus AVANT toute création : un e-mail connu ne passe plus par la
     // connexion. Le même contrôle qu'à la première étape du tunnel, refait
@@ -287,7 +288,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Erreur création profil. Réessayez.' }, { status: 500 });
     }
 
-    return createBoxFor(supabase, userId, body);
+    return createBoxFor(supabase, userId, body, plan);
   } catch (err: any) {
     console.error('create-box error:', err);
     return NextResponse.json({ error: err.message }, { status: 500 });

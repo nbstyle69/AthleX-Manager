@@ -49,7 +49,6 @@ export default function OnboardingPage() {
   const [result, setResult] = useState<{
     box_id: string;
     invite_code: string;
-    is_early_adopter: boolean;
     trial_days: number;
   } | null>(null);
 
@@ -473,19 +472,12 @@ export default function OnboardingPage() {
 
               <h2 className="text-2xl font-black mb-2">{o.doneTitle}</h2>
 
-              {result.is_early_adopter ? (
-                <div className="bg-ax-hover border border-ax-border rounded-ax-control px-4 py-3 mb-5">
-                  <p className="text-sm font-bold text-ax-text">{o.founderTitle}</p>
-                  <p className="text-xs text-ax-text-secondary mt-1">{result.trial_days}{o.founderAfter}</p>
-                </div>
-              ) : (
-                <div className="bg-ax-success-soft border border-ax-success rounded-ax-control px-4 py-3 mb-5">
-                  <p className="text-sm font-bold text-ax-success">{o.trialTitle}</p>
-                  <p className="text-xs text-ax-text-secondary mt-1">
-                    {o.trialBefore}<strong className="text-ax-text">{result.trial_days}{o.trialDays}</strong>{o.trialAfter}
-                  </p>
-                </div>
-              )}
+              <div className="bg-ax-success-soft border border-ax-success rounded-ax-control px-4 py-3 mb-5">
+                <p className="text-sm font-bold text-ax-success">{o.trialTitle}</p>
+                <p className="text-xs text-ax-text-secondary mt-1">
+                  {o.trialBefore}<strong className="text-ax-text">{result.trial_days}{o.trialDays}</strong>{o.trialAfter}
+                </p>
+              </div>
 
               <div className="bg-ax-hover border border-ax-border rounded-ax-control p-4 mb-6 text-left">
                 <p className="text-xs text-ax-text-muted font-bold uppercase tracking-wider mb-3">{o.infoTitle}</p>

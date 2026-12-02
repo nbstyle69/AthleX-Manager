@@ -279,3 +279,100 @@ describe('POST /api/stripe-webhook', () => {
     });
   });
 });
+
+
+// ── #482, lot 5 PR 2 : box_subscriptions.plan vient du prix réellement souscrit ──
+describe('plan écrit d’après le prix souscrit', () => {
+  let journal: jest.SpyInstance;
+  beforeEach(() => {
+    journal = jest.spyOn(console, 'error').mockImplementation(() => {});
+    process.env.STRIPE_PRICE_MONTHLY_ID = 'price_complet_m';
+    process.env.STRIPE_PRICE_ANNUAL_ID = 'price_complet_a';
+  });
+  afterEach(() => {
+    journal.mockRestore();
+    delete process.env.STRIPE_PRICE_MONTHLY_ID;
+    delete process.env.STRIPE_PRICE_ANNUAL_ID;
+  });
+
+  const checkout = () => mockConstructEvent.mockReturnValue({
+    type: 'checkout.session.completed',
+    data: { object: { metadata: { box_id: 'box-1' }, customer: 'cus_1', subscription: 'sub_1' } },
+  });
+  const abo = (price: any, extra: any = {}) => ({ id: 'sub_1', status: 'active', trial_end: null, items: { data: [{ current_period_end: 1800000000, price }] }, ...extra });
+  const journalPrixInconnu = () => journal.mock.calls.filter((c) => String(c[1]).includes('PRIX_INCONNU'));
+
+  it.each([
+    ['coach_monthly', 'coach'], ['coach_annual', 'coach'],
+    ['coach_plus_monthly', 'coach_plus'], ['coach_plus_annual', 'coach_plus'],
+    ['box_monthly', 'box'], ['box_annual', 'box'],
+  ])('checkout.session.completed : prix %s → plan %s, plan_tier reste « complete »', async (cle, plan) => {
+    checkout();
+    mockRetrieve.mockResolvedValue(abo({ id: `price_${cle}`, lookup_key: cle }));
+    const res = (await POST(makeReq() as any)) as any;
+    expect(res._status).toBe(200);
+    expect(currentChain.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ box_id: 'box-1', plan, plan_tier: 'complete', status: 'active' }),
+      { onConflict: 'box_id' },
+    );
+    expect(journalPrixInconnu()).toHaveLength(0);
+  });
+
+  it('checkout.session.completed : ancien « Plan Complet » → plan box', async () => {
+    checkout();
+    mockRetrieve.mockResolvedValue(abo({ id: 'price_complet_a', lookup_key: null }));
+    await POST(makeReq() as any);
+    expect(currentChain.upsert.mock.calls[0][0]).toEqual(expect.objectContaining({ plan: 'box', plan_tier: 'complete' }));
+  });
+
+  it('checkout.session.completed : prix inconnu → aucun plan écrit, journalisé, le reste de la ligne est écrit', async () => {
+    checkout();
+    mockRetrieve.mockResolvedValue(abo({ id: 'price_inconnu', lookup_key: 'autre_produit' }));
+    const res = (await POST(makeReq() as any)) as any;
+    expect(res._status).toBe(200);
+    const ecrit = currentChain.upsert.mock.calls[0][0];
+    expect(ecrit).not.toHaveProperty('plan');
+    expect(ecrit).toEqual(expect.objectContaining({ box_id: 'box-1', plan_tier: 'complete', status: 'active' }));
+    expect(journalPrixInconnu()).toHaveLength(1);
+    expect(journalPrixInconnu()[0][1]).toContain('price_inconnu');
+  });
+
+  it('customer.subscription.updated : le plan suit le prix, sur la ligne de CET abonnement seulement', async () => {
+    mockConstructEvent.mockReturnValue({
+      type: 'customer.subscription.updated',
+      data: { object: abo({ id: 'price_cp', lookup_key: 'coach_plus_monthly' }, { id: 'sub_9', customer: 'cus_1' }) },
+    });
+    const res = (await POST(makeReq() as any)) as any;
+    expect(res._status).toBe(200);
+    expect(currentChain.update).toHaveBeenCalledWith({ plan: 'coach_plus' });
+    expect(currentChain.eq).toHaveBeenCalledWith('stripe_subscription_id', 'sub_9');
+    // Le statut reste écrit sans le plan (comportement d'avant, par client).
+    expect(currentChain.update).toHaveBeenCalledWith(expect.objectContaining({ status: 'active' }));
+    expect(currentChain.update.mock.calls.filter((c: any[]) => 'plan' in c[0])).toHaveLength(1);
+  });
+
+  it('customer.subscription.updated : prix inconnu → statut écrit, plan jamais, journalisé', async () => {
+    mockConstructEvent.mockReturnValue({
+      type: 'customer.subscription.updated',
+      data: { object: abo({ id: 'price_extra_box', lookup_key: null }, { id: 'sub_9', customer: 'cus_1' }) },
+    });
+    const res = (await POST(makeReq() as any)) as any;
+    expect(res._status).toBe(200);
+    expect(currentChain.update).toHaveBeenCalledWith(expect.objectContaining({ status: 'active' }));
+    expect(currentChain.update.mock.calls.filter((c: any[]) => 'plan' in c[0])).toHaveLength(0);
+    expect(currentChain.eq).not.toHaveBeenCalledWith('stripe_subscription_id', 'sub_9');
+    expect(journalPrixInconnu()).toHaveLength(1);
+  });
+
+  it('abonnement Multi du propriétaire : aucun plan écrit sur owner_subscriptions', async () => {
+    mockConstructEvent.mockReturnValue({
+      type: 'checkout.session.completed',
+      data: { object: { metadata: { owner_subscription: '1', supabase_owner_id: 'owner-1', box_quota: '2' }, customer: 'cus_1', subscription: 'sub_m' } },
+    });
+    mockRetrieve.mockResolvedValue(abo({ id: 'price_complet_m', lookup_key: null }));
+    await POST(makeReq() as any);
+    expect(currentChain.upsert.mock.calls[0][0]).not.toHaveProperty('plan');
+    expect(currentChain.upsert.mock.calls[0][0]).toEqual(expect.objectContaining({ plan_tier: 'multi' }));
+  });
+});
+

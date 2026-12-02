@@ -84,6 +84,8 @@ const CLASSIFICATION: Record<string, Classe> = {
   'membership/payment-portal': 'self_service',
   // Décision du gérant sur une demande au comptoir : gérant ou co-gérant.
   'members/plan-change-requests/decide': 'owner_admin',
+  // #482 : plan de la box pour sa page de paiement, lu par le gérant seul.
+  'box-plan': 'primary_owner',
   'connect/onboard': 'primary_owner',
   'connect/status': 'primary_owner',
   'create-box': 'auth',

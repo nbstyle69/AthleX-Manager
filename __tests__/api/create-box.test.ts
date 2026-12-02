@@ -16,13 +16,14 @@ const makeChain = (result: any = { data: null, error: null }) => {
 
 const mockCreateUser = jest.fn();
 const mockSignIn = jest.fn();
+const mockRpc = jest.fn();
 const tables: Record<string, any> = {};
 const mockFrom = jest.fn((table: string) => tables[table] ?? makeChain());
 
 jest.mock('@supabase/supabase-js', () => ({
   createClient: jest.fn(() => ({
     from: mockFrom,
-    rpc: jest.fn().mockResolvedValue({ data: 10 }),
+    rpc: mockRpc,
     auth: { admin: { createUser: mockCreateUser }, signInWithPassword: mockSignIn },
   })),
 }));
@@ -166,6 +167,66 @@ describe('mode existing_account — l’intention est la session, pas un champ',
     const body = await res.json();
     expect(body.already_exists).toBe(true);
     expect(body.box_id).toBe('box-deja');
+    expect(tables.boxes.insert).not.toHaveBeenCalled();
+  });
+});
+
+describe('essai unique et plan (#482) — 14 jours pour toute box, plan écrit dès l’essai', () => {
+  const JOUR = 24 * 60 * 60 * 1000;
+
+  /** Crée une box par un compte connecté et rend la ligne box_subscriptions insérée. */
+  async function creer(corps: any = {}) {
+    mockGetServerUser.mockResolvedValue({ id: 'u-athlete' });
+    tables.boxes = makeChain({ data: null, error: null });
+    tables.boxes.insert = jest.fn(() => makeChain({ data: { id: 'box-neuve' }, error: null }));
+    tables.profiles = makeChain();
+    const avant = Date.now();
+    const res: any = await POST(req({ mode: 'existing_account', ...BOX, ...corps }));
+    const body = await res.json();
+    const ligne = tables.box_subscriptions.insert.mock.calls[0]?.[0];
+    return { res, body, ligne, avant };
+  }
+
+  it.each([1, 3, 5, 6, 250])('box de rang %i : essai de 14 jours, jamais 30', async (rang) => {
+    mockRpc.mockResolvedValue({ data: rang });
+    const { body, ligne, avant } = await creer();
+    const duree = new Date(ligne.trial_ends_at).getTime() - avant;
+    expect(body.trial_days).toBe(14);
+    expect(duree).toBeGreaterThanOrEqual(14 * JOUR);
+    expect(duree).toBeLessThan(14 * JOUR + 60_000);
+    expect(ligne.is_early_adopter).toBe(false);
+    expect(body.is_early_adopter).toBeUndefined();
+  });
+
+  it('le rang de la box n’est même plus lu', async () => {
+    await creer();
+    expect(mockRpc).not.toHaveBeenCalled();
+  });
+
+  it('sans plan fourni : box', async () => {
+    const { body, ligne } = await creer();
+    expect(ligne).toEqual(expect.objectContaining({ box_id: 'box-neuve', plan: 'box', plan_tier: 'trial', status: 'trialing' }));
+    expect(body.plan).toBe('box');
+  });
+
+  it.each(['coach', 'coach_plus', 'box'])('plan %s fourni : écrit dès la ligne d’essai, plan_tier inchangé', async (plan) => {
+    const { body, ligne } = await creer({ plan });
+    expect(ligne).toEqual(expect.objectContaining({ plan, plan_tier: 'trial', status: 'trialing' }));
+    expect(body.plan).toBe(plan);
+  });
+
+  it('plan inconnu : 400 avant toute création (compte connecté)', async () => {
+    const { res } = await creer({ plan: 'gold' });
+    expect(res._status).toBe(400);
+    expect(tables.boxes.insert).not.toHaveBeenCalled();
+    expect(tables.box_subscriptions.insert).not.toHaveBeenCalled();
+  });
+
+  it('plan inconnu : 400 avant toute création (compte neuf)', async () => {
+    profils(false);
+    const res: any = await POST(req({ mode: 'signup', email: 'neuf@test.local', password: 'x-y-z-1', ...BOX, plan: 'complete' }));
+    expect(res._status).toBe(400);
+    expect(mockCreateUser).not.toHaveBeenCalled();
     expect(tables.boxes.insert).not.toHaveBeenCalled();
   });
 });
