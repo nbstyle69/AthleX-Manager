@@ -7,7 +7,7 @@
 /** Chaîne PostgREST minimale : chaque table rend le résultat qu'on lui donne. */
 const makeChain = (result: any = { data: null, error: null }) => {
   const c: any = {};
-  for (const m of ['select', 'insert', 'update', 'upsert', 'eq', 'ilike', 'limit']) c[m] = jest.fn(() => c);
+  for (const m of ['select', 'insert', 'update', 'upsert', 'delete', 'eq', 'ilike', 'limit']) c[m] = jest.fn(() => c);
   c.single = jest.fn().mockResolvedValue(result);
   c.maybeSingle = jest.fn().mockResolvedValue(result);
   c.then = (resolve: Function) => Promise.resolve(result).then(resolve as any);
@@ -230,3 +230,72 @@ describe('essai unique et plan (#482) — 14 jours pour toute box, plan écrit d
     expect(tables.boxes.insert).not.toHaveBeenCalled();
   });
 });
+
+
+describe('ligne d’essai refusée par la base (#482) — aucune box ne reste', () => {
+  let journal: jest.SpyInstance;
+  beforeEach(() => { journal = jest.spyOn(console, 'error').mockImplementation(() => {}); });
+  afterEach(() => journal.mockRestore());
+
+  /** Box créée, puis insertion de la ligne d'essai refusée ; `suppression` = résultat du DELETE de compensation. */
+  async function creerAvecRefus(suppression: any = { data: null, error: null }) {
+    mockGetServerUser.mockResolvedValue({ id: 'u-athlete' });
+    tables.boxes = makeChain({ data: null, error: null });
+    tables.boxes.insert = jest.fn(() => makeChain({ data: { id: 'box-neuve' }, error: null }));
+    const chaineSuppression = makeChain(suppression);
+    tables.boxes.delete = jest.fn(() => chaineSuppression);
+    tables.profiles = makeChain();
+    tables.box_subscriptions = makeChain({ data: null, error: { code: '23514', message: 'PLAN_DESCENTE: refus de la base pour gerant@test.invalid' } });
+    const res: any = await POST(req({ mode: 'existing_account', ...BOX, plan: 'coach' }));
+    return { res, body: await res.json(), chaineSuppression };
+  }
+
+  it('la box créée par la requête est supprimée par son identifiant, et la réponse est une erreur claire', async () => {
+    const { res, body, chaineSuppression } = await creerAvecRefus();
+    expect(res._status).toBe(500);
+    expect(body.error).toBe('La création de ta box a échoué. Rien n’a été créé : réessaie dans un instant.');
+    expect(body.box_id).toBeUndefined();
+    expect(tables.boxes.delete).toHaveBeenCalledTimes(1);
+    expect(chaineSuppression.eq).toHaveBeenCalledTimes(1);
+    expect(chaineSuppression.eq).toHaveBeenCalledWith('id', 'box-neuve');
+  });
+
+  it('le rôle de gérant n’est pas posé quand la création échoue', async () => {
+    await creerAvecRefus();
+    expect(tables.profiles.update).not.toHaveBeenCalled();
+  });
+
+  it('le refus est journalisé sans donnée personnelle : étape, code, identifiant de box', async () => {
+    await creerAvecRefus();
+    const lignes = journal.mock.calls.map((c) => String(c[1]));
+    expect(lignes).toHaveLength(1);
+    expect(JSON.parse(lignes[0])).toEqual({ etape: 'box_subscriptions.insert', code: '23514', box_id: 'box-neuve' });
+    expect(lignes[0]).not.toMatch(/@|PLAN_DESCENTE|u-athlete/);
+  });
+
+  it('suppression de compensation en échec : box orpheline journalisée et nommée dans la réponse', async () => {
+    const { res, body } = await creerAvecRefus({ data: null, error: { code: '23503', message: 'violates foreign key' } });
+    expect(res._status).toBe(500);
+    expect(body.box_orpheline).toBe('box-neuve');
+    expect(body.error).toContain('n’a pas pu être annulée');
+    expect(body.error).toContain('box-neuve');
+    const lignes = journal.mock.calls.map((c) => JSON.parse(String(c[1])));
+    expect(lignes).toEqual([
+      { etape: 'box_subscriptions.insert', code: '23514', box_id: 'box-neuve' },
+      { etape: 'boxes.delete_compensation', code: '23503', box_orpheline: 'box-neuve' },
+    ]);
+    expect(tables.profiles.update).not.toHaveBeenCalled();
+  });
+
+  it('insertion acceptée : aucune suppression, rôle posé (chemin normal inchangé)', async () => {
+    mockGetServerUser.mockResolvedValue({ id: 'u-athlete' });
+    tables.boxes = makeChain({ data: null, error: null });
+    tables.boxes.insert = jest.fn(() => makeChain({ data: { id: 'box-neuve' }, error: null }));
+    tables.profiles = makeChain();
+    const res: any = await POST(req({ mode: 'existing_account', ...BOX }));
+    expect((await res.json()).box_id).toBe('box-neuve');
+    expect(tables.boxes.delete).not.toHaveBeenCalled();
+    expect(tables.profiles.update).toHaveBeenCalledWith({ role: 'box_owner' });
+  });
+});
+

@@ -166,11 +166,8 @@ async function createBoxFor(supabase: Admin, userId: string, f: BoxFields, plan:
     return NextResponse.json({ error: boxError?.message ?? 'Erreur création box' }, { status: 500 });
   }
 
-  // Le rôle suit la box, jamais l'inverse : il n'est écrit qu'ici, après l'insert.
-  await supabase.from('profiles').update({ role: 'box_owner' }).eq('id', userId);
-
   const trialEndsAt = new Date(Date.now() + TRIAL_DAYS * 24 * 60 * 60 * 1000).toISOString();
-  await supabase.from('box_subscriptions').insert({
+  const { error: subError } = await supabase.from('box_subscriptions').insert({
     box_id: box.id,
     plan_tier: 'trial',
     status: 'trialing',
@@ -178,6 +175,34 @@ async function createBoxFor(supabase: Admin, userId: string, f: BoxFields, plan:
     is_early_adopter: false,
     plan,
   });
+
+  // La base peut refuser cette ligne (#482 : gardes du plan). Une box sans
+  // ligne d'essai serait verrouillée dès sa naissance : la box que cette
+  // requête vient de créer est supprimée (par son identifiant, rien d'autre),
+  // et le rôle de gérant n'est pas posé.
+  if (subError) {
+    console.error('create-box error', JSON.stringify({
+      etape: 'box_subscriptions.insert', code: (subError as { code?: string }).code ?? null, box_id: box.id,
+    }));
+    const { error: delError } = await supabase.from('boxes').delete().eq('id', box.id);
+    if (delError) {
+      console.error('create-box error', JSON.stringify({
+        etape: 'boxes.delete_compensation', code: (delError as { code?: string }).code ?? null, box_orpheline: box.id,
+      }));
+      return NextResponse.json({
+        error: `La création de ta box a échoué et n’a pas pu être annulée. Contacte le support AthleX avec cette référence : ${box.id}`,
+        box_orpheline: box.id,
+      }, { status: 500 });
+    }
+    return NextResponse.json(
+      { error: 'La création de ta box a échoué. Rien n’a été créé : réessaie dans un instant.' },
+      { status: 500 },
+    );
+  }
+
+  // Le rôle suit la box, jamais l'inverse : il n'est écrit qu'ici, une fois la
+  // box et sa ligne d'essai en place.
+  await supabase.from('profiles').update({ role: 'box_owner' }).eq('id', userId);
 
   return NextResponse.json({
     box_id: box.id,

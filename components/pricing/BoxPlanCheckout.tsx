@@ -7,12 +7,15 @@ import { useLanguage } from '@/components/language-provider';
 import { useConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { entryRefusalFrom, entryRefusalInfo } from '@/lib/entryRefusalView';
-import { PLANS, annualBilledEuros, isPlanId, monthlyDisplayEuros, type BillingPeriod, type PlanId } from '@/lib/plans';
+import { isPlanId, monthlyDisplayEuros, type BillingPeriod, type PlanId } from '@/lib/plans';
 
 /**
  * Page de paiement d'une box (/pricing?box_id=…) : le plan RÉEL de la box et
  * son prix réel, mensuel ou annuel (#482). Le plan vient du serveur ; le
  * navigateur n'envoie que la période, jamais le plan.
+ *
+ * Nom, accroche, liste et mentions de prix : ceux des cartes de tarifs validées
+ * (Figma 272:13081). Les états d'erreur réutilisent des textes existants.
  */
 export default function BoxPlanCheckout({ boxId }: { boxId: string }) {
   const { dialog, inform } = useConfirmDialog();
@@ -33,11 +36,13 @@ export default function BoxPlanCheckout({ boxId }: { boxId: string }) {
         if (res.status === 401) { window.location.href = loginUrl; return; }
         const data = await res.json().catch(() => ({}));
         if (cancelled) return;
-        if (res.status === 403) { setLoadError(b.ownerOnly); return; }
-        if (!res.ok || !isPlanId(data.plan)) { setLoadError(b.loadError); return; }
+        if (!res.ok || !isPlanId(data.plan)) {
+          setLoadError(typeof data.error === 'string' && res.status === 403 ? data.error : t.funnel.common.networkError);
+          return;
+        }
         setPlan(data.plan);
       } catch {
-        if (!cancelled) setLoadError(b.loadError);
+        if (!cancelled) setLoadError(t.funnel.common.networkError);
       }
     })();
     return () => { cancelled = true; };
@@ -73,15 +78,12 @@ export default function BoxPlanCheckout({ boxId }: { boxId: string }) {
       <LandingHeader />
 
       <section className="pt-16 pb-8 px-6 text-center">
-        <div className="inline-flex items-center gap-2 bg-ax-hover border border-ax-border rounded-full px-4 py-1.5 text-[11px] font-extrabold uppercase tracking-widest text-ax-text mb-6">
-          <Crown size={11} /> {b.badge}
-        </div>
         {plan && (
           <>
             <h1 className="text-4xl md:text-6xl font-black leading-tight tracking-tight mb-4">
-              {b.planPrefix}{PLANS[plan].label}
+              {b.plans[plan].name}
             </h1>
-            <p className="text-lg text-ax-text-secondary max-w-xl mx-auto">{b.subtitle}</p>
+            <p className="text-lg text-ax-text-secondary max-w-xl mx-auto">{b.plans[plan].tagline}</p>
           </>
         )}
       </section>
@@ -117,7 +119,7 @@ export default function BoxPlanCheckout({ boxId }: { boxId: string }) {
                   {period === 'monthly' ? b.monthly : b.annual}
                   {period === 'annual' && (
                     <span className="text-[10px] font-extrabold bg-ax-success-soft text-ax-success border border-ax-success rounded px-1.5 py-0.5">
-                      -20%
+                      {b.annualDiscount}
                     </span>
                   )}
                 </button>
@@ -135,7 +137,7 @@ export default function BoxPlanCheckout({ boxId }: { boxId: string }) {
                     <div className="w-11 h-11 rounded-ax-card bg-ax-hover flex items-center justify-center shrink-0">
                       <Crown size={22} className="text-ax-text" />
                     </div>
-                    <h2 className="text-xl font-black">{b.planPrefix}{PLANS[plan].label}</h2>
+                    <h2 className="text-xl font-black">{b.plans[plan].name}</h2>
                   </div>
 
                   <div className="flex flex-wrap items-baseline gap-x-1 mt-6 mb-1">
@@ -143,20 +145,13 @@ export default function BoxPlanCheckout({ boxId }: { boxId: string }) {
                       {monthlyDisplayEuros(plan, billing)} €
                     </span>
                     <span className="text-lg font-bold text-ax-text-muted">{b.perMonth}</span>
-                    <span className="text-sm font-bold text-ax-text-muted ml-1">{b.ttc}</span>
                   </div>
-                  {billing === 'annual' ? (
-                    <p className="text-sm text-ax-text-muted">
-                      {b.annualBilledBefore}
-                      <span className="text-ax-text font-bold">{annualBilledEuros(plan)} €</span>
-                      {b.annualBilledAfter}
-                    </p>
-                  ) : (
-                    <p className="text-sm text-ax-text-muted">{b.noCommitment}</p>
+                  {billing === 'annual' && (
+                    <p className="text-sm text-ax-text-muted" data-testid="mention-annuelle">{b.annualBilled}</p>
                   )}
 
                   <div className="mt-8 space-y-3">
-                    {b.features[plan].map((text) => (
+                    {b.plans[plan].features.map((text) => (
                       <div key={text} className="flex items-center gap-3">
                         <div className="w-7 h-7 rounded-ax-control bg-ax-hover flex items-center justify-center shrink-0">
                           <Check size={14} className="text-ax-text" />
@@ -172,7 +167,7 @@ export default function BoxPlanCheckout({ boxId }: { boxId: string }) {
                     ) : (
                       <>
                         <CreditCard size={18} />
-                        {b.subscribeCta}
+                        {t.funnel.pricing.subscribeCta}
                         <ChevronRight size={16} />
                       </>
                     )}
@@ -180,13 +175,7 @@ export default function BoxPlanCheckout({ boxId }: { boxId: string }) {
                 </div>
               </div>
 
-              <div className="flex flex-wrap justify-center gap-5 mt-8">
-                {b.trust.map((label) => (
-                  <div key={label} className="flex items-center gap-2 text-xs text-ax-text-muted">
-                    <Check size={12} className="text-ax-text" />{label}
-                  </div>
-                ))}
-              </div>
+              <p className="text-center text-xs text-ax-text-muted mt-8">{b.reassurance}</p>
             </div>
           </section>
         </>
