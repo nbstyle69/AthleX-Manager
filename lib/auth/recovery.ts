@@ -1,3 +1,5 @@
+import { DESTINATION_ROUTE } from '@/lib/auth/destination';
+
 /**
  * Lien de récupération de mot de passe : ce que la route `/auth/confirm`
  * accepte, et ce qu'elle a le droit de dire au visiteur.
@@ -41,3 +43,12 @@ export function recoveryErrorFrom(message?: string | null): RecoveryError {
  * est refusé par le filtre des liens de retour (`lib/auth/safeNext.ts`).
  */
 export const RECOVERY_DEFAULT_NEXT = '/update-password';
+
+/**
+ * Destination après un lien vérifié sans `next` : une confirmation d'e-mail ou
+ * un lien de connexion mène à la destination calculée par la base ; un lien de
+ * récupération (et une invitation) garde la page de mot de passe.
+ */
+export function confirmDefaultNext(type: ConfirmType): string {
+  return type === 'email' || type === 'magiclink' ? DESTINATION_ROUTE : RECOVERY_DEFAULT_NEXT;
+}

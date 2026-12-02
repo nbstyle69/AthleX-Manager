@@ -1,4 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { safeReturnPath } from '@/lib/auth/safeNext';
+
+/** Anciennes pages de connexion (#483) : redirection permanente vers /login, requête gardée. */
+const OLD_LOGIN_PAGES = new Set(['/login/athlete', '/login/box']);
 
 function isTokenValid(token: string): boolean {
   try {
@@ -16,7 +20,11 @@ function isTokenValid(token: string): boolean {
 }
 
 export async function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
+
+  if (OLD_LOGIN_PAGES.has(pathname)) {
+    return NextResponse.redirect(new URL(`/login${search}`, request.url), 308);
+  }
 
   if (pathname.startsWith('/api/') || pathname.startsWith('/auth/confirm') || pathname === '/auth/destination' || pathname.startsWith('/landing') || pathname === '/athletes' || pathname === '/coachs' || pathname.startsWith('/signup') || pathname.startsWith('/reset-password') || pathname.startsWith('/update-password') || pathname.startsWith('/email-confirme') || pathname.startsWith('/rejoindre/') || pathname.startsWith('/classement') || pathname.startsWith('/privacy') || pathname === '/box' || pathname.startsWith('/box/') || pathname.startsWith('/pricing') || pathname.startsWith('/.well-known')) {
     return NextResponse.next();
@@ -38,10 +46,15 @@ export async function middleware(request: NextRequest) {
   }
 
   if (!tokenOk) {
-    // Unauthenticated visitors landing on the root see the public landing page,
-    // not the owner login. Everything else stays gated behind /login.
-    const target = pathname === '/' ? '/landing' : '/login';
-    const res = NextResponse.redirect(new URL(target, request.url));
+    // Unauthenticated visitors landing on the root see the public landing page.
+    // Everything else stays gated behind /login, qui ramène à la page demandée
+    // (filtrée : seul un chemin de ce site est transmis).
+    const target = new URL(pathname === '/' ? '/landing' : '/login', request.url);
+    if (pathname !== '/') {
+      const next = safeReturnPath(`${pathname}${search}`, request.nextUrl.origin);
+      if (next) target.searchParams.set('next', next);
+    }
+    const res = NextResponse.redirect(target);
     res.cookies.delete('sb-access-token');
     res.cookies.delete('sb-refresh-token');
     return res;

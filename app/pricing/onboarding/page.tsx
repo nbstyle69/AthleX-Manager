@@ -163,7 +163,7 @@ export default function OnboardingPage() {
                   et crée sa box depuis son espace. */}
               <p className="text-xs text-ax-text-muted mb-6">
                 {o.alreadyHaveAccount}{' '}
-                <Link href="/login/box?next=/compte" className="text-ax-text font-bold underline" data-testid="tunnel-se-connecter">
+                <Link href="/login?next=%2Fcompte" className="text-ax-text font-bold underline" data-testid="tunnel-se-connecter">
                   {o.signInInstead}
                 </Link>
               </p>
@@ -212,7 +212,7 @@ export default function OnboardingPage() {
                 <div className="mt-6 rounded-ax-control border border-ax-warning bg-ax-warning-soft px-4 py-3 space-y-3" data-testid="tunnel-compte-existant">
                   <p className="text-sm text-ax-warning">{o.accountExists}</p>
                   <Link
-                    href="/login/box?next=/compte"
+                    href="/login?next=%2Fcompte"
                     className="inline-flex items-center gap-2 bg-ax-text text-ax-background text-sm font-bold px-4 py-2.5 rounded-ax-control hover:brightness-110 transition-colors"
                     data-testid="tunnel-se-connecter-existant"
                   >
