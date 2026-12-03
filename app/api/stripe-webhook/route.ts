@@ -10,8 +10,21 @@ import {
 } from '@/lib/stripeSubscription';
 import { logStripeError } from '@/lib/membership/server';
 import { must } from '@/lib/stripe/must';
+import { planFromSubscription, subscriptionPriceIds, type SubscriptionItemsLike } from '@/lib/stripe/planPrices';
 
 const ROUTE = 'stripe-webhook';
+
+// Le plan écrit en base vient du prix réellement souscrit (clé de recherche →
+// plan), jamais d'une valeur en dur. Un prix inconnu n'écrit rien et laisse une
+// ligne au journal (identifiants de prix seulement). `plan_tier` garde son rôle :
+// essai ou payé.
+function planDuPrix(subscription: SubscriptionItemsLike, etape: string) {
+  const plan = planFromSubscription(subscription);
+  if (!plan) {
+    console.error(`${ROUTE} error`, JSON.stringify({ etape, code: 'PRIX_INCONNU', prix: subscriptionPriceIds(subscription) }));
+  }
+  return plan;
+}
 
 // Toute écriture pilotée par Stripe filtre sur billing_source = 'stripe' :
 // une ligne offerte (manual) n'est jamais touchée, quel que soit l'événement.
@@ -68,8 +81,9 @@ export async function POST(req: NextRequest) {
         const boxId = session.metadata?.box_id;
         if (!boxId) break;
 
-        const subscription = await stripe.subscriptions.retrieve(subscriptionId) as unknown as StripeSubscriptionLike;
+        const subscription = await stripe.subscriptions.retrieve(subscriptionId) as unknown as StripeSubscriptionLike & SubscriptionItemsLike;
         const sync = boxSubscriptionSync(subscription);
+        const plan = planDuPrix(subscription, 'checkout.session.completed');
 
         // Upsert sur box_id (contrainte unique) : une box sans ligne en reçoit
         // une, au lieu d'un update qui ne touchait rien, en silence.
@@ -80,6 +94,7 @@ export async function POST(req: NextRequest) {
             stripe_subscription_id: subscriptionId,
             billing_source: STRIPE_BILLING_SOURCE,
             plan_tier: 'complete',
+            ...(plan ? { plan } : {}),
             ...sync,
             status: subscription.status === 'trialing' ? 'trialing' : 'active',
           }, { onConflict: 'box_id' }), 'box_subscriptions.upsert');
@@ -89,7 +104,7 @@ export async function POST(req: NextRequest) {
       }
 
       case 'customer.subscription.updated': {
-        const subscription = event.data.object as unknown as StripeSubscriptionLike & { customer: string };
+        const subscription = event.data.object as unknown as StripeSubscriptionLike & SubscriptionItemsLike & { id: string; customer: string };
         const customerId = subscription.customer;
 
         // incomplete / incomplete_expired / paused : rien n'est écrit.
@@ -106,6 +121,18 @@ export async function POST(req: NextRequest) {
           .update({ status, ...periodPatch, trial_ends_at })
           .eq('stripe_customer_id', customerId)
           .eq('billing_source', STRIPE_BILLING_SOURCE), 'box_subscriptions.update');
+
+        // Le plan suit le prix de CET abonnement : la ligne visée est celle qui
+        // porte son identifiant, pas toute ligne du même client (un abonnement
+        // Multi du même client ne doit pas réécrire le plan d'une box).
+        const plan = planDuPrix(subscription, 'customer.subscription.updated');
+        if (plan && subscription.id) {
+          must(await supabase.from('box_subscriptions')
+            .update({ plan })
+            .eq('stripe_customer_id', customerId)
+            .eq('stripe_subscription_id', subscription.id)
+            .eq('billing_source', STRIPE_BILLING_SOURCE), 'box_subscriptions.update_plan');
+        }
 
         // Owner-level subscription mirrors the same status transitions.
         must(await supabase.from('owner_subscriptions')

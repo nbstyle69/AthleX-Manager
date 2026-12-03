@@ -510,6 +510,51 @@ export const translations = {
           box_archivage_programme: "Cette box n'accepte plus de nouveaux membres.",
         },
       },
+      // Page de paiement d'une box (/pricing?box_id=…) : son plan réel, son prix réel.
+      // Textes repris à la lettre des cartes de tarifs validées (Figma 272:13081).
+      boxCheckout: {
+        monthly: 'Mensuel',
+        annual: 'Annuel',
+        annualDiscount: '−20 %',
+        perMonth: '/ mois TTC',
+        annualBilled: 'Facturé annuellement',
+        reassurance: 'Prix TTC · Paiements sécurisés par Stripe · 14 jours d’essai sans carte bancaire · Annulable à tout moment',
+        plans: {
+          coach: {
+            name: 'Coach',
+            tagline: 'Pour les coachs indépendants.',
+            features: [
+              'Jusqu’à 30 athlètes',
+              'App mobile pour tes athlètes',
+              'Whiteboard et éditeur de WOD',
+              'Planning et réservations',
+              'Vente de programmes en ligne',
+            ],
+          },
+          coach_plus: {
+            name: 'Coach+',
+            tagline: 'Pour les coachs qui développent leur activité.',
+            features: [
+              'Tout le plan Coach',
+              'Jusqu’à 70 athlètes',
+              'Jusqu’à 3 coachs',
+              'Abonnements de coaching mensuels',
+              'Tournoi classique et annuaire AthleX',
+            ],
+          },
+          box: {
+            name: 'Box',
+            tagline: 'Pour les box Functional et Hybrid. Tout compris.',
+            features: [
+              'Tout le plan Coach+',
+              'Membres et coachs illimités',
+              'Abonnements de salle et comptoir',
+              'Tous les formats de tournoi',
+              'Programmation automatique, activée par AthleX',
+            ],
+          },
+        },
+      },
       pricing: {
         badge: 'Tarifs pour les boxs',
         titleLine1: 'Un seul plan.',
@@ -623,8 +668,6 @@ export const translations = {
         boxNameRequired: 'Nom de la box requis',
         createError: 'Erreur lors de la création',
         doneTitle: 'Box créée avec succès !',
-        founderTitle: '🏅 Félicitations, tu es un Fondateur !',
-        founderAfter: " jours d'essai gratuit + badge permanent",
         trialTitle: '✅ Essai gratuit activé',
         trialBefore: 'Tu as ',
         trialDays: ' jours',
@@ -1159,6 +1202,51 @@ export const translations = {
           box_archivage_programme: 'This gym no longer accepts new members.',
         },
       },
+      // Checkout page of a gym (/pricing?box_id=…): its real plan and price.
+      // Translation of the validated French pricing cards (Figma 272:13081).
+      boxCheckout: {
+        monthly: 'Monthly',
+        annual: 'Annual',
+        annualDiscount: '−20%',
+        perMonth: '/ month incl. tax',
+        annualBilled: 'Billed annually',
+        reassurance: 'Prices incl. tax · Secure payments by Stripe · 14-day free trial, no card required · Cancel anytime',
+        plans: {
+          coach: {
+            name: 'Coach',
+            tagline: 'For independent coaches.',
+            features: [
+              'Up to 30 athletes',
+              'Mobile app for your athletes',
+              'Whiteboard and WOD editor',
+              'Schedule and bookings',
+              'Online program sales',
+            ],
+          },
+          coach_plus: {
+            name: 'Coach+',
+            tagline: 'For coaches growing their business.',
+            features: [
+              'Everything in Coach',
+              'Up to 70 athletes',
+              'Up to 3 coaches',
+              'Monthly coaching subscriptions',
+              'Classic tournament and AthleX directory',
+            ],
+          },
+          box: {
+            name: 'Box',
+            tagline: 'For Functional and Hybrid gyms. All included.',
+            features: [
+              'Everything in Coach+',
+              'Unlimited members and coaches',
+              'Gym memberships and front desk',
+              'All tournament formats',
+              'Automatic programming, enabled by AthleX',
+            ],
+          },
+        },
+      },
       pricing: {
         badge: 'Pricing for gyms',
         titleLine1: 'One single plan.',
@@ -1267,8 +1355,6 @@ export const translations = {
         boxNameRequired: 'Gym name required',
         createError: 'Something went wrong while creating the gym',
         doneTitle: 'Gym created successfully!',
-        founderTitle: "🏅 Congrats, you're a Founder!",
-        founderAfter: '-day free trial + permanent badge',
         trialTitle: '✅ Free trial activated',
         trialBefore: 'You have ',
         trialDays: ' days',
