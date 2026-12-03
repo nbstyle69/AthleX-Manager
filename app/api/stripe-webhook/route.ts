@@ -11,6 +11,8 @@ import {
 import { logStripeError } from '@/lib/membership/server';
 import { must } from '@/lib/stripe/must';
 import { planFromSubscription, subscriptionPriceIds, type SubscriptionItemsLike } from '@/lib/stripe/planPrices';
+import { planRefusCode } from '@/lib/planRefus';
+import { remettreAncienPrix } from '@/lib/boxPlanChange';
 
 const ROUTE = 'stripe-webhook';
 
@@ -127,11 +129,27 @@ export async function POST(req: NextRequest) {
         // Multi du même client ne doit pas réécrire le plan d'une box).
         const plan = planDuPrix(subscription, 'customer.subscription.updated');
         if (plan && subscription.id) {
-          must(await supabase.from('box_subscriptions')
+          const ecrit = await supabase.from('box_subscriptions')
             .update({ plan })
             .eq('stripe_customer_id', customerId)
             .eq('stripe_subscription_id', subscription.id)
-            .eq('billing_source', STRIPE_BILLING_SOURCE), 'box_subscriptions.update_plan');
+            .eq('billing_source', STRIPE_BILLING_SOURCE);
+          if (planRefusCode(ecrit.error) === 'PLAN_DESCENTE') {
+            // La base refuse la descente (la box a grossi depuis la
+            // programmation) : le plan ne descend pas. Stripe est remis sur le
+            // prix du plan resté en base, sans prorata, et l'événement est
+            // acquitté (200) — un 500 le ferait rejouer pendant des jours pour
+            // le même refus. Si la remise elle-même échoue, l'erreur remonte
+            // (500) : la rejouer est alors le bon geste, sa clé d'idempotence
+            // est dérivée de l'état.
+            const remis = await remettreAncienPrix({ supabase, stripe }, subscription);
+            console.error(`${ROUTE} error`, JSON.stringify({
+              etape: 'customer.subscription.updated', code: 'PLAN_DESCENTE',
+              plan_vise: plan, plan_remis: remis?.plan_remis ?? null, remise: remis ? 'faite' : 'sans_objet',
+            }));
+          } else {
+            must(ecrit, 'box_subscriptions.update_plan');
+          }
         }
 
         // Owner-level subscription mirrors the same status transitions.
