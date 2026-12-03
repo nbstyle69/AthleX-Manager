@@ -133,7 +133,10 @@ export async function readBoxPlanContext({ supabase, stripe }: Deps, boxId: stri
       schedule = s;
       const cible = s.metadata?.plan_cible;
       const fin = s.current_phase?.end_date ?? subscriptionPeriodEnd(sub);
-      if (isPlanId(cible) && fin) state.programmee = { plan: cible, at: new Date(fin * 1000).toISOString() };
+      // Après la bascule, l'échéancier vit encore le temps de sa dernière phase :
+      // le prix en cours est déjà celui du plan visé, plus rien n'est « programmé ».
+      const dejaBascule = planFromSubscription(sub) === cible;
+      if (isPlanId(cible) && fin && !dejaBascule) state.programmee = { plan: cible, at: new Date(fin * 1000).toISOString() };
     }
   }
 

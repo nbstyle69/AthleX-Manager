@@ -403,6 +403,18 @@ describe('état lu chez Stripe', () => {
     expect(appelsStripe(w.stripe)).toBe(0);
   });
 
+  it('après la bascule (échéancier encore vivant, prix déjà au plan visé) : plus rien de programmé', async () => {
+    const w = monde({ ligne: avecStripe('coach'), sub: abonnement('coach_monthly', { schedule: 'sched_1' }), sched: echeancier() });
+    const { state, schedule } = await readBoxPlanContext(w.deps, BOX);
+    expect(state.programmee).toBeNull();
+    expect(state.refus).toBeNull();
+    expect(state.situation).toBe('stripe_actif');
+    // L'échéancier reste connu : une montée le relâche avant de changer le prix.
+    expect(schedule?.id).toBe('sched_1');
+    await changeBoxPlan(w.deps, BOX, 'box');
+    expect(w.stripe.subscriptionSchedules.release).toHaveBeenCalledWith('sched_1', {}, expect.anything());
+  });
+
   it('échéancier relâché ou terminé : plus rien de programmé', async () => {
     const w = monde({ ligne: avecStripe('box'), sub: abonnement('box_monthly', { schedule: 'sched_1' }), sched: echeancier({ status: 'released' }) });
     expect((await readBoxPlanContext(w.deps, BOX)).state.programmee).toBeNull();

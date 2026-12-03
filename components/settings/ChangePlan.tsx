@@ -218,7 +218,7 @@ export default function ChangePlan({ boxId }: { boxId: string }) {
               <Card key={id} data-plan={id} className={cn('bg-ax-surface border-ax-border', id === 'box' && 'border-ax-accent')}>
                 <CardContent className="p-6 sm:p-8">
                   <h2 className="font-display text-2xl font-medium uppercase tracking-wide text-ax-text">{c.name}</h2>
-                  <p className="text-sm text-ax-text-secondary mt-4">{c.tagline}</p>
+                  <p className="text-sm text-ax-text-secondary mt-4 lg:min-h-[2.5rem]">{c.tagline}</p>
 
                   <div className="flex flex-wrap items-baseline gap-x-2 mt-6">
                     <span className="font-display text-5xl font-medium text-ax-text">{monthlyDisplayEuros(id, period)} €</span>
