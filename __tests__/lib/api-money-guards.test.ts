@@ -86,6 +86,7 @@ const CLASSIFICATION: Record<string, Classe> = {
   'members/plan-change-requests/decide': 'owner_admin',
   // #482 : plan de la box pour sa page de paiement, lu par le gérant seul.
   'box-plan': 'primary_owner',
+  'box-plan/cancel': 'primary_owner',
   'connect/onboard': 'primary_owner',
   'connect/status': 'primary_owner',
   'create-box': 'auth',
@@ -199,6 +200,7 @@ const ENTREES: Record<string, string> = {
   'box/invite-code': "refuseClosedBox(service, box.id, 'adhesion')",
   'trial/book': 'rpcEntryRefusal(result)',
   'trial/slots': 'rpcEntryRefusal(data)',
+  'box-plan': "refuseClosedBox(guard.service, boxId, 'abonnement_box')",
   'create-checkout': "refuseClosedBox(supabase, box_id, 'abonnement_box')",
   'stripe-portal': "refuseClosedBox(supabase, box_id, 'abonnement_box')",
   'pause-membership': "refuseClosedBox(supabase, member.box_id, 'achat')",

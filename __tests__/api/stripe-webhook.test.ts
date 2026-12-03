@@ -5,12 +5,18 @@ process.env.STRIPE_WEBHOOK_SECRET = 'whsec_dummy';
 
 const mockConstructEvent = jest.fn();
 const mockRetrieve = jest.fn();
+const mockSubUpdate = jest.fn();
+const mockSchedRelease = jest.fn();
+const mockSchedRetrieve = jest.fn();
+const mockPricesList = jest.fn();
 
 jest.mock('stripe', () => ({
   __esModule: true,
   default: jest.fn().mockImplementation(() => ({
     webhooks: { constructEvent: mockConstructEvent },
-    subscriptions: { retrieve: mockRetrieve },
+    subscriptions: { retrieve: mockRetrieve, update: mockSubUpdate },
+    subscriptionSchedules: { retrieve: mockSchedRetrieve, release: mockSchedRelease },
+    prices: { list: mockPricesList },
   })),
 }));
 
@@ -376,3 +382,129 @@ describe('plan écrit d’après le prix souscrit', () => {
   });
 });
 
+
+// #482, lot 5 PR 3 — la base refuse la descente à la bascule (PLAN_DESCENTE) :
+// le plan ne descend pas, Stripe est remis sur l'ancien prix, et le webhook
+// répond 200 (un 500 serait rejoué pendant des jours pour le même refus).
+describe('customer.subscription.updated : refus PLAN_DESCENTE de la base', () => {
+  const ERR = { code: '23514', message: 'PLAN_DESCENTE: L’existant de ta box dépasse le plan Coach : athletes.', details: '{}', hint: 'box' };
+  const prix = (cle: string) => ({ id: `price_${cle}`, lookup_key: cle, recurring: { interval: 'month' } });
+  const abo = (cle: string, extra: any = {}) => ({
+    id: 'sub_9', customer: 'cus_1', status: 'active', trial_end: null, schedule: null, metadata: {},
+    items: { data: [{ id: 'si_1', quantity: 1, current_period_end: 1800000000, price: prix(cle) }] }, ...extra,
+  });
+  const evenement = (cle: string) => mockConstructEvent.mockReturnValue({ type: 'customer.subscription.updated', data: { object: abo(cle) } });
+
+  /** Base : plan `enBase` ; l'écriture d'un plan plus bas est refusée par `erreur`. */
+  function base(enBase: string, erreur: any) {
+    const ecritures: any[] = [];
+    const c: any = {};
+    let dernier: any = null;
+    ['select', 'insert', 'upsert', 'delete', 'eq', 'neq', 'in'].forEach((m) => (c[m] = jest.fn(() => c)));
+    c.update = jest.fn((v: any) => { dernier = v; ecritures.push(v); return c; });
+    c.maybeSingle = jest.fn(async () => ({ data: { plan: enBase }, error: null }));
+    c.then = (resolve: Function) => {
+      const refuse = dernier && 'plan' in dernier && dernier.plan !== enBase;
+      dernier = null;
+      return Promise.resolve(refuse ? { data: null, error: erreur } : { data: null, error: null }).then(resolve as any);
+    };
+    currentChain = c;
+    return ecritures;
+  }
+
+  let journal: jest.SpyInstance;
+  let chezStripe: any;
+  beforeEach(() => {
+    journal = jest.spyOn(console, 'error').mockImplementation(() => {});
+    mockPricesList.mockImplementation(async ({ lookup_keys }: any) => ({ data: [{ id: `price_${lookup_keys[0]}` }] }));
+    mockRetrieve.mockImplementation(async () => chezStripe);
+    mockSubUpdate.mockImplementation(async (_id: string, p: any) => {
+      chezStripe = abo(String(p.items[0].price).replace('price_', ''), { metadata: p.metadata });
+      return chezStripe;
+    });
+  });
+  afterEach(() => journal.mockRestore());
+
+  it('répond 200, ne descend pas le plan, remet Stripe sur l’ancien prix sans prorata, et journalise', async () => {
+    base('box', ERR);
+    chezStripe = abo('coach_monthly');
+    evenement('coach_monthly');
+    const res = (await POST(makeReq() as any)) as any;
+    expect(res._status).toBe(200);
+    expect(res._data).toEqual({ received: true });
+    expect(mockSubUpdate).toHaveBeenCalledTimes(1);
+    const [id, params, opts] = mockSubUpdate.mock.calls[0];
+    expect(id).toBe('sub_9');
+    expect(params.items).toEqual([{ id: 'si_1', price: 'price_box_monthly' }]);
+    expect(params.proration_behavior).toBe('none');
+    expect(opts.idempotencyKey).toBe('box-plan:retour:sub_9:price_coach_monthly:price_box_monthly:0');
+    const ligne = journal.mock.calls.map((c) => String(c[1])).find((l) => l.includes('PLAN_DESCENTE'));
+    expect(JSON.parse(ligne as string)).toEqual({ etape: 'customer.subscription.updated', code: 'PLAN_DESCENTE', plan_vise: 'coach', plan_remis: 'box', remise: 'faite' });
+    // Le statut de l'abonnement Multi du propriétaire reste écrit : le refus n'interrompt pas la suite.
+    expect(currentChain.update).toHaveBeenCalledWith(expect.objectContaining({ status: 'active', updated_at: expect.any(String) }));
+  });
+
+  it('pas de boucle : l’événement né de la remise (ancien prix) écrit le plan en base et n’appelle plus Stripe', async () => {
+    base('box', ERR);
+    chezStripe = abo('coach_monthly');
+    evenement('coach_monthly');
+    await POST(makeReq() as any);
+    expect(mockSubUpdate).toHaveBeenCalledTimes(1);
+
+    // Stripe émet customer.subscription.updated pour la remise : prix box.
+    evenement('box_monthly');
+    const res = (await POST(makeReq() as any)) as any;
+    expect(res._status).toBe(200);
+    expect(mockSubUpdate).toHaveBeenCalledTimes(1);
+    expect(mockSchedRelease).not.toHaveBeenCalled();
+  });
+
+  it('le même événement rejoué après la remise : toujours 200, Stripe n’est pas rappelé', async () => {
+    base('box', ERR);
+    chezStripe = abo('coach_monthly');
+    evenement('coach_monthly');
+    await POST(makeReq() as any);
+    const res = (await POST(makeReq() as any)) as any;
+    expect(res._status).toBe(200);
+    expect(mockSubUpdate).toHaveBeenCalledTimes(1);
+    expect(journal.mock.calls.map((c) => String(c[1])).filter((l) => l.includes('sans_objet'))).toHaveLength(1);
+  });
+
+  it('l’échéancier encore attaché est relâché avant la remise', async () => {
+    base('box', ERR);
+    chezStripe = abo('coach_monthly', { schedule: 'sched_1' });
+    mockSchedRetrieve.mockResolvedValue({ id: 'sched_1', status: 'active', metadata: { athlex_box_plan_change: '1' } });
+    evenement('coach_monthly');
+    const res = (await POST(makeReq() as any)) as any;
+    expect(res._status).toBe(200);
+    expect(mockSchedRelease).toHaveBeenCalledWith('sched_1', {}, expect.objectContaining({ idempotencyKey: expect.stringContaining('sched_1') }));
+    expect(mockSchedRelease.mock.invocationCallOrder[0]).toBeLessThan(mockSubUpdate.mock.invocationCallOrder[0]);
+  });
+
+  it('une autre erreur de la base sur le plan reste un 500 (rejouable), sans toucher Stripe', async () => {
+    base('box', { code: '42501', message: 'permission denied for table box_subscriptions' });
+    chezStripe = abo('coach_monthly');
+    evenement('coach_monthly');
+    const res = (await POST(makeReq() as any)) as any;
+    expect(res._status).toBe(500);
+    expect(mockSubUpdate).not.toHaveBeenCalled();
+  });
+
+  it('un refus PLAN_LIMITE n’est pas pris pour une descente : 500, sans toucher Stripe', async () => {
+    base('box', { code: '23514', message: 'PLAN_LIMITE: non inclus', details: '{}' });
+    chezStripe = abo('coach_monthly');
+    evenement('coach_monthly');
+    const res = (await POST(makeReq() as any)) as any;
+    expect(res._status).toBe(500);
+    expect(mockSubUpdate).not.toHaveBeenCalled();
+  });
+
+  it('la remise échoue chez Stripe : 500, l’événement sera rejoué', async () => {
+    base('box', ERR);
+    chezStripe = abo('coach_monthly');
+    mockSubUpdate.mockRejectedValue(new Error('stripe down'));
+    evenement('coach_monthly');
+    const res = (await POST(makeReq() as any)) as any;
+    expect(res._status).toBe(500);
+  });
+});
