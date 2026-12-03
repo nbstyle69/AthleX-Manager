@@ -36,11 +36,15 @@ const VERDICT_CLS: Record<string, string> = {
 };
 
 export default function CsvImport({
-  boxId, plans, onImported, disabled = false,
+  boxId, plans, onImported, onPlanRefus, sansFormule = false, disabled = false,
 }: {
   boxId: string;
   plans: Array<{ id: string; name: string }>;
   onImported: () => Promise<void> | void;
+  /** Refus de plan de la base (#482) : la box a pu se remplir, le bandeau de limite se recharge. */
+  onPlanRefus?: () => void;
+  /** Plan sans formules (#482, Coach) : trois colonnes, ni formule ni échéance. */
+  sansFormule?: boolean;
   /** Limite du plan atteinte (#482) : l'import est grisé et inactif. */
   disabled?: boolean;
 }) {
@@ -53,7 +57,7 @@ export default function CsvImport({
 
   function downloadTemplate() {
     // Le BOM fait ouvrir le modèle en UTF-8 par Excel, accents compris.
-    const blob = new Blob(['\uFEFF' + invitationCsvTemplate()],{ type: 'text/csv;charset=utf-8' });
+    const blob = new Blob(['\uFEFF' + invitationCsvTemplate(new Date(), sansFormule)],{ type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -66,7 +70,7 @@ export default function CsvImport({
     setError(null);
     setReport(null);
     setFileName(file.name);
-    setParsed(parseInvitationsCsv(decodeCsv(await file.arrayBuffer()), plans));
+    setParsed(parseInvitationsCsv(decodeCsv(await file.arrayBuffer()), plans, new Date(), sansFormule));
   }
 
   function reset() {
@@ -93,9 +97,11 @@ export default function CsvImport({
     setRunning(false);
 
     if (rpcError) {
-      setError(planRefusEnClair(rpcError) ?? (rpcError.message.includes('FORBIDDEN')
+      const refusPlan = planRefusEnClair(rpcError);
+      setError(refusPlan ?? (rpcError.message.includes('FORBIDDEN')
         ? 'Vous n’administrez pas cette box.'
         : rpcError.message));
+      if (refusPlan) onPlanRefus?.();
       return;
     }
     setReport(data as unknown as BulkReport);
@@ -124,7 +130,7 @@ export default function CsvImport({
       </div>
 
       <p className="text-xs text-ax-text-muted">
-        Colonnes attendues : prénom, nom, e-mail, formule (facultative), prochaine échéance (facultative, JJ/MM/AAAA). {IMPORT_MAX_ROWS} lignes maximum.
+        Colonnes attendues : prénom, nom, e-mail{sansFormule ? '' : ', formule (facultative), prochaine échéance (facultative, JJ/MM/AAAA)'}. {IMPORT_MAX_ROWS} lignes maximum.
         L’import ne crée aucun membre : chaque ligne devient une invitation, que l’adhérent accepte lui-même.
       </p>
 
@@ -154,8 +160,8 @@ export default function CsvImport({
                       <th className="text-left px-3 py-2 font-bold">Ligne</th>
                       <th className="text-left px-3 py-2 font-bold">Adhérent</th>
                       <th className="text-left px-3 py-2 font-bold">E-mail</th>
-                      <th className="text-left px-3 py-2 font-bold">Formule</th>
-                      <th className="text-left px-3 py-2 font-bold">Échéance</th>
+                      {!sansFormule && <th className="text-left px-3 py-2 font-bold">Formule</th>}
+                      {!sansFormule && <th className="text-left px-3 py-2 font-bold">Échéance</th>}
                       <th className="text-left px-3 py-2 font-bold">État</th>
                     </tr>
                   </thead>
@@ -165,10 +171,12 @@ export default function CsvImport({
                         <td className="px-3 py-1.5 text-ax-text-muted">{r.line}</td>
                         <td className="px-3 py-1.5 text-ax-text-secondary">{[r.firstName, r.lastName].filter(Boolean).join(' ') || '—'}</td>
                         <td className="px-3 py-1.5 text-ax-text-secondary">{r.email || '—'}</td>
-                        <td className="px-3 py-1.5 text-ax-text-muted">{r.planLabel || 'Sans formule'}</td>
+                        {!sansFormule && <td className="px-3 py-1.5 text-ax-text-muted">{r.planLabel || 'Sans formule'}</td>}
+                        {!sansFormule && (
                         <td className="px-3 py-1.5 text-ax-text-muted whitespace-nowrap">
                           {r.dueDate ? parisDate(r.dueDate, { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—'}
                         </td>
+                        )}
                         <td className={`px-3 py-1.5 ${r.error ? 'text-ax-danger' : 'text-ax-success'}`}>
                           {r.error ?? 'Prête'}
                         </td>

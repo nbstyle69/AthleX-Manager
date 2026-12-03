@@ -14,9 +14,11 @@ import { addMonths, parisYmd, parseDueDate, ymdString, type Ymd } from '@/lib/me
 
 /**
  * Modèle téléchargeable. La prochaine échéance d'exemple est posée dans un
- * mois, pour que le modèle importé tel quel reste valable.
+ * mois, pour que le modèle importé tel quel reste valable. Plan sans formules
+ * (#482) : trois colonnes seulement.
  */
-export function invitationCsvTemplate(now: Date = new Date()): string {
+export function invitationCsvTemplate(now: Date = new Date(), sansFormule = false): string {
+  if (sansFormule) return 'prenom;nom;email\nÉlodie;Durand;elodie.durand@exemple.fr\nJean;Bon;jean.bon@exemple.fr\n';
   const d = addMonths(parisYmd(now), 1);
   const exemple = `${String(d.d).padStart(2, '0')}/${String(d.m).padStart(2, '0')}/${d.y}`;
   return `prenom;nom;email;formule;prochaine échéance\nÉlodie;Durand;elodie.durand@exemple.fr;Illimité;${exemple}\nJean;Bon;jean.bon@exemple.fr;;\n`;
@@ -129,6 +131,8 @@ export function parseInvitationsCsv(
   text: string,
   plans: Array<{ id: string; name: string }>,
   now: Date = new Date(),
+  /** Plan sans formules (#482) : les colonnes formule et échéance du fichier sont ignorées, sans erreur. */
+  sansFormule = false,
 ): ParsedInvitationFile {
   const today = parisYmd(now);
   const lines = text.split(/\r\n|\n|\r/);
@@ -147,8 +151,8 @@ export function parseInvitationsCsv(
     firstName: columnOf('firstName'),
     lastName: columnOf('lastName'),
     email: columnOf('email'),
-    plan: columnOf('plan'),
-    dueDate: columnOf('dueDate'),
+    plan: sansFormule ? -1 : columnOf('plan'),
+    dueDate: sansFormule ? -1 : columnOf('dueDate'),
   };
 
   if (cols.email === -1) {

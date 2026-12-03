@@ -15,7 +15,7 @@ import PaywallOverlay from '@/components/PaywallOverlay';
 import MultiBoxUpgradeOverlay from '@/components/MultiBoxUpgradeOverlay';
 import { getOwnerPricing } from '@/lib/owner-pricing';
 import PlanBanner from '@/components/plan/PlanBanner';
-import { ligneUsage, pagesMasquees, parseBoxPlan } from '@/lib/planDroits';
+import { ligneUsage, pagesMasquees, parseBoxPlan, pastillePlan } from '@/lib/planDroits';
 import { PLANS } from '@/lib/plans';
 
 /**
@@ -185,7 +185,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <div className="min-h-screen bg-ax-background flex flex-col lg:flex-row">
       <Sidebar
-        box={{ name: box.name, plan: (sub?.plan_tier as string) ?? 'none' }}
+        box={{ name: box.name, plan: (sub?.plan_tier as string) ?? 'none', planName: pastillePlan(sub?.plan_tier as string | undefined, boxPlan) }}
         email={user.email ?? ''}
         unreadCount={unreadMessages}
         supportUnread={supportUnread ?? 0}

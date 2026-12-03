@@ -53,6 +53,22 @@ export function parseBoxPlan(value: unknown): BoxPlan | null {
   };
 }
 
+/** Plan sans formules (Coach) : une invitation n'a ni formule, ni mode de paiement, ni échéance à choisir. */
+export function sansFormules(plan: BoxPlan | null): boolean {
+  return !!plan && plan.droits.formules.length === 0;
+}
+
+/**
+ * Pastille du menu et du haut de page : le nom du plan de la box (« Coach »,
+ * « Coach+ », « Box »), box offerte comprise. null : la pastille garde son
+ * libellé d'avant — pendant l'essai (« Essai »), sans ligne d'abonnement, ou
+ * quand le plan ne se lit pas.
+ */
+export function pastillePlan(planTier: string | null | undefined, plan: BoxPlan | null): string | null {
+  if (!plan || !planTier || planTier === 'trial') return null;
+  return PLANS[plan.plan].label;
+}
+
 /** Pages réservées à un plan : entrée de menu, et plan le plus bas qui l'ouvre. */
 export const PLAN_PAGES = {
   '/plans': { label: 'Formules', requis: 'coach_plus' },

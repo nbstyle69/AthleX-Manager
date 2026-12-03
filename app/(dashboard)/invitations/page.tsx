@@ -12,7 +12,7 @@ import { createClient } from '@/lib/supabase/client';
 import { getMyBox } from '@/lib/getMyBox';
 import CsvImport from '@/components/invitations/CsvImport';
 import PlanLimitBanner, { useBoxPlan } from '@/components/plan/PlanLimitBanner';
-import { bandeauAthletes } from '@/lib/planDroits';
+import { bandeauAthletes, sansFormules } from '@/lib/planDroits';
 import { planRefusEnClair } from '@/lib/planRefus';
 import { SITE_URL } from '@/lib/site-url';
 import { Badge } from '@/components/ui/badge';
@@ -98,12 +98,17 @@ export default function InvitationsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   // Plan de la box : bandeau à 80 % de la limite, formulaire et import grisés à la limite.
-  const { plan: boxPlan, reload: reloadPlan } = useBoxPlan(boxId);
+  const { plan: boxPlan, loaded: planLu, reload: reloadPlan } = useBoxPlan(boxId);
   const bandeau = bandeauAthletes(boxPlan);
   const plein = bandeau?.niveau === 'atteinte';
   // Ventes au comptoir : plan Box. Sinon l'invitation se règle en ligne seulement.
   const sansComptoir = !!boxPlan && !boxPlan.droits.comptoir;
   const modes: ('box' | 'stripe')[] = sansComptoir ? ['stripe'] : ['box', 'stripe'];
+  // Plan sans formules (Coach) : ni formule, ni mode de paiement, ni échéance à choisir.
+  const sansFormule = sansFormules(boxPlan);
+  // Après un refus de plan : le bandeau de limite (lu par l'écran) et le bandeau
+  // du plan (rendu par le serveur) reprennent tous deux le vrai nombre d'athlètes.
+  const rafraichirPlan = useCallback(() => { void reloadPlan(); router.refresh(); }, [reloadPlan, router]);
   useEffect(() => { if (sansComptoir) setPaymentMode('stripe'); }, [sansComptoir]);
   const [onlyToCollect, setOnlyToCollect] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -177,18 +182,18 @@ export default function InvitationsPage() {
       p_email: email.trim().toLowerCase(),
       p_first_name: firstName.trim() || null,
       p_last_name: lastName.trim() || null,
-      p_plan_id: planId || null,
+      p_plan_id: sansFormule ? null : planId || null,
       p_payment_mode: paymentMode,
       p_cash_collected: paymentMode === 'box' && cashCollected,
       // Encaissement box : l'échéance est masquée, la durée payée la remplace.
-      p_next_due_date: paymentMode === 'stripe' ? dueDate || null : null,
+      p_next_due_date: !sansFormule && paymentMode === 'stripe' ? dueDate || null : null,
       p_cash_months: cashMonths,
     });
     setCreating(false);
 
     const message = rpcMessage(rpcError);
     // Refus : la box a pu se remplir entre-temps, le bandeau se remet à jour.
-    if (message) { setError(message); reloadPlan(); return; }
+    if (message) { setError(message); rafraichirPlan(); return; }
 
     const created = data as { id: string; token: string; email: string };
     setFirstName(''); setLastName(''); setEmail(''); setCashCollected(false); setDueDate(''); setCashMonths(1);
@@ -214,7 +219,7 @@ export default function InvitationsPage() {
     const who = [invitation.first_name, invitation.last_name].filter(Boolean).join(' ') || invitation.email;
     ask({
       title: 'Révoquer cette invitation ?',
-      element: `${who} · ${planName(invitation.plan_id)}, valable jusqu’au ${fmtDate(invitation.expires_at)}`,
+      element: `${who}${sansFormule ? '' : ` · ${planName(invitation.plan_id)}`}, valable jusqu’au ${fmtDate(invitation.expires_at)}`,
       body: 'Le lien envoyé ne fonctionnera plus. Pour inviter à nouveau cette personne, il faudra créer une nouvelle invitation.'
         + (invitation.cash_collected ? ' Le paiement déjà enregistré reste dans le journal des encaissements.' : ''),
       confirmLabel: 'Révoquer l’invitation',
@@ -297,7 +302,9 @@ export default function InvitationsPage() {
     [invitations, onlyToCollect],
   );
 
-  if (loading) {
+  // Tant que le plan n'est pas lu, la page attend : ni champs de formule montrés
+  // puis retirés, ni formulaire incomplet, ni saut de mise en page.
+  if (loading || (!!boxId && !planLu)) {
     return <div className="flex items-center justify-center py-24"><Loader2 className="animate-spin text-ax-text-muted" /></div>;
   }
 
@@ -311,7 +318,7 @@ export default function InvitationsPage() {
           <HelpButton />
         </div>
         <p className="text-sm text-ax-text-secondary mt-1">
-          Inscris un adhérent nominativement : il reçoit un lien personnel, choisit son pseudo et son mot de passe, et arrive dans ta box avec sa formule.
+          Inscris un adhérent nominativement : il reçoit un lien personnel, choisit son pseudo et son mot de passe, et arrive dans ta box{sansFormule ? '.' : ' avec sa formule.'}
         </p>
       </div>
 
@@ -332,6 +339,7 @@ export default function InvitationsPage() {
           <input className={INPUT_CLS} type="email" required placeholder="E-mail" value={email} onChange={e => setEmail(e.target.value)} />
         </div>
 
+        {!sansFormule && (<>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <select className={INPUT_CLS} value={planId} onChange={e => setPlanId(e.target.value)}>
             <option value="">Sans formule</option>
@@ -398,6 +406,7 @@ export default function InvitationsPage() {
           </p>
         </div>
         )}
+        </>)}
 
         <button type="submit" disabled={creating || !email.trim()}
           className="flex items-center gap-2 px-4 py-2.5 rounded-ax-control bg-ax-text text-ax-background text-sm font-bold disabled:opacity-40">
@@ -407,7 +416,7 @@ export default function InvitationsPage() {
       </form>
 
       {boxId && (
-        <CsvImport boxId={boxId} plans={plans} onImported={load} disabled={plein} />
+        <CsvImport boxId={boxId} plans={plans} onImported={load} onPlanRefus={rafraichirPlan} sansFormule={sansFormule} disabled={plein} />
       )}
 
       <div className="flex flex-wrap items-center gap-3">
@@ -431,7 +440,7 @@ export default function InvitationsPage() {
                 <p className="text-sm font-semibold text-ax-text break-words">
                   {[inv.first_name, inv.last_name].filter(Boolean).join(' ') || inv.email}
                 </p>
-                <p className="text-xs text-ax-text-muted [overflow-wrap:anywhere]">{inv.email} · {planName(inv.plan_id)}</p>
+                <p className="text-xs text-ax-text-muted [overflow-wrap:anywhere]">{inv.email}{sansFormule ? '' : ` · ${planName(inv.plan_id)}`}</p>
               </div>
 
               <Badge
@@ -446,7 +455,7 @@ export default function InvitationsPage() {
                 </Badge>
               )}
 
-              {inv.payment_mode === 'stripe' && (
+              {!sansFormule && inv.payment_mode === 'stripe' && (
                 <Badge variant="neutral" className="text-[10px] font-bold px-2 py-1 gap-1">
                   <CreditCard size={11} /> Stripe
                 </Badge>
