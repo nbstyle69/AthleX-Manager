@@ -79,7 +79,7 @@ describe('bandeaux de limite et éléments grisés', () => {
     expect(s).toContain("const plein = bandeau?.niveau === 'atteinte';");
     expect(s).toContain('<PlanLimitBanner bandeau={bandeau} />');
     expect(s).toContain('<fieldset disabled={plein}');
-    expect(s).toContain('<CsvImport boxId={boxId} plans={plans} onImported={load} disabled={plein} />');
+    expect(s).toContain('<CsvImport boxId={boxId} plans={plans} onImported={load} onPlanRefus={reloadPlan} disabled={plein} />');
   });
   it('Invitations : sans comptoir (Coach, Coach+), paiement Stripe seulement', () => {
     const s = lire('app/(dashboard)/invitations/page.tsx');

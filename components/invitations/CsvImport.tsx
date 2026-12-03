@@ -36,11 +36,13 @@ const VERDICT_CLS: Record<string, string> = {
 };
 
 export default function CsvImport({
-  boxId, plans, onImported, disabled = false,
+  boxId, plans, onImported, onPlanRefus, disabled = false,
 }: {
   boxId: string;
   plans: Array<{ id: string; name: string }>;
   onImported: () => Promise<void> | void;
+  /** Refus de plan de la base (#482) : la box a pu se remplir, le bandeau de limite se recharge. */
+  onPlanRefus?: () => void;
   /** Limite du plan atteinte (#482) : l'import est grisé et inactif. */
   disabled?: boolean;
 }) {
@@ -93,9 +95,11 @@ export default function CsvImport({
     setRunning(false);
 
     if (rpcError) {
-      setError(planRefusEnClair(rpcError) ?? (rpcError.message.includes('FORBIDDEN')
+      const refusPlan = planRefusEnClair(rpcError);
+      setError(refusPlan ?? (rpcError.message.includes('FORBIDDEN')
         ? 'Vous n’administrez pas cette box.'
         : rpcError.message));
+      if (refusPlan) onPlanRefus?.();
       return;
     }
     setReport(data as unknown as BulkReport);

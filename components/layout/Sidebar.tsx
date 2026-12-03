@@ -91,7 +91,8 @@ function storageKey(email: string) {
 }
 
 interface SidebarProps {
-  box: { name: string; plan: string } | null;
+  /** `planName` : nom du plan de la box (#482) ; absent ou null, la pastille suit `plan` (plan_tier). */
+  box: { name: string; plan: string; planName?: string | null } | null;
   email: string;
   unreadCount?: number;
   supportUnread?: number;
@@ -179,7 +180,7 @@ export default function Sidebar({ box, email, unreadCount = 0, supportUnread = 0
     multi:    'Multi-box',
   };
   const planColor = box?.plan === 'multi' ? 'text-ax-purple' : 'text-ax-text';
-  const planLabel = PLAN_LABELS[box?.plan ?? ''] ?? 'Aucun plan';
+  const planLabel = box?.planName ?? PLAN_LABELS[box?.plan ?? ''] ?? 'Aucun plan';
 
   const linkClass = (active: boolean) => cn(
     'flex items-center gap-3 px-3 py-2.5 rounded-ax-control text-sm font-semibold transition-colors relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ax-focus motion-reduce:transition-none',

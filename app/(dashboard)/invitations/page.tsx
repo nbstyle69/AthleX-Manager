@@ -12,7 +12,7 @@ import { createClient } from '@/lib/supabase/client';
 import { getMyBox } from '@/lib/getMyBox';
 import CsvImport from '@/components/invitations/CsvImport';
 import PlanLimitBanner, { useBoxPlan } from '@/components/plan/PlanLimitBanner';
-import { bandeauAthletes } from '@/lib/planDroits';
+import { bandeauAthletes, sansFormules } from '@/lib/planDroits';
 import { planRefusEnClair } from '@/lib/planRefus';
 import { SITE_URL } from '@/lib/site-url';
 import { Badge } from '@/components/ui/badge';
@@ -104,6 +104,8 @@ export default function InvitationsPage() {
   // Ventes au comptoir : plan Box. Sinon l'invitation se règle en ligne seulement.
   const sansComptoir = !!boxPlan && !boxPlan.droits.comptoir;
   const modes: ('box' | 'stripe')[] = sansComptoir ? ['stripe'] : ['box', 'stripe'];
+  // Plan sans formules (Coach) : ni formule, ni mode de paiement, ni échéance à choisir.
+  const sansFormule = sansFormules(boxPlan);
   useEffect(() => { if (sansComptoir) setPaymentMode('stripe'); }, [sansComptoir]);
   const [onlyToCollect, setOnlyToCollect] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -177,11 +179,11 @@ export default function InvitationsPage() {
       p_email: email.trim().toLowerCase(),
       p_first_name: firstName.trim() || null,
       p_last_name: lastName.trim() || null,
-      p_plan_id: planId || null,
+      p_plan_id: sansFormule ? null : planId || null,
       p_payment_mode: paymentMode,
       p_cash_collected: paymentMode === 'box' && cashCollected,
       // Encaissement box : l'échéance est masquée, la durée payée la remplace.
-      p_next_due_date: paymentMode === 'stripe' ? dueDate || null : null,
+      p_next_due_date: !sansFormule && paymentMode === 'stripe' ? dueDate || null : null,
       p_cash_months: cashMonths,
     });
     setCreating(false);
@@ -332,6 +334,7 @@ export default function InvitationsPage() {
           <input className={INPUT_CLS} type="email" required placeholder="E-mail" value={email} onChange={e => setEmail(e.target.value)} />
         </div>
 
+        {!sansFormule && (<>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <select className={INPUT_CLS} value={planId} onChange={e => setPlanId(e.target.value)}>
             <option value="">Sans formule</option>
@@ -398,6 +401,7 @@ export default function InvitationsPage() {
           </p>
         </div>
         )}
+        </>)}
 
         <button type="submit" disabled={creating || !email.trim()}
           className="flex items-center gap-2 px-4 py-2.5 rounded-ax-control bg-ax-text text-ax-background text-sm font-bold disabled:opacity-40">
@@ -407,7 +411,7 @@ export default function InvitationsPage() {
       </form>
 
       {boxId && (
-        <CsvImport boxId={boxId} plans={plans} onImported={load} disabled={plein} />
+        <CsvImport boxId={boxId} plans={plans} onImported={load} onPlanRefus={reloadPlan} disabled={plein} />
       )}
 
       <div className="flex flex-wrap items-center gap-3">
