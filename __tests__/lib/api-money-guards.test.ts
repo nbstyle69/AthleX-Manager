@@ -52,6 +52,10 @@ const CLASSIFICATION: Record<string, Classe> = {
   'admin/boxes/[id]/archive-schedule': 'platform_admin',
   'admin/boxes/[id]/auto-programming': 'platform_admin',
   'admin/boxes/[id]/deletion': 'platform_admin',
+  // #482 lot 5 PR 6 : remise et plan d'une box offerte. `super_admin` seul,
+  // testé dans `__tests__/api/admin-box-discount.test.ts`.
+  'admin/boxes/[id]/discount': 'platform_admin',
+  'admin/boxes/[id]/plan': 'platform_admin',
   'admin/daily-tournaments': 'platform_admin',
   'admin/geocode-boxes': 'platform_admin',
   'admin/inter-competitions': 'platform_admin',

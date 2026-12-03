@@ -10,6 +10,7 @@ import {
 import { cn } from '@/lib/utils';
 import AutoProgrammingBlock from '@/components/admin/AutoProgrammingBlock';
 import BoxArchiveBlock from '@/components/admin/BoxArchiveBlock';
+import BoxDiscountBlock from '@/components/admin/BoxDiscountBlock';
 import { isTrack, revealFromRow, type Track } from '@/lib/autoProgramming';
 import { formatCap } from '@/lib/wodFields';
 import { FREE_TIER, formatExpiredSince, planTierClasses } from '@/lib/boxPlanTier';
@@ -253,7 +254,9 @@ export default function BoxDetailPage() {
       {/* TAB: Infos */}
       {tab === 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Card className="p-6 space-y-4 md:self-start">
+          {/* Colonne gauche : informations, puis remise sur l'abonnement (PR 6, super-admin seul). */}
+          <div className="space-y-4 min-w-0 md:self-start">
+          <Card className="p-6 space-y-4">
             <h3 className={CARD_TITLE}>Informations</h3>
             {editing ? (
               <div className="space-y-4">
@@ -297,6 +300,9 @@ export default function BoxDetailPage() {
               </div>
             )}
           </Card>
+
+          <BoxDiscountBlock boxId={box.id} />
+          </div>
 
           {/* Logo card */}
           {box.logo_url && (
