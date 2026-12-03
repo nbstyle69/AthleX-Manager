@@ -320,7 +320,7 @@ describe('situation 3 — abonnement Stripe actif', () => {
       metadata: { [SCHEDULE_MARK]: '1', box_id: BOX, plan_cible: 'coach_plus' },
       phases: [
         { start_date: 1_797_000_000, end_date: PERIODE_FIN, items: [{ price: 'price_box_annual', quantity: 1 }], proration_behavior: 'none' },
-        { items: [{ price: 'price_coach_plus_annual', quantity: 1 }], iterations: 1, proration_behavior: 'none' },
+        { items: [{ price: 'price_coach_plus_annual', quantity: 1 }], duration: { interval: 'year', interval_count: 1 }, proration_behavior: 'none' },
       ],
     });
     expect(opts.idempotencyKey).toBe('box-plan:phases:sched_1:1797000000:aucun:coach_plus');
@@ -354,6 +354,14 @@ describe('situation 3 — abonnement Stripe actif', () => {
     expect(w.stripe.subscriptionSchedules.create).toHaveBeenCalledTimes(2);
     expect(w.stripe.subscriptionSchedules.create.mock.calls[1][1].idempotencyKey).toBe('box-plan:echeancier:sub_1:price_box_monthly:price_coach_monthly:0:apres-sched_1');
     expect(w.stripe.subscriptionSchedules.update.mock.calls[0][0]).toBe('sched_2');
+  });
+
+  it('phase visée : une période de l’abonnement (un mois en mensuel), jamais `iterations` (refusé par l’API de la plateforme)', async () => {
+    const w = monde({ ligne: avecStripe('box'), sub: abonnement('box_monthly') });
+    await changeBoxPlan(w.deps, BOX, 'coach');
+    const phase = w.stripe.subscriptionSchedules.update.mock.calls[0][1].phases[1];
+    expect(phase.duration).toEqual({ interval: 'month', interval_count: 1 });
+    expect(phase).not.toHaveProperty('iterations');
   });
 
   it('échec de la pose des phases : l’échéancier que nous venons de créer est relâché', async () => {

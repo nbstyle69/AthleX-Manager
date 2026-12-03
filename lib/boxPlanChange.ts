@@ -299,9 +299,11 @@ async function programmerDescente(
         metadata: { [SCHEDULE_MARK]: '1', box_id: boxId, plan_cible: cible },
         phases: [
           { start_date: current.start_date, end_date: periodEnd, items: [{ price: item.price.id, quantity: item.quantity ?? 1 }], proration_behavior: 'none' },
-          { items: [{ price: prixVise, quantity: item.quantity ?? 1 }], iterations: 1, proration_behavior: 'none' },
+          // Une période au prix visé, puis l'échéancier se relâche. (`iterations`
+          // n'existe plus dans la version d'API de la plateforme : `duration`.)
+          { items: [{ price: prixVise, quantity: item.quantity ?? 1 }], duration: { interval: periodOfSubscription(sub) === 'annual' ? 'year' : 'month', interval_count: 1 }, proration_behavior: 'none' },
         ],
-      } as Stripe.SubscriptionScheduleUpdateParams,
+      },
       { idempotencyKey: planChangeKey('phases', schedule.id, current.start_date, state.programmee?.plan, cible) },
     );
   } catch (err) {
