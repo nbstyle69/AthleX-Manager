@@ -5,6 +5,7 @@ import { SITE_URL } from '@/lib/site-url';
 import { refuseClosedBox } from '@/lib/boxEntryGuard';
 import { TRIAL_DAYS, parseBillingPeriod, planFromDatabase } from '@/lib/plans';
 import { PlanPriceMissingError, resolvePlanPriceId } from '@/lib/stripe/planPrices';
+import { activeDiscountCoupon } from '@/lib/boxDiscountServer';
 
 function getStripe() {
   return new Stripe(process.env.STRIPE_SECRET_KEY!, {
@@ -101,12 +102,16 @@ export async function POST(req: NextRequest) {
     const plan = planFromDatabase((sub as { plan?: unknown } | null)?.plan);
     const priceId = await resolvePlanPriceId(stripe, plan, billing);
     const baseUrl = SITE_URL;
+    // Remise posée par AthleX sur cette box (PR 6) : son bon est appliqué à la
+    // souscription. Il vient de la base, jamais du navigateur.
+    const bonRemise = await activeDiscountCoupon(supabase, box_id);
 
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       mode: 'subscription',
       payment_method_types: ['card'],
       line_items: [{ price: priceId, quantity: 1 }],
+      ...(bonRemise ? { discounts: [{ coupon: bonRemise }] } : {}),
       ...(trialPeriodDays && trialPeriodDays > 0
         ? { subscription_data: { trial_period_days: trialPeriodDays } }
         : {}),

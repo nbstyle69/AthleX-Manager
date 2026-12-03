@@ -37,6 +37,8 @@ function chain(row: any) {
 }
 
 let tables: Record<string, any>;
+/** Réponse de `get_remise_box` (remise de la box, #482 lot 5 PR 6). */
+let remise: { data: any; error: any };
 let journal: jest.SpyInstance;
 
 /** `abonnement` : la ligne box_subscriptions de la box (null = aucune ligne). */
@@ -47,7 +49,7 @@ function setup(abonnement: any) {
     box_subscriptions: chain(abonnement),
   };
   (requireBoxOwner as jest.Mock).mockResolvedValue({
-    ok: true, userId: 'owner-1', service: { from: jest.fn((t: string) => tables[t]) },
+    ok: true, userId: 'owner-1', service: { from: jest.fn((t: string) => tables[t]), rpc: jest.fn(async () => remise) },
   });
 }
 
@@ -56,6 +58,7 @@ const ligne = (plan?: string) => ({ stripe_customer_id: 'cus_1', is_early_adopte
 
 beforeEach(() => {
   jest.clearAllMocks();
+  remise = { data: { active: null, historique: [] }, error: null };
   journal = jest.spyOn(console, 'error').mockImplementation(() => {});
   mockPricesList.mockImplementation(async ({ lookup_keys }: any) => ({ data: [{ id: `price_${lookup_keys[0]}` }] }));
   mockSessionsCreate.mockResolvedValue({ url: 'https://stripe.test/session' });
@@ -64,6 +67,34 @@ beforeEach(() => {
 afterEach(() => journal.mockRestore());
 
 const prixFacture = () => mockSessionsCreate.mock.calls[0][0].line_items;
+
+describe('POST /api/create-checkout — remise de la box (#482 lot 5 PR 6)', () => {
+  it('remise active avec son bon : appliquée à la souscription', async () => {
+    setup(ligne('box'));
+    remise = { data: { active: { stripe_coupon_id: 'bon_1' } }, error: null };
+    await POST(req({ box_id: 'box-1', billing: 'monthly' }));
+    expect(mockSessionsCreate.mock.calls[0][0].discounts).toEqual([{ coupon: 'bon_1' }]);
+  });
+
+  it.each([
+    ['sans remise', { active: null }],
+    ['remise seulement réservée (sans bon)', { active: { stripe_coupon_id: null } }],
+  ])('%s : aucune remise envoyée à Stripe', async (_n, data) => {
+    setup(ligne('box'));
+    remise = { data, error: null };
+    await POST(req({ box_id: 'box-1', billing: 'monthly' }));
+    expect(mockSessionsCreate).toHaveBeenCalledTimes(1);
+    expect('discounts' in mockSessionsCreate.mock.calls[0][0]).toBe(false);
+  });
+
+  it('lecture de la remise en panne : pas de souscription au plein tarif, erreur', async () => {
+    setup(ligne('box'));
+    remise = { data: null, error: { message: 'panne' } };
+    const res: any = await POST(req({ box_id: 'box-1', billing: 'monthly' }));
+    expect(res._status).toBe(500);
+    expect(mockSessionsCreate).not.toHaveBeenCalled();
+  });
+});
 
 describe('POST /api/create-checkout — le plan vient de la base', () => {
   it.each([

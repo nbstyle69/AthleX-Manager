@@ -165,7 +165,7 @@ function journal(etape: string, champs: Record<string, unknown>) {
 }
 
 /** Écrit le plan en base (clé serveur). Les déclencheurs de la base peuvent refuser. */
-async function ecrirePlan(supabase: SupabaseClient, boxId: string, plan: PlanId): Promise<PlanChangeResult | null> {
+export async function ecrirePlan(supabase: SupabaseClient, boxId: string, plan: PlanId): Promise<PlanChangeResult | null> {
   const { data, error } = await supabase.from('box_subscriptions').update({ plan }).eq('box_id', boxId).select('box_id');
   if (!error) {
     if (!data || data.length !== 1) throw new Error('box_subscriptions.update_plan: aucune ligne écrite');
@@ -267,6 +267,16 @@ export async function changeBoxPlan(deps: Deps, boxId: string, cible: PlanId): P
   return { ok: true, mode: 'immediat', plan: cible };
 }
 
+/** Les remises de la phase en cours, à reporter telles quelles sur les phases réécrites. */
+export function remisesDesPhases(phase: { discounts?: Array<{ discount?: unknown; coupon?: unknown }> | null } | undefined): { discounts?: Array<{ discount: string } | { coupon: string }> } {
+  const id = (v: unknown) => (typeof v === 'string' ? v : (v as { id?: string } | null)?.id ?? null);
+  const liste = (phase?.discounts ?? []).flatMap((d): Array<{ discount: string } | { coupon: string }> => {
+    const discount = id(d.discount); const coupon = id(d.coupon);
+    return discount ? [{ discount }] : coupon ? [{ coupon }] : [];
+  });
+  return liste.length > 0 ? { discounts: liste } : {};
+}
+
 async function programmerDescente(
   { stripe }: Deps, boxId: string, cible: PlanId, sub: SubLike,
   existant: Stripe.SubscriptionSchedule | null, state: BoxPlanState, prixVise: string,
@@ -295,6 +305,10 @@ async function programmerDescente(
   }
 
   const current = schedule.phases.find((ph) => ph.start_date === schedule!.current_phase?.start_date) ?? schedule.phases[0];
+  // Remise de l'abonnement (PR 6) : une phase sans `discounts` la ferait tomber.
+  // Les deux phases reprennent donc les remises en cours, par leur identifiant :
+  // la remise continue (même échéance), elle n'est pas reposée.
+  const discounts = remisesDesPhases(current);
   try {
     await stripe.subscriptionSchedules.update(
       schedule.id,
@@ -303,10 +317,10 @@ async function programmerDescente(
         proration_behavior: 'none',
         metadata: { [SCHEDULE_MARK]: '1', box_id: boxId, plan_cible: cible },
         phases: [
-          { start_date: current.start_date, end_date: periodEnd, items: [{ price: item.price.id, quantity: item.quantity ?? 1 }], proration_behavior: 'none' },
+          { start_date: current.start_date, end_date: periodEnd, items: [{ price: item.price.id, quantity: item.quantity ?? 1 }], proration_behavior: 'none', ...discounts },
           // Une période au prix visé, puis l'échéancier se relâche. (`iterations`
           // n'existe plus dans la version d'API de la plateforme : `duration`.)
-          { items: [{ price: prixVise, quantity: item.quantity ?? 1 }], duration: { interval: periodOfSubscription(sub) === 'annual' ? 'year' : 'month', interval_count: 1 }, proration_behavior: 'none' },
+          { items: [{ price: prixVise, quantity: item.quantity ?? 1 }], duration: { interval: periodOfSubscription(sub) === 'annual' ? 'year' : 'month', interval_count: 1 }, proration_behavior: 'none', ...discounts },
         ],
       },
       { idempotencyKey: planChangeKey('phases', schedule.id, current.start_date, state.programmee?.plan, cible) },
