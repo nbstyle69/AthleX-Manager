@@ -68,6 +68,26 @@ afterEach(() => journal.mockRestore());
 
 const prixFacture = () => mockSessionsCreate.mock.calls[0][0].line_items;
 
+describe('POST /api/create-checkout — box offerte (#482)', () => {
+  it('box offerte : refus 409 avec le texte validé, ni client ni session Stripe', async () => {
+    setup({ ...ligne('coach'), stripe_customer_id: null, status: 'active', billing_source: 'manual' });
+    const res: any = await POST(req({ box_id: 'box-1', billing: 'monthly' }));
+    expect(res._status).toBe(409);
+    expect(res._data).toEqual({ error: 'L’abonnement de ta box est géré par AthleX. Écris-nous pour le modifier.', code: 'BOX_OFFERTE' });
+    expect(mockCustomersCreate).not.toHaveBeenCalled();
+    expect(mockSessionsCreate).not.toHaveBeenCalled();
+    expect(tables.box_subscriptions.update).not.toHaveBeenCalled();
+    expect(tables.box_subscriptions.insert).not.toHaveBeenCalled();
+  });
+
+  it('la source de facturation est lue sur la ligne de la box', async () => {
+    setup({ ...ligne('coach'), billing_source: 'stripe' });
+    const res: any = await POST(req({ box_id: 'box-1', billing: 'monthly' }));
+    expect(res._data).toEqual({ url: 'https://stripe.test/session' });
+    expect(tables.box_subscriptions.select.mock.calls[0][0]).toContain('billing_source');
+  });
+});
+
 describe('POST /api/create-checkout — remise de la box (#482 lot 5 PR 6)', () => {
   it('remise active avec son bon : appliquée à la souscription', async () => {
     setup(ligne('box'));

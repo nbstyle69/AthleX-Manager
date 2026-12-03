@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Pencil, Plus, RotateCw, Save, X } from 'lucide-react';
+import { Gift, Pencil, Plus, RotateCw, Save, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -10,7 +10,7 @@ import { ERROR_TITLE } from '@/lib/confirmDialog';
 import { parisDate } from '@/lib/datetime';
 import { useModalEscape } from '@/lib/modalEscape';
 import { cn } from '@/lib/utils';
-import { PLANS, PLAN_IDS, type PlanId } from '@/lib/plans';
+import { PLANS, PLAN_IDS, TRIAL_DAYS, type PlanId } from '@/lib/plans';
 import { blocageEnClair, parseDescenteRefus } from '@/lib/planRefus';
 import {
   DISCOUNT_DURATIONS, DISCOUNT_DURATION_LABELS, discountDurationText, discountRecap, discountSummary, discountedCents,
@@ -57,6 +57,7 @@ export default function BoxDiscountBlock({ boxId }: { boxId: string }) {
   const [lecture, setLecture] = useState<'attente' | 'ok' | 'interdit' | 'erreur'>('attente');
   const [fenetre, setFenetre] = useState<null | 'poser' | 'modifier'>(null);
   const [busy, setBusy] = useState(false);
+  const [offreMessage, setOffreMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
   const url = `/api/admin/boxes/${boxId}/discount`;
   const load = useCallback(async () => {
@@ -75,6 +76,33 @@ export default function BoxDiscountBlock({ boxId }: { boxId: string }) {
   if (lecture === 'interdit') return null;
 
   const remise = state?.remise ?? null;
+  const offerte = state?.abonnement === 'offert';
+
+  async function offre(action: 'offrir' | 'ne_plus_offrir') {
+    setOffreMessage(null);
+    const r = await appel(`/api/admin/boxes/${boxId}/offer`, { action });
+    await load();
+    setOffreMessage(r.ok
+      ? { ok: true, text: r.data.offerte ? 'Box offerte.' : `Cette box n’est plus offerte : essai jusqu’au ${jourLong(r.data.trial_ends_at)}.` }
+      : { ok: false, text: r.data.error ?? 'L’opération a échoué.' });
+  }
+
+  function askOffre() {
+    if (!state) return;
+    const plan = PLANS[state.plan].label;
+    void ask(offerte ? {
+      title: 'Ne plus offrir cette box ?',
+      body: `Elle repasse en essai de ${TRIAL_DAYS} jours à partir de maintenant, sur le plan ${plan}. Passé ce délai, son gérant devra souscrire.`,
+      confirmLabel: 'Ne plus offrir',
+      danger: true,
+      run: () => offre('ne_plus_offrir'),
+    } : {
+      title: 'Offrir cette box ?',
+      body: `Elle garde son plan ${plan} et ne paie plus d’abonnement AthleX.${remise ? ` Sa remise de ${remise.percent_off} % est retirée.` : ''}`,
+      confirmLabel: 'Offrir',
+      run: () => offre('offrir'),
+    });
+  }
 
   async function action(body: Record<string, unknown>, echec: string) {
     setBusy(true);
@@ -196,6 +224,25 @@ export default function BoxDiscountBlock({ boxId }: { boxId: string }) {
           </>
         )}
       </Card>
+
+      {state && (
+        <Card className="p-6 space-y-3" data-testid="carte-box-offerte">
+          <h3 className={CARD_TITLE}>Box offerte</h3>
+          <p className="text-xs text-ax-text-secondary">
+            {offerte
+              ? 'Cette box est offerte : elle ne paie pas d’abonnement AthleX.'
+              : 'Une box offerte garde son plan et ne paie pas d’abonnement AthleX.'}
+          </p>
+          {offreMessage && (
+            <p className={cn('text-xs break-words', offreMessage.ok ? 'text-ax-text-secondary' : 'font-semibold text-ax-danger')} role={offreMessage.ok ? 'status' : 'alert'} data-testid="box-offerte-message">
+              {offreMessage.text}
+            </p>
+          )}
+          <Button variant="ax-outline" onClick={askOffre} disabled={busy} data-testid={offerte ? 'ne-plus-offrir' : 'offrir-box'}>
+            {offerte ? <><X size={16} /> Ne plus offrir cette box</> : <><Gift size={16} /> Offrir cette box</>}
+          </Button>
+        </Card>
+      )}
 
       {state?.abonnement === 'offert' && (
         <OfferedPlanCard boxId={boxId} plan={state.plan} onSaved={() => void load()} />

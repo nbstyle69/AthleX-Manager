@@ -6,6 +6,7 @@ import { refuseClosedBox } from '@/lib/boxEntryGuard';
 import { TRIAL_DAYS, parseBillingPeriod, planFromDatabase } from '@/lib/plans';
 import { PlanPriceMissingError, resolvePlanPriceId } from '@/lib/stripe/planPrices';
 import { activeDiscountCoupon } from '@/lib/boxDiscountServer';
+import { BOX_OFFERTE_SOUSCRIPTION } from '@/lib/boxOffer';
 
 function getStripe() {
   return new Stripe(process.env.STRIPE_SECRET_KEY!, {
@@ -53,9 +54,14 @@ export async function POST(req: NextRequest) {
 
     // Get or create subscription record
     const { data: sub } = await supabase.from('box_subscriptions')
-      .select('stripe_customer_id, is_early_adopter, status, trial_ends_at, plan')
+      .select('stripe_customer_id, is_early_adopter, status, trial_ends_at, plan, billing_source')
       .eq('box_id', box_id)
       .maybeSingle();
+
+    // Box offerte (#482) : son abonnement est tenu par AthleX, rien ne se souscrit ici.
+    if ((sub as { billing_source?: string | null } | null)?.billing_source === 'manual') {
+      return NextResponse.json({ error: BOX_OFFERTE_SOUSCRIPTION, code: 'BOX_OFFERTE' }, { status: 409 });
+    }
 
     let customerId = sub?.stripe_customer_id;
 
