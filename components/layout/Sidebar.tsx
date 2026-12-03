@@ -2,15 +2,15 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { Users, FolderOpen, MessageSquare, LayoutDashboard, LogOut, Dumbbell, Sun, Moon, CalendarClock, CalendarDays, Newspaper, BarChart3, Trophy, Settings, Tag, CreditCard, CircleHelp, LifeBuoy, Inbox, Store, UserPlus, MailPlus, ChevronDown, UserCircle, Bell } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
+import { logout } from '@/lib/auth/logout';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/components/ThemeProvider';
 import BoxSwitcher, { type SwitcherBox } from '@/components/layout/BoxSwitcher';
 import MobileNavBar, { useMobileMenu } from '@/components/layout/MobileNavBar';
 import { COACH_HREFS } from '@/lib/authz/coach-perimeter';
-import { ATHLETE_HOME } from '@/lib/authz/post-login';
+import { ATHLETE_HOME } from '@/lib/auth/destination';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 
@@ -105,7 +105,6 @@ interface SidebarProps {
 
 export default function Sidebar({ box, email, unreadCount = 0, supportUnread = 0, isSupportAdmin = false, supportAdminUnread = 0, invitationsToCollect = 0, boxes = [], activeBoxId, isOwnerAdmin = false }: SidebarProps) {
   const pathname = usePathname();
-  const router   = useRouter();
   const { theme, toggle } = useTheme();
 
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
@@ -166,13 +165,6 @@ export default function Sidebar({ box, email, unreadCount = 0, supportUnread = 0
       return next;
     });
   }, [activeGroupKey, email]);
-
-  async function handleSignOut() {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.push('/login');
-    router.refresh();
-  }
 
   // Les paliers réellement écrits par la facturation : `trial`, `complete`,
   // `multi`. Le badge affichait « Starter » pour tout le reste, donc pour un
@@ -319,7 +311,7 @@ export default function Sidebar({ box, email, unreadCount = 0, supportUnread = 0
         <Button
           variant="ax-outline"
           size="ax-compact"
-          onClick={handleSignOut}
+          onClick={logout}
           className="w-full justify-start mt-1 hover:text-ax-danger hover:bg-ax-danger-soft"
         >
           <LogOut size={15} />

@@ -3,6 +3,8 @@ import Stripe from 'stripe';
 import { requireBoxOwner } from '@/lib/requireBoxOwner';
 import { SITE_URL } from '@/lib/site-url';
 import { refuseClosedBox } from '@/lib/boxEntryGuard';
+import { TRIAL_DAYS, parseBillingPeriod, planFromDatabase } from '@/lib/plans';
+import { PlanPriceMissingError, resolvePlanPriceId } from '@/lib/stripe/planPrices';
 
 function getStripe() {
   return new Stripe(process.env.STRIPE_SECRET_KEY!, {
@@ -12,10 +14,15 @@ function getStripe() {
 
 export async function POST(req: NextRequest) {
   const stripe = getStripe();
-  const PRICE_MONTHLY = process.env.STRIPE_PRICE_MONTHLY_ID!;
-  const PRICE_ANNUAL  = process.env.STRIPE_PRICE_ANNUAL_ID ?? PRICE_MONTHLY;
   try {
-    const { box_id, billing = 'monthly' } = await req.json();
+    // Le corps ne porte que la box et la période. Le plan facturé est celui de
+    // la box, lu en base plus bas : il n'est jamais reçu du navigateur.
+    const body = await req.json();
+    const box_id = body?.box_id;
+    const billing = parseBillingPeriod(body?.billing);
+    if (!billing) {
+      return NextResponse.json({ error: 'Période de facturation inconnue' }, { status: 400 });
+    }
 
     const guard = await requireBoxOwner(box_id);
     if (!guard.ok) return guard.response;
@@ -45,7 +52,7 @@ export async function POST(req: NextRequest) {
 
     // Get or create subscription record
     const { data: sub } = await supabase.from('box_subscriptions')
-      .select('stripe_customer_id, is_early_adopter, status, trial_ends_at')
+      .select('stripe_customer_id, is_early_adopter, status, trial_ends_at, plan')
       .eq('box_id', box_id)
       .maybeSingle();
 
@@ -75,7 +82,7 @@ export async function POST(req: NextRequest) {
             status: 'trialing',
             stripe_customer_id: customerId,
             plan_tier: 'complete',
-            trial_ends_at: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
+            trial_ends_at: new Date(Date.now() + TRIAL_DAYS * 24 * 60 * 60 * 1000).toISOString(),
             is_early_adopter: false,
           });
       }
@@ -90,7 +97,9 @@ export async function POST(req: NextRequest) {
       trialPeriodDays = Math.max(remaining, 0) || undefined;
     }
 
-    const priceId = billing === 'annual' ? PRICE_ANNUAL : PRICE_MONTHLY;
+    // Une box sans ligne est en plan box, comme dans la base.
+    const plan = planFromDatabase((sub as { plan?: unknown } | null)?.plan);
+    const priceId = await resolvePlanPriceId(stripe, plan, billing);
     const baseUrl = SITE_URL;
 
     const session = await stripe.checkout.sessions.create({
@@ -111,6 +120,13 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ url: session.url });
   } catch (err: any) {
+    if (err instanceof PlanPriceMissingError) {
+      // Déjà journalisée avec sa clé de recherche : aucun autre prix n'est essayé.
+      return NextResponse.json(
+        { error: 'Ce tarif est momentanément indisponible. Réessaie plus tard ou contacte le support AthleX.' },
+        { status: 503 },
+      );
+    }
     console.error('create-checkout error:', err);
     return NextResponse.json({ error: err.message }, { status: 500 });
   }

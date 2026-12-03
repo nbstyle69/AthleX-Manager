@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
+import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { getMyBox } from '@/lib/getMyBox';
 import CounterRenewalField from '@/components/comptoir/CounterRenewalField';
@@ -506,6 +507,11 @@ export default function SettingsPage() {
         </div>
         <p className="text-sm text-ax-text-secondary mt-1">Personnalisez votre box — {box.name}</p>
       </div>
+
+      {/* #482 : lien provisoire, remplacé par le bandeau du plan en PR 4. */}
+      <p>
+        <Link href="/settings/plan" className="text-sm font-bold text-ax-accent-text hover:underline">Changer de plan</Link>
+      </p>
 
       <PublicPageSection boxId={box.id} />
 

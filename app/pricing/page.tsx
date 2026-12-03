@@ -12,6 +12,7 @@ import { useLanguage } from '@/components/language-provider';
 import { useConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { entryRefusalFrom, entryRefusalInfo } from '@/lib/entryRefusalView';
+import BoxPlanCheckout from '@/components/pricing/BoxPlanCheckout';
 
 // Ordre aligné sur t.funnel.pricing.features : l'icône suit la position, le
 // libellé vient de la traduction.
@@ -32,7 +33,14 @@ export default function PricingPage() {
   );
 }
 
+// Avec `box_id` : la page de paiement de CETTE box, à son plan et à son prix
+// réels (#482). Sans : la page publique, inchangée (lot 7).
 function PricingContent() {
+  const boxId = useSearchParams().get('box_id');
+  return boxId ? <BoxPlanCheckout boxId={boxId} /> : <PublicPricing />;
+}
+
+function PublicPricing() {
   const { dialog, inform } = useConfirmDialog();
   const { t } = useLanguage();
   const p = t.funnel.pricing;
@@ -56,7 +64,7 @@ function PricingContent() {
       if (res.status === 401) {
         // Souvent le cas quand la page est ouverte depuis l'app mobile : pas de
         // session web. On renvoie vers la connexion puis on revient ici.
-        window.location.href = `/login/box?next=${encodeURIComponent(`/pricing?box_id=${boxId}`)}`;
+        window.location.href = `/login?next=${encodeURIComponent(`/pricing?box_id=${boxId}`)}`;
         return;
       }
       const data = await res.json();

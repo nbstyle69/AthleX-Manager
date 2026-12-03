@@ -10,8 +10,23 @@ import {
 } from '@/lib/stripeSubscription';
 import { logStripeError } from '@/lib/membership/server';
 import { must } from '@/lib/stripe/must';
+import { planFromSubscription, subscriptionPriceIds, type SubscriptionItemsLike } from '@/lib/stripe/planPrices';
+import { planRefusCode } from '@/lib/planRefus';
+import { remettreAncienPrix } from '@/lib/boxPlanChange';
 
 const ROUTE = 'stripe-webhook';
+
+// Le plan écrit en base vient du prix réellement souscrit (clé de recherche →
+// plan), jamais d'une valeur en dur. Un prix inconnu n'écrit rien et laisse une
+// ligne au journal (identifiants de prix seulement). `plan_tier` garde son rôle :
+// essai ou payé.
+function planDuPrix(subscription: SubscriptionItemsLike, etape: string) {
+  const plan = planFromSubscription(subscription);
+  if (!plan) {
+    console.error(`${ROUTE} error`, JSON.stringify({ etape, code: 'PRIX_INCONNU', prix: subscriptionPriceIds(subscription) }));
+  }
+  return plan;
+}
 
 // Toute écriture pilotée par Stripe filtre sur billing_source = 'stripe' :
 // une ligne offerte (manual) n'est jamais touchée, quel que soit l'événement.
@@ -68,8 +83,9 @@ export async function POST(req: NextRequest) {
         const boxId = session.metadata?.box_id;
         if (!boxId) break;
 
-        const subscription = await stripe.subscriptions.retrieve(subscriptionId) as unknown as StripeSubscriptionLike;
+        const subscription = await stripe.subscriptions.retrieve(subscriptionId) as unknown as StripeSubscriptionLike & SubscriptionItemsLike;
         const sync = boxSubscriptionSync(subscription);
+        const plan = planDuPrix(subscription, 'checkout.session.completed');
 
         // Upsert sur box_id (contrainte unique) : une box sans ligne en reçoit
         // une, au lieu d'un update qui ne touchait rien, en silence.
@@ -80,6 +96,7 @@ export async function POST(req: NextRequest) {
             stripe_subscription_id: subscriptionId,
             billing_source: STRIPE_BILLING_SOURCE,
             plan_tier: 'complete',
+            ...(plan ? { plan } : {}),
             ...sync,
             status: subscription.status === 'trialing' ? 'trialing' : 'active',
           }, { onConflict: 'box_id' }), 'box_subscriptions.upsert');
@@ -89,7 +106,7 @@ export async function POST(req: NextRequest) {
       }
 
       case 'customer.subscription.updated': {
-        const subscription = event.data.object as unknown as StripeSubscriptionLike & { customer: string };
+        const subscription = event.data.object as unknown as StripeSubscriptionLike & SubscriptionItemsLike & { id: string; customer: string };
         const customerId = subscription.customer;
 
         // incomplete / incomplete_expired / paused : rien n'est écrit.
@@ -106,6 +123,34 @@ export async function POST(req: NextRequest) {
           .update({ status, ...periodPatch, trial_ends_at })
           .eq('stripe_customer_id', customerId)
           .eq('billing_source', STRIPE_BILLING_SOURCE), 'box_subscriptions.update');
+
+        // Le plan suit le prix de CET abonnement : la ligne visée est celle qui
+        // porte son identifiant, pas toute ligne du même client (un abonnement
+        // Multi du même client ne doit pas réécrire le plan d'une box).
+        const plan = planDuPrix(subscription, 'customer.subscription.updated');
+        if (plan && subscription.id) {
+          const ecrit = await supabase.from('box_subscriptions')
+            .update({ plan })
+            .eq('stripe_customer_id', customerId)
+            .eq('stripe_subscription_id', subscription.id)
+            .eq('billing_source', STRIPE_BILLING_SOURCE);
+          if (planRefusCode(ecrit.error) === 'PLAN_DESCENTE') {
+            // La base refuse la descente (la box a grossi depuis la
+            // programmation) : le plan ne descend pas. Stripe est remis sur le
+            // prix du plan resté en base, sans prorata, et l'événement est
+            // acquitté (200) — un 500 le ferait rejouer pendant des jours pour
+            // le même refus. Si la remise elle-même échoue, l'erreur remonte
+            // (500) : la rejouer est alors le bon geste, sa clé d'idempotence
+            // est dérivée de l'état.
+            const remis = await remettreAncienPrix({ supabase, stripe }, subscription);
+            console.error(`${ROUTE} error`, JSON.stringify({
+              etape: 'customer.subscription.updated', code: 'PLAN_DESCENTE',
+              plan_vise: plan, plan_remis: remis?.plan_remis ?? null, remise: remis ? 'faite' : 'sans_objet',
+            }));
+          } else {
+            must(ecrit, 'box_subscriptions.update_plan');
+          }
+        }
 
         // Owner-level subscription mirrors the same status transitions.
         must(await supabase.from('owner_subscriptions')

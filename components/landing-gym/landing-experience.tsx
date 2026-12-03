@@ -1,65 +1,44 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { MotionConfig } from "framer-motion";
-import { translations, type Locale, type Profile } from "@/data/landing";
-import { Header, Brand } from "./header";
-import { FrontDesk } from "./entrance";
-import { GymTour } from "./gym-tour";
-import { PricingDesk } from "./pricing-desk";
+import { useEffect, useState, type ReactNode } from "react";
+import { translations, type Locale } from "@/data/landing";
+import { Header } from "./header";
+import { Audience, FinalCta, Footer, Hero, Steps } from "./sections";
+import { Pricing } from "./pricing";
 import { Faq } from "./faq";
-import { Testimonials } from "./testimonials";
-import { ExitDoor } from "./final-cta";
+import { AthletesContent, CoachsContent } from "./detail";
 
-export function LandingPage({
-  initialLocale = "fr",
-  initialProfile = null,
+type Meta = { title: string; description: string };
+
+// Chrome commun des pages de la landing : langue (?lang=en), en-tête, pied de page.
+// `active` : chemin de la page (lien en menthe), absent sur l'accueil.
+function LandingShell({
+  initialLocale,
+  meta,
+  active,
+  children,
 }: {
-  initialLocale?: Locale;
-  initialProfile?: Profile | null;
+  initialLocale: Locale;
+  meta: (l: Locale) => Meta;
+  active?: string;
+  children: (locale: Locale) => ReactNode;
 }) {
-  const [locale, setLocale] = useState<Locale>(initialLocale),
-    [profile, setProfile] = useState<Profile | null>(initialProfile),
-    [tourKey, setTourKey] = useState(0),
-    [ready, setReady] = useState(false);
-  const [autoWalk, setAutoWalk] = useState(false);
-  const openEntrance = () => {
-    setAutoWalk(false);
-    setTourKey((k) => k + 1);
-  };
-  const t = translations[locale];
+  const [locale, setLocale] = useState<Locale>(initialLocale);
   useEffect(() => {
-    setReady(true);
-    const sync = () => {
-      const query = new URLSearchParams(window.location.search);
-      setLocale(query.get("lang") === "en" ? "en" : "fr");
-      const p = query.get("profil");
-      setProfile(p === "athlete" || p === "pro" ? p : null);
-    };
+    const sync = () =>
+      setLocale(
+        new URLSearchParams(window.location.search).get("lang") === "en" ? "en" : "fr",
+      );
     window.addEventListener("popstate", sync);
     return () => window.removeEventListener("popstate", sync);
   }, []);
   useEffect(() => {
     document.documentElement.lang = locale;
-    document.title = translations[locale].meta.title;
+    document.title = meta(locale).title;
     document
       .querySelector('meta[name="description"]')
-      ?.setAttribute("content", translations[locale].meta.description);
-  }, [locale]);
-  const choose = (p: Profile) => {
-    setAutoWalk(true);
-    setProfile(p);
-    setTourKey((k) => k + 1);
-    const url = new URL(window.location.href);
-    url.searchParams.set("profil", p);
-    url.hash = "salle";
-    window.history.pushState({}, "", url);
-    document.getElementById("salle")?.scrollIntoView({
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "instant"
-        : "smooth",
-    });
-  };
+      ?.setAttribute("content", meta(locale).description);
+  }, [locale, meta]);
   const changeLocale = (l: Locale) => {
     setLocale(l);
     const url = new URL(window.location.href);
@@ -68,42 +47,47 @@ export function LandingPage({
     window.history.pushState({}, "", url);
   };
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="landing-shell font-sans" data-ready={ready}>
-        <Header locale={locale} onLocale={changeLocale} onTour={openEntrance} />
-        <main id="main">
-          <FrontDesk locale={locale} profile={profile} onChoose={choose} />
-          <GymTour
-            locale={locale}
-            profile={profile ?? "athlete"}
-            tourKey={tourKey}
-            autoWalk={autoWalk}
-          />
-          <div className="practical-screen">
-            <Testimonials locale={locale} />
-            <PricingDesk locale={locale} />
-            <Faq locale={locale} />
-            <ExitDoor locale={locale} />
-          </div>
-        </main>
-        <footer className="site-footer">
-          <div className="footer-top">
-            <div>
-              <Brand />
-              <p>{t.footer.description}</p>
-            </div>
-            <nav aria-label={t.footer.legal}>
-              <a href="/privacy#confidentialite">{t.footer.privacy}</a>
-              <a href="/privacy#cgu">{t.footer.terms}</a>
-              <a href="/privacy#mentions-legales">{t.footer.legal}</a>
-            </nav>
-          </div>
-          <div className="footer-bottom">
-            {t.footer.copyright}
-            <span>FUNCTIONAL / HYBRID / {t.common.strength.toUpperCase()}</span>
-          </div>
-        </footer>
-      </div>
-    </MotionConfig>
+    <div className="landing-shell">
+      <Header locale={locale} onLocale={changeLocale} active={active} />
+      <main id="main">{children(locale)}</main>
+      <Footer locale={locale} onLocale={changeLocale} active={active} />
+    </div>
+  );
+}
+
+const homeMeta = (l: Locale) => translations[l].meta;
+const athletesMeta = (l: Locale) => translations[l].athletes.meta;
+const coachsMeta = (l: Locale) => translations[l].coachs.meta;
+
+export function LandingPage({ initialLocale = "fr" }: { initialLocale?: Locale }) {
+  return (
+    <LandingShell initialLocale={initialLocale} meta={homeMeta}>
+      {(locale) => (
+        <>
+          <Hero locale={locale} />
+          <Audience locale={locale} />
+          <Steps locale={locale} />
+          <Pricing locale={locale} />
+          <Faq locale={locale} />
+          <FinalCta locale={locale} />
+        </>
+      )}
+    </LandingShell>
+  );
+}
+
+export function AthletesPage({ initialLocale = "fr" }: { initialLocale?: Locale }) {
+  return (
+    <LandingShell initialLocale={initialLocale} meta={athletesMeta} active="/athletes">
+      {(locale) => <AthletesContent locale={locale} />}
+    </LandingShell>
+  );
+}
+
+export function CoachsPage({ initialLocale = "fr" }: { initialLocale?: Locale }) {
+  return (
+    <LandingShell initialLocale={initialLocale} meta={coachsMeta} active="/coachs">
+      {(locale) => <CoachsContent locale={locale} />}
+    </LandingShell>
   );
 }
