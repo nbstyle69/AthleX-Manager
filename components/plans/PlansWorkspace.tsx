@@ -7,11 +7,14 @@ import { readBoxConnectStatus } from '@/lib/boxPayments';
 import HelpButton from '@/components/help/HelpButton';
 import MembershipPlansSection from '@/components/plans/MembershipPlansSection';
 import PromoCodesSection from '@/components/plans/PromoCodesSection';
+import { useBoxPlan } from '@/components/plan/PlanLimitBanner';
 
 export default function PlansWorkspace() {
   const supabase = createClient();
   const [boxId, setBoxId] = useState<string | null>(null);
   const [paymentsReady, setPaymentsReady] = useState(false);
+  // Plan de la box (#482) : types de formule proposés, codes promo (plan Box).
+  const { plan: boxPlan } = useBoxPlan(boxId);
 
   useEffect(() => {
     let annule = false;
@@ -34,12 +37,12 @@ export default function PlansWorkspace() {
           <HelpButton />
         </div>
         <p className="text-sm text-ax-text-secondary mt-1">
-          Offres d&apos;accès à la salle et codes promo
+          {!boxPlan || boxPlan.droits.codes_promo ? 'Offres d’accès à la salle et codes promo' : 'Offres d’accès à la salle'}
         </p>
       </div>
 
-      <MembershipPlansSection boxId={boxId} />
-      <PromoCodesSection boxId={boxId} paymentsReady={paymentsReady} />
+      <MembershipPlansSection boxId={boxId} formules={boxPlan?.droits.formules ?? null} />
+      {(!boxPlan || boxPlan.droits.codes_promo) && <PromoCodesSection boxId={boxId} paymentsReady={paymentsReady} />}
     </div>
   );
 }

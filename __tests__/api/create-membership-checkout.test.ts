@@ -70,6 +70,8 @@ beforeEach(() => {
   mockSessionsCreate.mockResolvedValue({ url: 'https://checkout.test/s' });
   mockGetServerUser.mockResolvedValue(null);
   mockRpc.mockReset();
+  // #482 : la box a de la place, sauf dans les tests qui disent le contraire.
+  mockRpc.mockResolvedValue({ data: { refus_athlete: null }, error: null });
 });
 
 describe('POST /api/create-membership-checkout', () => {
@@ -224,7 +226,7 @@ describe('POST /api/create-membership-checkout', () => {
 
     const [params] = mockSessionsCreate.mock.calls[0];
     expect(params.metadata.invitation_id).toBeUndefined();
-    expect(mockRpc).not.toHaveBeenCalled();
+    expect(mockRpc).not.toHaveBeenCalledWith('resolve_box_invitation_for_checkout', expect.anything());
   });
 
   it('returns 409 when the box has no Stripe account', async () => {
@@ -234,6 +236,60 @@ describe('POST /api/create-membership-checkout', () => {
     const res = (await POST(makeReq({ plan_id: 'plan-1', buyer_email: 'a@b.com' }) as any)) as any;
 
     expect(res._status).toBe(409);
+    expect(mockSessionsCreate).not.toHaveBeenCalled();
+  });
+});
+
+// #482, lot 5 PR 4 : box pleine → aucune session de paiement.
+describe('place dans la box (plan)', () => {
+  const REFUS = { code: 'PLAN_LIMITE', contexte: 'athlete', plan: 'coach', limite: 30, usage: 30 };
+  const pleine = () => mockRpc.mockImplementation(async (fn: string) => (fn === 'get_box_plan_serveur'
+    ? { data: { plan: 'coach', refus_athlete: REFUS }, error: null }
+    : { data: null, error: null }));
+  beforeEach(() => {
+    chains.membership_plans = makeChain({ single: { data: plan(), error: null } });
+    chains.boxes = makeChain({ single: { data: BOX, error: null } });
+  });
+
+  it('box pleine : 409, message sans le mot « plan », aucune session ni prix créés', async () => {
+    pleine();
+    const res = (await POST(makeReq({ plan_id: 'plan-1' }) as any)) as any;
+    expect(res._status).toBe(409);
+    expect(res._data).toEqual({ error: 'Cette box n’accepte plus de nouveaux membres pour le moment.', reason: 'BOX_PLEINE' });
+    expect(mockRpc).toHaveBeenCalledWith('get_box_plan_serveur', { p_box_id: 'box-1' });
+    expect(mockSessionsCreate).not.toHaveBeenCalled();
+    expect(mockPricesCreate).not.toHaveBeenCalled();
+    expect(mockProductsCreate).not.toHaveBeenCalled();
+  });
+
+  it('box pleine, Drop-in : même refus', async () => {
+    pleine();
+    chains.membership_plans = makeChain({ single: { data: plan({ plan_type: 'drop_in', credits: 1 }), error: null } });
+    const res = (await POST(makeReq({ plan_id: 'plan-1' }) as any)) as any;
+    expect(res._status).toBe(409);
+    expect(mockSessionsCreate).not.toHaveBeenCalled();
+  });
+
+  it('box pleine mais acheteur déjà actif dans la box : la session est créée', async () => {
+    pleine();
+    mockGetServerUser.mockResolvedValue({ id: 'user-7', email: 'a@b.com' });
+    chains.box_members = makeChain({ single: { data: { status: 'active', stripe_subscription_id: null, subscription_status: null, cash_access_until: null }, error: null } });
+    const res = (await POST(makeReq({ plan_id: 'plan-1' }) as any)) as any;
+    expect(res._status).toBe(200);
+    expect(mockSessionsCreate).toHaveBeenCalledTimes(1);
+  });
+
+  it('box avec de la place : la session est créée', async () => {
+    const res = (await POST(makeReq({ plan_id: 'plan-1' }) as any)) as any;
+    expect(res._status).toBe(200);
+    expect(mockSessionsCreate).toHaveBeenCalledTimes(1);
+  });
+
+  it('contrôle impossible : 500, aucune session', async () => {
+    mockRpc.mockResolvedValue({ data: null, error: { code: 'XX000', message: 'panne' } });
+    const res = (await POST(makeReq({ plan_id: 'plan-1' }) as any)) as any;
+    expect(res._status).toBe(500);
+    expect(res._data.error).not.toContain('panne');
     expect(mockSessionsCreate).not.toHaveBeenCalled();
   });
 });

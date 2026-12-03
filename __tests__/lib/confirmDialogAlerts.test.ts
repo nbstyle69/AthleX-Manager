@@ -327,7 +327,7 @@ const ATTENDU: { file: string; kind: 'error' | 'info'; title: string; body: stri
     "file": "components/plans/MembershipPlansSection.tsx",
     "kind": "error",
     "title": "ERROR_TITLE",
-    "body": "`Impossible de changer l'état de la formule : ${fail}`"
+    "body": "planRefusEnClair(error) ?? `Impossible de changer l'état de la formule : ${fail}`"
   },
   {
     "file": "components/programs/AthleteProgramsWorkspace.tsx",

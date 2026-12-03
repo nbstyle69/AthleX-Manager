@@ -265,3 +265,121 @@ describe('activation refusée', () => {
     expect(mockSubsCancel).not.toHaveBeenCalled();
   });
 });
+
+// #482, lot 5 PR 4 : la box s'est remplie entre le contrôle du checkout et le
+// paiement. L'adhésion payée est écrite quand même, par ecrire_adhesion_toleree.
+describe('box pleine au paiement : adhésion tolérée', () => {
+  const PLAN_LIMITE = { code: '23514', message: 'PLAN_LIMITE: Plan Coach : technique', details: '{"code":"PLAN_LIMITE"}', hint: 'coach_plus' };
+  const tolerees = () => mockRpc.mock.calls.filter(([fn]) => fn === 'ecrire_adhesion_toleree');
+
+  function scenario(v: { permise: boolean; raison: string } | null, tolere: { data: unknown; error: unknown } = { data: 'bm-tolere', error: null }) {
+    mockRpc.mockImplementation(async (fn: string) => {
+      if (fn === 'box_invitation_activation_permise') return { data: v, error: null };
+      if (fn === 'ecrire_adhesion_toleree') return tolere;
+      return { data: { ok: true }, error: null };
+    });
+  }
+  /** L'écriture directe de box_members est refusée par la limite du plan. */
+  function refuseParLaLimite(existing: string | null, error: unknown = PLAN_LIMITE) {
+    chains.box_members = makeChain({
+      maybeSingle: { data: existing ? { id: existing } : null, error: null },
+      awaited: { data: null, error },
+    });
+  }
+  const sansInvitation = () => {
+    const ev = paidEvent();
+    delete (ev.data.object.metadata as Record<string, string>).invitation_id;
+    return ev;
+  };
+
+  it('sans invitation, nouvelle adhésion refusée par la limite : écrite par ecrire_adhesion_toleree, 200', async () => {
+    scenario(null);
+    refuseParLaLimite(null);
+    mockConstructEvent.mockReturnValue(sansInvitation());
+    const res = (await POST(req())) as any;
+    expect(res._status).toBe(200);
+    expect(tolerees()).toHaveLength(1);
+    const [, args] = tolerees()[0];
+    expect(args).toEqual({
+      p_box_id: 'box-1', p_member_id: 'user-1', p_contexte: 'paiement',
+      p_ligne: expect.objectContaining({ role: 'member', status: 'active', subscription_status: 'active', plan_id: 'plan-1', stripe_subscription_id: 'sub_1', stripe_checkout_session_id: 'cs_1' }),
+    });
+    // Jamais id, box_id ni member_id dans la ligne : la base les refuse.
+    expect(Object.keys(args.p_ligne)).not.toEqual(expect.arrayContaining(['id']));
+    expect(args.p_ligne.box_id).toBeUndefined();
+    expect(args.p_ligne.member_id).toBeUndefined();
+    expect(mockSubsCancel).not.toHaveBeenCalled();
+  });
+
+  it('sans invitation, adhésion existante réactivée et refusée par la limite : tolérée, sans le rôle', async () => {
+    scenario(null);
+    refuseParLaLimite('bm-1');
+    mockConstructEvent.mockReturnValue(sansInvitation());
+    const res = (await POST(req())) as any;
+    expect(res._status).toBe(200);
+    expect(tolerees()).toHaveLength(1);
+    expect(tolerees()[0][1].p_ligne.role).toBeUndefined();
+    expect(tolerees()[0][1].p_ligne.status).toBe('active');
+  });
+
+  it('invitation, adhésion à créer (NO_MEMBERSHIP_YET) : tolérée, invitation fermée, rien d’annulé', async () => {
+    scenario({ permise: true, raison: 'NO_MEMBERSHIP_YET' });
+    refuseParLaLimite(null);
+    mockConstructEvent.mockReturnValue(paidEvent());
+    const res = (await POST(req())) as any;
+    expect(res._status).toBe(200);
+    expect(tolerees()).toHaveLength(1);
+    expect(tolerees()[0][1]).toMatchObject({ p_box_id: 'box-1', p_member_id: 'user-1', p_contexte: 'paiement' });
+    expect(accepted()).toBe(true);
+    expect(mockSubsCancel).not.toHaveBeenCalled();
+    expect(journalRows()).toEqual([]);
+  });
+
+  it('invitation, adhésion en attente (PENDING_PAYMENT) : tolérée, invitation fermée', async () => {
+    scenario({ permise: true, raison: 'PENDING_PAYMENT' });
+    refuseParLaLimite('bm-1');
+    mockConstructEvent.mockReturnValue(paidEvent());
+    const res = (await POST(req())) as any;
+    expect(res._status).toBe(200);
+    expect(tolerees()).toHaveLength(1);
+    expect(tolerees()[0][1]).toMatchObject({ p_box_id: 'box-1', p_member_id: 'user-1', p_contexte: 'paiement' });
+    expect(accepted()).toBe(true);
+    expect(mockSubsCancel).not.toHaveBeenCalled();
+  });
+
+  it('écriture tolérée en échec : 500, Stripe rejoue', async () => {
+    scenario(null, { data: null, error: { code: 'XX000', message: 'panne' } });
+    refuseParLaLimite(null);
+    mockConstructEvent.mockReturnValue(sansInvitation());
+    const res = (await POST(req())) as any;
+    expect(res._status).toBe(500);
+  });
+
+  it('box avec de la place : écriture directe, aucune tolérance demandée', async () => {
+    scenario(null);
+    membership(null);
+    mockConstructEvent.mockReturnValue(sansInvitation());
+    const res = (await POST(req())) as any;
+    expect(res._status).toBe(200);
+    expect(chains.box_members.insert).toHaveBeenCalled();
+    expect(tolerees()).toHaveLength(0);
+  });
+
+  it('autre erreur d’écriture (pas la limite) : 500, aucune tolérance', async () => {
+    scenario(null);
+    refuseParLaLimite(null, { code: '23503', message: 'foreign key' });
+    mockConstructEvent.mockReturnValue(sansInvitation());
+    const res = (await POST(req())) as any;
+    expect(res._status).toBe(500);
+    expect(tolerees()).toHaveLength(0);
+  });
+
+  it('refus de descente (autre refus de plan) : pas toléré', async () => {
+    scenario(null);
+    refuseParLaLimite(null, { code: '23514', message: 'PLAN_DESCENTE: x' });
+    mockConstructEvent.mockReturnValue(sansInvitation());
+    const res = (await POST(req())) as any;
+    expect(res._status).toBe(500);
+    expect(tolerees()).toHaveLength(0);
+  });
+});

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Zap, AlertTriangle, Crown, Clock, CreditCard, RefreshCw } from 'lucide-react';
+import { Zap, AlertTriangle, Clock, CreditCard, RefreshCw } from 'lucide-react';
 import Link from 'next/link';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -79,20 +79,9 @@ export default function TrialBanner({ status: initialStatus, daysLeft, trialEnds
     );
   }
 
-  if (status === 'active') {
-    return (
-      <div className="flex flex-wrap items-center gap-3 bg-ax-success-soft border border-ax-success rounded-ax-card px-4 py-3 mb-6">
-        <Crown size={18} className="text-ax-success shrink-0" />
-        <div className="flex-1 min-w-0 basis-40">
-          <p className="text-sm font-bold text-ax-success">Plan Complet actif</p>
-          <p className="text-xs text-ax-text-secondary">Toutes les fonctionnalités sont débloquées</p>
-        </div>
-        <Link href={`/pricing/manage?box_id=${boxId}`} className={cn(buttonVariants({ variant: 'ax-outline', className: 'text-xs' }))}>
-          Gérer →
-        </Link>
-      </div>
-    );
-  }
+  // Abonnement actif : le bandeau du plan (components/plan/PlanBanner) le dit,
+  // avec l'usage et le prix (#482, lot 5 PR 4).
+  if (status === 'active') return null;
 
   if (status === 'past_due') {
     return (

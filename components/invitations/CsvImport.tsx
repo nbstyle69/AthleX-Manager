@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { planRefusEnClair } from '@/lib/planRefus';
 import { Download, Upload, Loader2, FileSpreadsheet, X } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import {
@@ -35,11 +36,13 @@ const VERDICT_CLS: Record<string, string> = {
 };
 
 export default function CsvImport({
-  boxId, plans, onImported,
+  boxId, plans, onImported, disabled = false,
 }: {
   boxId: string;
   plans: Array<{ id: string; name: string }>;
   onImported: () => Promise<void> | void;
+  /** Limite du plan atteinte (#482) : l'import est grisé et inactif. */
+  disabled?: boolean;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState<string | null>(null);
@@ -90,9 +93,9 @@ export default function CsvImport({
     setRunning(false);
 
     if (rpcError) {
-      setError(rpcError.message.includes('FORBIDDEN')
+      setError(planRefusEnClair(rpcError) ?? (rpcError.message.includes('FORBIDDEN')
         ? 'Vous n’administrez pas cette box.'
-        : rpcError.message);
+        : rpcError.message));
       return;
     }
     setReport(data as unknown as BulkReport);
@@ -101,21 +104,21 @@ export default function CsvImport({
   }
 
   return (
-    <div className="bg-ax-surface border border-ax-border rounded-ax-card p-5 space-y-4">
+    <div aria-disabled={disabled || undefined} className={`bg-ax-surface border border-ax-border rounded-ax-card p-5 space-y-4 ${disabled ? 'opacity-75' : ''}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-sm font-bold text-ax-text flex items-center gap-2">
           <FileSpreadsheet size={15} /> Importer mes adhérents (CSV)
         </h2>
         <div className="flex items-center gap-2">
-          <button type="button" onClick={downloadTemplate}
+          <button type="button" onClick={downloadTemplate} disabled={disabled}
             className="flex items-center gap-1.5 px-3 py-2 rounded-ax-control border border-ax-border text-xs font-bold text-ax-text-secondary hover:text-ax-text">
             <Download size={13} /> Télécharger le modèle CSV
           </button>
-          <button type="button" onClick={() => fileRef.current?.click()}
+          <button type="button" onClick={() => fileRef.current?.click()} disabled={disabled}
             className="flex items-center gap-1.5 px-3 py-2 rounded-ax-control bg-ax-text text-ax-background text-xs font-bold">
             <Upload size={13} /> Choisir un fichier
           </button>
-          <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden"
+          <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" disabled={disabled}
             onChange={e => { const f = e.target.files?.[0]; if (f) pick(f); }} />
         </div>
       </div>

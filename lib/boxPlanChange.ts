@@ -80,6 +80,8 @@ export interface BoxPlanState {
   plan: PlanId;
   /** Période de l'abonnement Stripe ; null sans abonnement Stripe. */
   period: BillingPeriod | null;
+  /** Montant du prix en cours chez Stripe, par période, en centimes (hors remise) ; null sans abonnement Stripe. */
+  montantCents: number | null;
   situation: Situation | null;
   /** Raison pour laquelle le plan ne peut pas changer maintenant, ou null. */
   refus: PlanChangeRefus | null;
@@ -109,7 +111,7 @@ export async function readBoxPlanContext({ supabase, stripe }: Deps, boxId: stri
   if (error) throw new Error(`box_subscriptions.select: ${error.message}`);
 
   const r = row as { plan?: unknown; status?: string; billing_source?: string | null; stripe_subscription_id?: string | null } | null;
-  const base: BoxPlanState = { plan: planFromDatabase(r?.plan), period: null, situation: null, refus: null, programmee: null };
+  const base: BoxPlanState = { plan: planFromDatabase(r?.plan), period: null, montantCents: null, situation: null, refus: null, programmee: null };
   if (!r) return { state: { ...base, refus: 'ABONNEMENT_INTROUVABLE' }, sub: null, schedule: null };
   if (r.billing_source === 'manual') return { state: { ...base, refus: 'ABONNEMENT_OFFERT' }, sub: null, schedule: null };
   if (!r.stripe_subscription_id) {
@@ -121,7 +123,7 @@ export async function readBoxPlanContext({ supabase, stripe }: Deps, boxId: stri
   if (sub.status === 'canceled' || sub.status === 'incomplete_expired') {
     return { state: { ...base, situation: 'sans_stripe' }, sub: null, schedule: null };
   }
-  const state: BoxPlanState = { ...base, period: periodOfSubscription(sub) };
+  const state: BoxPlanState = { ...base, period: periodOfSubscription(sub), montantCents: sub.items?.data?.[0]?.price?.unit_amount ?? null };
 
   let schedule: Stripe.SubscriptionSchedule | null = null;
   const scheduleId = typeof sub.schedule === 'string' ? sub.schedule : sub.schedule?.id ?? null;

@@ -101,9 +101,11 @@ interface SidebarProps {
   boxes?: SwitcherBox[];
   activeBoxId?: string;
   isOwnerAdmin?: boolean;
+  /** Entrées que le plan de la box n'inclut pas (#482) : masquées, la garde des routes rend l'écran « Non inclus ». */
+  hiddenHrefs?: string[];
 }
 
-export default function Sidebar({ box, email, unreadCount = 0, supportUnread = 0, isSupportAdmin = false, supportAdminUnread = 0, invitationsToCollect = 0, boxes = [], activeBoxId, isOwnerAdmin = false }: SidebarProps) {
+export default function Sidebar({ box, email, unreadCount = 0, supportUnread = 0, isSupportAdmin = false, supportAdminUnread = 0, invitationsToCollect = 0, boxes = [], activeBoxId, isOwnerAdmin = false, hiddenHrefs = [] }: SidebarProps) {
   const pathname = usePathname();
   const { theme, toggle } = useTheme();
 
@@ -111,12 +113,14 @@ export default function Sidebar({ box, email, unreadCount = 0, supportUnread = 0
   const { open: menuOpen, setOpen: setMenuOpen, onNavigate, onCloseAutoFocus } = useMobileMenu(pathname);
 
   const groups = useMemo<NavGroup[]>(
-    () => (isOwnerAdmin
-      ? GROUPS
-      : GROUPS
-        .map(g => ({ ...g, items: g.items.filter(i => COACH_HREFS.includes(i.href)) }))
-        .filter(g => g.items.length > 0)),
-    [isOwnerAdmin],
+    () => GROUPS
+      .map(g => ({
+        ...g,
+        items: g.items.filter(i => (isOwnerAdmin || COACH_HREFS.includes(i.href)) && !hiddenHrefs.includes(i.href)),
+      }))
+      .filter(g => g.items.length > 0),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isOwnerAdmin, hiddenHrefs.join(',')],
   );
 
   const badges = useMemo<Record<string, number>>(() => ({

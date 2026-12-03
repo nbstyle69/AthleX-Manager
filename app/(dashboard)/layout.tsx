@@ -14,6 +14,9 @@ import { loadArchiveBanner } from '@/lib/boxArchiveBanner';
 import PaywallOverlay from '@/components/PaywallOverlay';
 import MultiBoxUpgradeOverlay from '@/components/MultiBoxUpgradeOverlay';
 import { getOwnerPricing } from '@/lib/owner-pricing';
+import PlanBanner from '@/components/plan/PlanBanner';
+import { ligneUsage, pagesMasquees, parseBoxPlan } from '@/lib/planDroits';
+import { PLANS } from '@/lib/plans';
 
 /**
  * Messages non lus : mêmes règles que la tuile du dashboard (messages des
@@ -168,6 +171,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
     supportAdminUnread = count ?? 0;
   }
 
+  // Plan de la box (#482) : menus et bandeau du plan. Lecture en échec : rien
+  // n'est masqué, la base refuse toujours ce que le plan n'inclut pas.
+  const { data: planData, error: planError } = await supabase.rpc('get_box_plan_droits', { p_box_id: box.id });
+  if (planError) console.error('get_box_plan_droits a échoué :', planError.code ?? 'error');
+  const boxPlan = planError ? null : parseBoxPlan(planData);
+
   // Resolve Multi-box amounts from Stripe only when the upgrade overlay is shown.
   const ownerPricing = billing.requiresMulti
     ? await getOwnerPricing()
@@ -186,6 +195,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         boxes={switchable}
         activeBoxId={box.id}
         isOwnerAdmin
+        hiddenHrefs={pagesMasquees(boxPlan)}
       />
       <main id={MAIN_CONTENT_ID} tabIndex={-1} className="flex-1 lg:ml-60 min-h-screen p-4 sm:p-6 lg:p-8 overflow-y-auto outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ax-focus">
         {showPaymentFailed ? (
@@ -197,6 +207,15 @@ export default async function DashboardLayout({ children }: { children: React.Re
             trialEndsAt={trialEndsAt}
             isEarlyAdopter={sub?.is_early_adopter ?? false}
             boxId={box.id}
+          />
+        )}
+        {boxPlan && (
+          <PlanBanner
+            boxId={box.id}
+            plan={boxPlan.plan}
+            planLabel={PLANS[boxPlan.plan].label}
+            usage={ligneUsage(boxPlan)}
+            active={!showPaymentFailed && subStatus === 'active'}
           />
         )}
         {archiveBanner && <ArchiveScheduledBanner {...archiveBanner} />}

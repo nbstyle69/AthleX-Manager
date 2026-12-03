@@ -11,6 +11,9 @@ import {
 import { createClient } from '@/lib/supabase/client';
 import { getMyBox } from '@/lib/getMyBox';
 import CsvImport from '@/components/invitations/CsvImport';
+import PlanLimitBanner, { useBoxPlan } from '@/components/plan/PlanLimitBanner';
+import { bandeauAthletes } from '@/lib/planDroits';
+import { planRefusEnClair } from '@/lib/planRefus';
 import { SITE_URL } from '@/lib/site-url';
 import { Badge } from '@/components/ui/badge';
 import { useConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -67,6 +70,9 @@ function fmtDate(iso: string) {
 
 function rpcMessage(error: { message: string } | null): string | null {
   if (!error) return null;
+  // Refus du plan de la box (#482) : traduit à partir du détail rendu par la base.
+  const plan = planRefusEnClair(error);
+  if (plan) return plan;
   const m = error.message;
   if (m.includes('INVITATION_EXISTS')) return 'Une invitation est déjà en attente pour cette adresse.';
   if (m.includes('PLAN_NOT_IN_BOX')) return 'Cette formule n’appartient pas à la box.';
@@ -91,6 +97,14 @@ export default function InvitationsPage() {
   const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // Plan de la box : bandeau à 80 % de la limite, formulaire et import grisés à la limite.
+  const { plan: boxPlan, reload: reloadPlan } = useBoxPlan(boxId);
+  const bandeau = bandeauAthletes(boxPlan);
+  const plein = bandeau?.niveau === 'atteinte';
+  // Ventes au comptoir : plan Box. Sinon l'invitation se règle en ligne seulement.
+  const sansComptoir = !!boxPlan && !boxPlan.droits.comptoir;
+  const modes: ('box' | 'stripe')[] = sansComptoir ? ['stripe'] : ['box', 'stripe'];
+  useEffect(() => { if (sansComptoir) setPaymentMode('stripe'); }, [sansComptoir]);
   const [onlyToCollect, setOnlyToCollect] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [link, setLink] = useState<FreshLink | null>(null);
@@ -173,7 +187,8 @@ export default function InvitationsPage() {
     setCreating(false);
 
     const message = rpcMessage(rpcError);
-    if (message) { setError(message); return; }
+    // Refus : la box a pu se remplir entre-temps, le bandeau se remet à jour.
+    if (message) { setError(message); reloadPlan(); return; }
 
     const created = data as { id: string; token: string; email: string };
     setFirstName(''); setLastName(''); setEmail(''); setCashCollected(false); setDueDate(''); setCashMonths(1);
@@ -300,11 +315,15 @@ export default function InvitationsPage() {
         </p>
       </div>
 
+      <PlanLimitBanner bandeau={bandeau} />
+
       {error && (
         <div className="rounded-ax-control border border-ax-danger bg-ax-danger-soft px-4 py-3 text-sm text-ax-danger">{error}</div>
       )}
 
-      <form onSubmit={create} className="bg-ax-surface border border-ax-border rounded-ax-card p-5 space-y-4">
+      <form onSubmit={create} aria-disabled={plein || undefined} className={`bg-ax-surface border border-ax-border rounded-ax-card p-5 ${plein ? 'opacity-75' : ''}`}>
+        {/* Limite du plan atteinte : le formulaire reste lisible, mais grisé et inactif. */}
+        <fieldset disabled={plein} className="space-y-4 min-w-0">
         <h2 className="text-sm font-bold text-ax-text flex items-center gap-2"><UserPlus size={15} /> Nouvelle invitation</h2>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -324,7 +343,7 @@ export default function InvitationsPage() {
           </select>
 
           <div className="flex items-center gap-2">
-            {(['box', 'stripe'] as const).map(mode => (
+            {modes.map(mode => (
               <button key={mode} type="button" onClick={() => setPaymentMode(mode)} aria-pressed={paymentMode === mode}
                 className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-ax-control text-xs font-bold border transition-colors ${paymentMode === mode ? 'border-ax-input-border bg-ax-surface-secondary text-ax-text' : 'border-ax-border text-ax-text-secondary hover:text-ax-text'}`}>
                 {mode === 'box' ? <Banknote size={13} /> : <CreditCard size={13} />}
@@ -384,10 +403,11 @@ export default function InvitationsPage() {
           className="flex items-center gap-2 px-4 py-2.5 rounded-ax-control bg-ax-text text-ax-background text-sm font-bold disabled:opacity-40">
           {creating ? <Loader2 size={15} className="animate-spin" /> : <UserPlus size={15} />} Créer l’invitation
         </button>
+        </fieldset>
       </form>
 
       {boxId && (
-        <CsvImport boxId={boxId} plans={plans} onImported={load} />
+        <CsvImport boxId={boxId} plans={plans} onImported={load} disabled={plein} />
       )}
 
       <div className="flex flex-wrap items-center gap-3">
