@@ -11,17 +11,21 @@ import { parseBoxPlan, type BandeauLimite, type BoxPlan } from '@/lib/planDroits
  * Plan, droits et usage de la box, lus par l'écran (`get_box_plan_droits`).
  * null tant que la lecture n'a pas abouti : rien n'est alors grisé, et la base
  * refuse toujours ce que le plan n'inclut pas. `reload` après une écriture qui
- * change l'usage.
+ * change l'usage. `loaded` passe à vrai dès la première réponse, lisible ou
+ * non, et le reste : un écran qui dépend du plan attend ce moment pour ne pas
+ * montrer puis retirer des champs.
  */
-export function useBoxPlan(boxId: string | null): { plan: BoxPlan | null; reload: () => Promise<void> } {
+export function useBoxPlan(boxId: string | null): { plan: BoxPlan | null; loaded: boolean; reload: () => Promise<void> } {
   const [plan, setPlan] = useState<BoxPlan | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const reload = useCallback(async () => {
     if (!boxId) return;
     const { data, error } = await createClient().rpc('get_box_plan_droits', { p_box_id: boxId });
     setPlan(error ? null : parseBoxPlan(data));
+    setLoaded(true);
   }, [boxId]);
   useEffect(() => { void reload(); }, [reload]);
-  return { plan, reload };
+  return { plan, loaded, reload };
 }
 
 /**
