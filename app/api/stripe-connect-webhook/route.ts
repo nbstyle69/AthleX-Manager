@@ -35,8 +35,6 @@ function metadataBillingDay(metadata: Record<string, string> | null | undefined)
   return isBillingDay(day) ? day : null;
 }
 
-const MEMBERSHIP_FEE_PERCENT = Number(process.env.MEMBERSHIP_FEE_PERCENT ?? '0');
-
 /** Réponse de box_invitation_activation_permise (codes : en-tête de la migration 20270158). */
 type Verdict = { permise: boolean; raison: string };
 
@@ -424,7 +422,6 @@ export async function POST(req: NextRequest) {
             default_payment_method: pmId,
             trial_end: trialEnd,
             ...(anchor ? { billing_cycle_anchor: anchor, proration_behavior: 'create_prorations' as const } : {}),
-            ...(MEMBERSHIP_FEE_PERCENT > 0 ? { application_fee_percent: MEMBERSHIP_FEE_PERCENT } : {}),
             metadata: {
               plan_id: planId, box_id: boxId, checkout_session_id: session.id,
               ...(md.user_id ? { user_id: md.user_id } : {}),

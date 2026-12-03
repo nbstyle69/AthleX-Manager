@@ -2,6 +2,10 @@
 // (moyens de paiement : SEPA sur l'abonnement, carte seule sur Drop-in/Carnet)
 
 process.env.STRIPE_SECRET_KEY = 'sk_test_dummy';
+// #482 PR 5 : ces variables ne sont plus lues ; posées avant l'import, elles
+// doivent rester sans effet (0 % en dur sur une adhésion).
+process.env.MEMBERSHIP_FEE_PERCENT = '50';
+process.env.PLATFORM_FEE_PERCENT = '50';
 
 const mockSessionsCreate = jest.fn().mockResolvedValue({ url: 'https://checkout.test/s' });
 const mockPricesCreate = jest.fn().mockResolvedValue({ id: 'price_new' });
@@ -72,6 +76,26 @@ beforeEach(() => {
   mockRpc.mockReset();
   // #482 : la box a de la place, sauf dans les tests qui disent le contraire.
   mockRpc.mockResolvedValue({ data: { refus_athlete: null }, error: null });
+});
+
+describe('adhésion : commission AthleX nulle, en dur (#482 PR 5)', () => {
+  it.each([
+    ['abonnement', {}],
+    ['drop-in', { plan_type: 'drop_in', credits: 1 }],
+    ['carnet', { plan_type: 'pack', credits: 10 }],
+  ])('%s : aucune commission envoyée à Stripe, platform_fee_cents à 0', async (_nom, overrides) => {
+    chains.membership_plans = makeChain({ single: { data: plan(overrides), error: null } });
+    chains.boxes = makeChain({ single: { data: BOX, error: null } });
+
+    const res = (await POST(makeReq({ plan_id: 'plan-1' }) as any)) as any;
+
+    expect(res._status).toBe(200);
+    expect(process.env.MEMBERSHIP_FEE_PERCENT).toBe('50');
+    const [params, opts] = mockSessionsCreate.mock.calls[0];
+    expect(opts).toEqual({ stripeAccount: 'acct_1' });
+    expect(JSON.stringify(params)).not.toContain('application_fee');
+    expect(params.metadata.platform_fee_cents).toBe('0');
+  });
 });
 
 describe('POST /api/create-membership-checkout', () => {

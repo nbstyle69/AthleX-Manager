@@ -3,6 +3,8 @@
 
 process.env.STRIPE_SECRET_KEY = 'sk_test_dummy';
 process.env.STRIPE_WEBHOOK_SECRET = 'whsec_dummy';
+// #482 PR 5 : plus lue ; posée avant l'import, elle doit rester sans effet.
+process.env.MEMBERSHIP_FEE_PERCENT = '50';
 
 const mockConstructEvent = jest.fn();
 const mockSubsRetrieve = jest.fn();
@@ -166,6 +168,9 @@ describe('échéance future : abonnement créé par le webhook', () => {
     }));
     expect(params.metadata).toEqual(expect.objectContaining({ checkout_session_id: 'cs_setup_1', plan_id: 'plan-1', box_id: 'box-1' }));
     expect(opts).toEqual({ stripeAccount: 'acct_1', idempotencyKey: 'membership-deferred-sub-cs_setup_1' });
+    // #482 PR 5 : adhésion sans commission, quelle que soit MEMBERSHIP_FEE_PERCENT.
+    expect(process.env.MEMBERSHIP_FEE_PERCENT).toBe('50');
+    expect(JSON.stringify(params)).not.toContain('application_fee');
     expect(mockItemsCreate).not.toHaveBeenCalled();
     // Moyen de paiement pas encore associé au client créé par Checkout : on l'associe.
     expect(mockPmAttach).toHaveBeenCalledWith('pm_1', { customer: 'cus_1' }, { stripeAccount: 'acct_1' });

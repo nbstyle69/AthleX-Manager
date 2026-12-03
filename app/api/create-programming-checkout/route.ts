@@ -4,6 +4,7 @@ import { createClient, createServiceClient } from '@/lib/supabase/server';
 import { isBoxOwnerAdmin } from '@/lib/isBoxOwnerAdmin';
 import { SITE_URL } from '@/lib/site-url';
 import { refuseClosedBox } from '@/lib/boxEntryGuard';
+import { loadProgramFeePercent, programFeeCents } from '@/lib/programFee';
 import {
   OFFER_RESERVED_MESSAGE, checkCheckoutInvitation, checkoutExpiresAt, type InvitationRow,
 } from '@/lib/programmingInvitations';
@@ -13,9 +14,6 @@ function getStripe() {
     apiVersion: '2023-10-16' as any,
   });
 }
-
-// Commission plateforme AthleX (%). Peut être surchargée via env.
-const PLATFORM_FEE_PERCENT = Number(process.env.PLATFORM_FEE_PERCENT ?? '4');
 
 /**
  * Checkout Stripe Connect pour l'abonnement d'une box cliente à une
@@ -171,7 +169,9 @@ export async function POST(req: NextRequest) {
         .eq('id', p.id);
     }
 
-    const feeAmount = Math.round((p.price_cents * PLATFORM_FEE_PERCENT) / 100);
+    // Commission : taux du plan de la box vendeuse, lu en base à la vente (#482).
+    const feePercent = await loadProgramFeePercent(supabase, p.publisher_box_id);
+    const feeAmount = programFeeCents(p.price_cents, feePercent);
     const baseUrl = SITE_URL;
     const meta = {
       kind: 'box_programming',
@@ -193,7 +193,7 @@ export async function POST(req: NextRequest) {
         ...(isSubscription
           ? {
               subscription_data: {
-                application_fee_percent: PLATFORM_FEE_PERCENT,
+                application_fee_percent: feePercent,
                 metadata: meta,
               },
             }
