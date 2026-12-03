@@ -1,3 +1,4 @@
+import { planRefusEnClair } from '@/lib/planRefus';
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { createServiceClient, getServerUser } from '@/lib/supabase/server';
@@ -195,6 +196,9 @@ export async function POST(req: NextRequest) {
     if (insErr) {
       // Rollback Stripe pour ne pas laisser un coupon orphelin.
       await stripe.coupons.del(coupon.id, { stripeAccount }).catch(() => {});
+      // Refus du plan de la box (#482) : message clair, pas le texte de la base.
+      const plan = planRefusEnClair(insErr);
+      if (plan) return NextResponse.json({ error: plan, code: 'PLAN_LIMITE' }, { status: 409 });
       return NextResponse.json({ error: insErr.message }, { status: 500 });
     }
 

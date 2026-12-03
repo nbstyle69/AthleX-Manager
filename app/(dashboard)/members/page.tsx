@@ -16,7 +16,9 @@ import { needsFirstCashPayment, type CounterAccessMember } from '@/lib/comptoir/
 import { useConfirmDialog } from '@/components/ui/confirm-dialog';
 import { ERROR_TITLE } from '@/lib/confirmDialog';
 import { reactivationErrorBox } from '@/lib/memberReactivation';
-import { CO_OWNER_RESERVED, roleChoices, roleErrorMessage } from '@/lib/memberRoles';
+import { CO_OWNER_RESERVED, roleChoices, roleErrorMessage, rolesHorsPlan } from '@/lib/memberRoles';
+import PlanLimitBanner, { useBoxPlan } from '@/components/plan/PlanLimitBanner';
+import { bandeauAthletes, type BoxPlan } from '@/lib/planDroits';
 import { askDeleteWithSubscriptions, countOf } from '@/lib/deleteWithSubscriptions';
 import {
   eloChoiceOf,
@@ -221,15 +223,18 @@ const ROLES: { key: 'member' | 'coach' | 'owner'; label: string; icon: any; colo
   { key: 'owner',  label: 'Owner',  icon: Crown, color: 'var(--ax-text)' },
 ];
 
-function RolePopover({ member, isPrimaryOwner, onChange }: {
+function RolePopover({ member, isPrimaryOwner, boxPlan, onChange }: {
   member: Member;
   isPrimaryOwner: boolean;
+  boxPlan: BoxPlan | null;
   onChange: (member: Member, role: 'member' | 'coach' | 'owner') => void;
 }) {
   const [open, setOpen] = useState(false);
   const current = ROLES.find(r => r.key === member.role) ?? ROLES[0];
   const Icon = current.icon;
   const choices = roleChoices(isPrimaryOwner, member.role);
+  // Plan de la box (#482) : rôle grisé, avec sa raison, quand le plan ne le permet pas.
+  const horsPlan = rolesHorsPlan(boxPlan, member.role);
   const locked = member.is_banned || choices.length === 0;
   return (
     <div>
@@ -247,8 +252,9 @@ function RolePopover({ member, isPrimaryOwner, onChange }: {
               const RIcon = r.icon;
               return (
                 <button key={r.key}
+                  disabled={!!horsPlan[r.key]} title={horsPlan[r.key]}
                   onClick={() => { onChange(member, r.key); setOpen(false); }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs hover:bg-ax-hover transition-colors text-left">
+                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs hover:bg-ax-hover transition-colors text-left disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-transparent">
                   <div className={`w-4 h-4 rounded flex items-center justify-center border ${selected ? 'border-transparent' : 'border-ax-input-border'}`}
                     style={selected ? { backgroundColor: r.color } : {}}>
                     {selected && <Check size={10} color="var(--ax-accent-foreground)" strokeWidth={3} />}
@@ -272,6 +278,8 @@ export default function MembersPage() {
   const [allGroups,  setAllGroups]  = useState<{ id: string; name: string; color: string }[]>([]);
   const [boxId,      setBoxId]      = useState<string | null>(null);
   const [isPrimaryOwner, setIsPrimaryOwner] = useState(false);
+  // Plan de la box (#482) : bandeau de limite, rôles grisés ; relu après un changement de rôle ou d'état.
+  const { plan: boxPlan, reload: reloadPlan } = useBoxPlan(boxId);
   const [loading,   setLoading]    = useState(true);
   const [toggling,   setToggling]   = useState<string | null>(null);
   const [banning,    setBanning]    = useState<string | null>(null);
@@ -450,6 +458,7 @@ export default function MembersPage() {
       if (newRole === 'owner' && m.role === 'owner') return { ...m, role: 'member' };
       return m;
     }));
+    void reloadPlan();
   }
 
   async function toggleBan(member: Member) {
@@ -463,6 +472,7 @@ export default function MembersPage() {
     const box = reactivationErrorBox(error);
     if (box) { inform(box); return; }
     setMembers(prev => prev.map(m => m.id === member.id ? { ...m, is_banned: false, plan_id: null } : m));
+    void reloadPlan();
   }
 
   // Bannir arrête aussi l'abonnement en cours (S4) : la route le fait avant de
@@ -614,6 +624,8 @@ export default function MembersPage() {
           Contrats
         </button>
       </div>
+
+      <PlanLimitBanner bandeau={bandeauAthletes(boxPlan)} />
 
       {/* Plans management panel */}
       {showPlans && (
@@ -813,7 +825,7 @@ export default function MembersPage() {
                       </div>
                     </td>
                     <td className="px-4 py-4">
-                      <RolePopover member={m} isPrimaryOwner={isPrimaryOwner} onChange={changeRole} />
+                      <RolePopover member={m} isPrimaryOwner={isPrimaryOwner} boxPlan={boxPlan} onChange={changeRole} />
                     </td>
                     <td className="px-4 py-4">
                       <span className={`text-xs font-bold px-2.5 py-1 rounded-ax-badge border border-current ${m.is_banned ? 'bg-ax-danger-soft text-ax-danger' : 'bg-ax-success-soft text-ax-success'}`}>

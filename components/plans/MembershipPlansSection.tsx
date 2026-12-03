@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { writeFailure } from '@/lib/writeGuard';
+import { planRefusEnClair } from '@/lib/planRefus';
 import { softVar } from '@/lib/colorVars';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -55,6 +56,9 @@ const formatPrice = (cents: number) => (cents === 0 ? 'Gratuit' : `${(cents / 10
 // Le serveur a le dernier mot : ses refus sont nommés, on ne les traduit pas
 // tous en « nom déjà pris ».
 function planWriteMessage(error: { code?: string; message?: string } | null, fail: string): string {
+  // Refus du plan de la box (#482) : type de formule non inclus.
+  const plan = planRefusEnClair(error);
+  if (plan) return plan;
   const msg = error?.message ?? '';
   if (msg.includes('membership_plans_une_offre_trial_par_box')) {
     return 'Cette box a déjà une offre Essai. Modifie-la au lieu d\'en créer une seconde.';
@@ -66,7 +70,11 @@ function planWriteMessage(error: { code?: string; message?: string } | null, fai
   return `Impossible d'enregistrer la formule : ${fail}`;
 }
 
-export default function MembershipPlansSection({ boxId }: { boxId: string | null }) {
+export default function MembershipPlansSection({ boxId, formules = null }: {
+  boxId: string | null;
+  /** Types de formule inclus dans le plan de la box (#482) ; null = plan non lu, rien n'est grisé. */
+  formules?: string[] | null;
+}) {
   const supabase = createClient();
   const { dialog, ask, inform } = useConfirmDialog();
   const [plans, setPlans] = useState<MembershipPlan[]>([]);
@@ -221,7 +229,7 @@ export default function MembershipPlansSection({ boxId }: { boxId: string | null
     const { data, error } = await supabase
       .from('membership_plans').update({ is_active: active }).eq('id', pl.id).select('id');
     const fail = writeFailure(error, data);
-    if (fail) { inform({ kind: 'error', title: ERROR_TITLE, body: `Impossible de changer l'état de la formule : ${fail}` }); return; }
+    if (fail) { inform({ kind: 'error', title: ERROR_TITLE, body: planRefusEnClair(error) ?? `Impossible de changer l'état de la formule : ${fail}` }); return; }
     if (boxId) await loadPlans(boxId);
   }
 
@@ -334,15 +342,22 @@ export default function MembershipPlansSection({ boxId }: { boxId: string | null
                     <button
                       key={o.v}
                       type="button"
+                      disabled={!!formules && !formules.includes(o.v)}
+                      title={formules && !formules.includes(o.v) ? 'Réservé au plan Box' : undefined}
                       onClick={() => setPlanForm({ ...planForm, plan_type: o.v })}
                       aria-pressed={planForm.plan_type === o.v}
-                      className={`p-3 rounded-ax-control border-2 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ax-focus focus-visible:ring-offset-2 focus-visible:ring-offset-ax-surface ${planForm.plan_type === o.v ? 'border-ax-accent-text bg-ax-accent-soft' : 'border-ax-border hover:border-ax-input-border'}`}
+                      className={`p-3 rounded-ax-control border-2 text-left transition-all disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ax-focus focus-visible:ring-offset-2 focus-visible:ring-offset-ax-surface ${planForm.plan_type === o.v ? 'border-ax-accent-text bg-ax-accent-soft' : 'border-ax-border hover:border-ax-input-border'}`}
                     >
                       <span className="text-sm font-bold text-ax-text block">{o.label}</span>
                       <span className="text-[11px] text-ax-text-muted">{o.desc}</span>
                     </button>
                   ))}
                 </div>
+                {formules && formules.length < 4 && (
+                  <p className="mt-2 text-xs text-ax-text-secondary">
+                    Ton plan inclut les formules d’abonnement, payées en ligne. Drop-in, Carnet et Essai sont réservés au plan Box.
+                  </p>
+                )}
               </div>
 
               <div>

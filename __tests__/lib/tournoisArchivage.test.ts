@@ -174,7 +174,7 @@ describe('branchements', () => {
     expect(s).toMatch(/checked=\{form\.registrations_open_during_tournament\}\s*onChange=\{e => set\('registrations_open_during_tournament', e\.target\.checked\)\}/);
     expect(s).toContain('{registrationsHint(initial?.format ?? form.format)}');
     expect(s).toContain('{START_DATE_HINT}');
-    expect(s.match(/fail\(tournamentRefusal\(err\.message, err\.code\)\)/g)).toHaveLength(2);
+    expect(s.match(/fail\(planRefusEnClair\(err\) \?\? tournamentRefusal\(err\.message, err\.code\)\)/g)).toHaveLength(2);
   });
 
   it('démarrer et ouvrir un WOD : textes selon la case, refus traduit', () => {

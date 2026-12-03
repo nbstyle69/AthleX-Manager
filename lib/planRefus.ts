@@ -2,6 +2,7 @@
  * Refus de plan rendus par la base (#482) : `PLAN_LIMITE` et `PLAN_DESCENTE`,
  * ERRCODE 23514, DETAIL en jsonb. Ce module les reconnaît et les traduit en
  * message clair ; le message technique de la base n'est jamais montré.
+ * Chaque écran ou route qui écrit passe par `planRefusEnClair`.
  *
  * Sans dépendance sur `next/*` ni sur Stripe : lisible par les routes, le
  * webhook et les écrans.
@@ -86,4 +87,86 @@ export function planRefusMessage(code: PlanRefusCode): string {
   return code === 'PLAN_DESCENTE'
     ? 'Ta box dépasse le plan visé : le changement n’a pas été fait.'
     : 'Ce changement n’est pas inclus dans le plan de ta box.';
+}
+
+/** Un refus de limite, tel que `internal.refus_plan` le rend (DETAIL de l'erreur). */
+export interface PlanLimiteRefus {
+  code: 'PLAN_LIMITE';
+  contexte: 'athlete' | 'coach' | 'cogerant' | 'formule' | 'comptoir' | 'tournoi' | 'code_promo' | 'annuaire';
+  valeur: string | null;
+  plan: PlanId;
+  plan_requis: PlanId;
+  limite: number | null;
+  usage: number | null;
+}
+
+const CONTEXTES = ['athlete', 'coach', 'cogerant', 'formule', 'comptoir', 'tournoi', 'code_promo', 'annuaire'];
+const nombre = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+
+/** Refus de limite en jsonb (ou en texte) → `PlanLimiteRefus`, ou null. */
+export function parseLimiteRefus(value: unknown): PlanLimiteRefus | null {
+  let v = value;
+  if (typeof v === 'string') {
+    try { v = JSON.parse(v); } catch { return null; }
+  }
+  if (!v || typeof v !== 'object') return null;
+  const o = v as Record<string, unknown>;
+  if (o.code !== 'PLAN_LIMITE' || typeof o.contexte !== 'string' || !CONTEXTES.includes(o.contexte)
+    || !isPlanId(o.plan) || !isPlanId(o.plan_requis)) return null;
+  return {
+    code: 'PLAN_LIMITE',
+    contexte: o.contexte as PlanLimiteRefus['contexte'],
+    valeur: typeof o.valeur === 'string' ? o.valeur : null,
+    plan: o.plan,
+    plan_requis: o.plan_requis,
+    limite: nombre(o.limite),
+    usage: nombre(o.usage),
+  };
+}
+
+/** Message clair d'un refus de limite : ce qui bloque, puis le plan qui l'ouvre. */
+export function limiteRefuseeMessage(r: PlanLimiteRefus): string {
+  const plan = PLANS[r.plan].label;
+  const requis = PLANS[r.plan_requis].label;
+  const passer = `Passe au plan ${requis} depuis Réglages.`;
+  switch (r.contexte) {
+    case 'athlete':
+      return `Ta box compte ${r.usage ?? r.limite ?? 'déjà tous les'} athlètes actifs, la limite du plan ${plan}. ${passer}`;
+    case 'coach':
+      return `Ta box compte ${pluriel(r.usage ?? r.limite ?? 1, 'coach', 'coachs')}, gérant compris, la limite du plan ${plan}. ${passer}`;
+    case 'cogerant': return `Les co-gérants sont réservés au plan ${requis}. ${passer}`;
+    case 'formule':
+      return r.valeur === 'subscription'
+        ? `Les formules d’abonnement ne sont pas incluses dans le plan ${plan}. ${passer}`
+        : `Les formules Drop-in, Carnet et Essai sont réservées au plan ${requis}. ${passer}`;
+    case 'comptoir': return `Les ventes au comptoir sont réservées au plan ${requis}. ${passer}`;
+    case 'tournoi':
+      return r.plan_requis === 'coach_plus'
+        ? `Les tournois ne sont pas inclus dans le plan ${plan}. ${passer}`
+        : `Ce format de tournoi est réservé au plan ${requis}. ${passer}`;
+    case 'code_promo': return `Les codes promo sont réservés au plan ${requis}. ${passer}`;
+    case 'annuaire': return `L’annuaire AthleX n’est pas inclus dans le plan ${plan}. ${passer}`;
+  }
+}
+
+/**
+ * Message clair d'une erreur d'écriture si c'est un refus de plan, sinon null :
+ * l'appelant garde alors son propre message. Lit le DETAIL (jsonb du refus),
+ * puis le HINT (plan requis) quand le détail manque.
+ */
+export function planRefusEnClair(error: unknown): string | null {
+  const code = planRefusCode(error);
+  if (!code) return null;
+  const e = error as PostgrestErrorLike;
+  if (code === 'PLAN_DESCENTE') {
+    const refus = parseDescenteRefus(e.details ?? null);
+    if (!refus) return planRefusMessage(code);
+    const { title, body } = descenteRefuseeMessage(refus);
+    return `${title}. ${body}`;
+  }
+  const refus = parseLimiteRefus(e.details ?? null);
+  if (refus) return limiteRefuseeMessage(refus);
+  return isPlanId(e.hint)
+    ? `Ce n’est pas inclus dans le plan de ta box. Passe au plan ${PLANS[e.hint].label} depuis Réglages.`
+    : planRefusMessage(code);
 }

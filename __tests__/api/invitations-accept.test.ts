@@ -279,3 +279,66 @@ describe('POST /api/invitations/accept', () => {
     logSpy.mockRestore();
   });
 });
+
+// #482, lot 5 PR 4 : box pleine. L'athlète lit un message sans le mot « plan ».
+describe('box pleine (plan)', () => {
+  const BOX_PLEINE = 'Cette box n’accepte plus de nouveaux membres pour le moment.';
+  const REFUS = { code: 'PLAN_LIMITE', contexte: 'athlete', plan: 'coach', limite: 30, usage: 30 };
+  beforeEach(() => { mockAsUserRpc.mockReset(); mockSignUp.mockReset(); });
+
+  /** Client service dont l'invitation désigne une box ; `rpc` scripté par nom. */
+  function svcBox(script: Record<string, { data?: unknown; error?: unknown }>) {
+    const rpc = jest.fn(async (fn: string) => ({ data: null, error: null, ...(script[fn] ?? {}) }));
+    return {
+      rpc,
+      from: jest.fn((table: string) => makeChain({
+        maybeSingle: jest.fn().mockResolvedValue({ data: table === 'box_invitations' ? { box_id: 'box-1' } : null, error: null }),
+      })),
+    };
+  }
+
+  it('création de compte : refusée AVANT le compte quand la box est pleine', async () => {
+    const svc = svcBox({ get_box_plan_serveur: { data: { plan: 'coach', refus_athlete: REFUS } } });
+    mockCreateSvc.mockReturnValue(svc);
+    const res = (await POST(makeReq({ token: 'tok', username: 'Lea', password: 'secret1' }))) as any;
+    expect(res._status).toBe(409);
+    expect(res._data).toEqual({ ok: false, error: BOX_PLEINE, code: 'BOX_PLEINE' });
+    expect(svc.rpc).toHaveBeenCalledWith('get_box_plan_serveur', { p_box_id: 'box-1' });
+    expect(mockSignUp).not.toHaveBeenCalled();
+  });
+
+  it('compte existant : même refus, l’invitation n’est pas consommée', async () => {
+    mockCreateSvc.mockReturnValue(svcBox({ get_box_plan_serveur: { data: { plan: 'coach', refus_athlete: REFUS } } }));
+    mockGetToken.mockResolvedValue('jwt');
+    const res = (await POST(makeReq({ token: 'tok', mode: 'existing' }))) as any;
+    expect(res._status).toBe(409);
+    expect(res._data.error).toBe(BOX_PLEINE);
+    expect(mockAsUserRpc).not.toHaveBeenCalled();
+  });
+
+  it('la box se remplit entre le contrôle et le rattachement : PLAN_LIMITE traduit, pas le texte de la base', async () => {
+    mockCreateSvc.mockReturnValue(svcBox({ get_box_plan_serveur: { data: { plan: 'coach', refus_athlete: null } } }));
+    mockGetToken.mockResolvedValue('jwt');
+    mockAsUserRpc.mockResolvedValue({ data: null, error: { code: '23514', message: 'PLAN_LIMITE: Plan Coach : technique', details: JSON.stringify(REFUS), hint: 'coach_plus' } });
+    const res = (await POST(makeReq({ token: 'tok', mode: 'existing' }))) as any;
+    expect(res._status).toBe(409);
+    expect(res._data).toEqual({ ok: false, error: BOX_PLEINE, code: 'BOX_PLEINE' });
+    expect(JSON.stringify(res._data)).not.toMatch(/plan/i);
+  });
+
+  it('box avec de la place : le rattachement suit son cours', async () => {
+    mockCreateSvc.mockReturnValue(svcBox({ get_box_plan_serveur: { data: { plan: 'coach', refus_athlete: null } } }));
+    mockGetToken.mockResolvedValue('jwt');
+    mockAsUserRpc.mockResolvedValue({ data: { ok: true }, error: null });
+    const res = (await POST(makeReq({ token: 'tok', mode: 'existing' }))) as any;
+    expect(res._data).toEqual({ ok: true });
+  });
+
+  it('lecture du plan en échec : on continue, la RPC de rattachement tranche', async () => {
+    mockCreateSvc.mockReturnValue(svcBox({ get_box_plan_serveur: { error: { code: 'XX000' } } }));
+    mockGetToken.mockResolvedValue('jwt');
+    mockAsUserRpc.mockResolvedValue({ data: { ok: true }, error: null });
+    const res = (await POST(makeReq({ token: 'tok', mode: 'existing' }))) as any;
+    expect(res._data).toEqual({ ok: true });
+  });
+});

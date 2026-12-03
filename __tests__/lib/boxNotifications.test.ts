@@ -178,7 +178,7 @@ describe('accès : gérant et co-gérants seulement', () => {
 
   it('absente du menu du coach (hors périmètre coach, que la barre latérale filtre)', () => {
     expect(COACH_HREFS).not.toContain('/notifications');
-    expect(SIDEBAR).toContain('g.items.filter(i => COACH_HREFS.includes(i.href))');
+    expect(SIDEBAR).toContain('g.items.filter(i => (isOwnerAdmin || COACH_HREFS.includes(i.href))');
   });
 
   it('route refusée au coach par la garde serveur', () => {

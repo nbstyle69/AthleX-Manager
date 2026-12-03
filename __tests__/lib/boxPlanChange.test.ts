@@ -397,7 +397,7 @@ describe('état lu chez Stripe', () => {
     const w = monde({ ligne: avecStripe('box'), sub: abonnement('box_monthly', { schedule: 'sched_1' }), sched: echeancier() });
     const { state } = await readBoxPlanContext(w.deps, BOX);
     expect(state).toEqual({
-      plan: 'box', period: 'monthly', situation: 'stripe_actif', refus: null,
+      plan: 'box', period: 'monthly', montantCents: null, situation: 'stripe_actif', refus: null,
       programmee: { plan: 'coach', at: new Date(PERIODE_FIN * 1000).toISOString() },
     });
     expect(appelsStripe(w.stripe)).toBe(0);
@@ -422,7 +422,7 @@ describe('état lu chez Stripe', () => {
 
   it('sans abonnement Stripe : situation 1, aucune lecture Stripe', async () => {
     const w = monde({ ligne: ligne('coach') });
-    expect((await readBoxPlanContext(w.deps, BOX)).state).toEqual({ plan: 'coach', period: null, situation: 'sans_stripe', refus: null, programmee: null });
+    expect((await readBoxPlanContext(w.deps, BOX)).state).toEqual({ plan: 'coach', period: null, montantCents: null, situation: 'sans_stripe', refus: null, programmee: null });
     expect(w.stripe.subscriptions.retrieve).not.toHaveBeenCalled();
   });
 });

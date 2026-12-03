@@ -1,6 +1,7 @@
 ﻿'use client';
 
 import { useState, useRef } from 'react';
+import { planRefusEnClair } from '@/lib/planRefus';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { Loader2, Upload, ImageIcon, Trash2, Lock } from 'lucide-react';
@@ -37,11 +38,13 @@ interface Props {
   boxId: string;
   initial?: any;
   allowedFormats?: string[];
+  /** Formats que le plan de la box n'inclut pas (#482) : grisés, avec le plan qui les ouvre. */
+  planLockedFormats?: string[];
   /** Modification : demi-finales avancées, l'option « Petite finale » ne change plus. */
   thirdPlaceLocked?: boolean;
 }
 
-export default function TournamentForm({ boxId, initial, allowedFormats = ['simple'], thirdPlaceLocked = false }: Props) {
+export default function TournamentForm({ boxId, initial, allowedFormats = ['simple'], planLockedFormats = [], thirdPlaceLocked = false }: Props) {
   const { dialog, inform } = useConfirmDialog();
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -131,7 +134,7 @@ export default function TournamentForm({ boxId, initial, allowedFormats = ['simp
       });
       const { error: err } = await supabase.from('tournaments').update(update).eq('id', initial.id);
       setSaving(false);
-      if (err) { fail(tournamentRefusal(err.message, err.code)); return; }
+      if (err) { fail(planRefusEnClair(err) ?? tournamentRefusal(err.message, err.code)); return; }
       router.push(`/tournaments/${initial.id}`);
       router.refresh();
       return;
@@ -149,7 +152,7 @@ export default function TournamentForm({ boxId, initial, allowedFormats = ['simp
       end_date:   form.end_date || null,
     };
     const { data, error: err } = await supabase.from('tournaments').insert(payload).select('id').single();
-    if (err) { fail(tournamentRefusal(err.message, err.code)); return; }
+    if (err) { fail(planRefusEnClair(err) ?? tournamentRefusal(err.message, err.code)); return; }
     // Bootstrap divisions for league_div
     if (form.format === 'league_div' && divisions.length > 0) {
       const rows = divisions.map((d, idx) => ({
@@ -193,7 +196,7 @@ export default function TournamentForm({ boxId, initial, allowedFormats = ['simp
               return (
                 <button key={fmt} type="button" disabled={locked}
                   onClick={() => set('format', fmt)}
-                  title={locked ? 'Contacte-nous pour l’activer' : undefined}
+                  title={locked ? (planLockedFormats.includes(fmt) ? 'Réservé au plan Box' : 'Contacte-nous pour l’activer') : undefined}
                   className={`text-left rounded-xl border p-4 transition-colors ${
                     locked  ? 'border-white/5 bg-white/[0.01] opacity-50 cursor-not-allowed'
                     : active ? 'border-white bg-white/10'
