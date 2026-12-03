@@ -59,6 +59,9 @@ const CLASSIFICATION: Record<string, Classe> = {
   // `__tests__/api/admin-box-offer.test.ts`.
   'admin/boxes/[id]/offer': 'platform_admin',
   'admin/boxes/[id]/plan': 'platform_admin',
+  // #501 : arrêter l'abonnement AthleX d'une box. `super_admin` seul, testé
+  // dans `__tests__/api/admin-box-stop.test.ts`.
+  'admin/boxes/[id]/stop': 'platform_admin',
   'admin/daily-tournaments': 'platform_admin',
   'admin/geocode-boxes': 'platform_admin',
   'admin/inter-competitions': 'platform_admin',
