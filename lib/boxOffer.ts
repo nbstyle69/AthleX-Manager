@@ -6,7 +6,8 @@
  * (`billing_source = 'manual'`). Refusé tant qu'un abonnement Stripe vit
  * (l'état lu CHEZ STRIPE fait foi, pas la ligne), pour une box archivée ou en
  * archivage programmé, et pour une box supplémentaire de son propriétaire
- * (elle dépend de l'option Multi). La remise éventuelle est retirée d'abord.
+ * (elle dépend de l'option Multi). Les sessions Checkout de souscription encore
+ * ouvertes sont expirées (#501), puis la remise éventuelle est retirée.
  *
  * Ne plus offrir : la box repasse en essai de `TRIAL_DAYS` jours, sur son plan.
  *
@@ -22,7 +23,7 @@ export type OfferAction = 'offrir' | 'ne_plus_offrir';
 
 export type OfferCode =
   | 'BOX_INTROUVABLE' | 'BOX_ARCHIVEE' | 'BOX_ARCHIVAGE_PROGRAMME' | 'BOX_SUPPLEMENTAIRE'
-  | 'ABONNEMENT_EN_COURS' | 'ABONNEMENT_IMPAYE' | 'DEJA_OFFERTE' | 'PAS_OFFERTE';
+  | 'ABONNEMENT_EN_COURS' | 'ABONNEMENT_IMPAYE' | 'DEJA_OFFERTE' | 'PAS_OFFERTE' | 'PAIEMENT_EN_COURS';
 
 export const OFFER_MESSAGES: Record<OfferCode, string> = {
   BOX_INTROUVABLE: 'Box introuvable.',
@@ -33,6 +34,7 @@ export const OFFER_MESSAGES: Record<OfferCode, string> = {
   ABONNEMENT_IMPAYE: 'Cette box a un abonnement Stripe en impayé. Arrête-le d’abord, puis offre la box.',
   DEJA_OFFERTE: 'Cette box est déjà offerte.',
   PAS_OFFERTE: 'Cette box n’est pas offerte.',
+  PAIEMENT_EN_COURS: 'Un paiement est en cours pour cette box. Réessaie dans un instant.',
 };
 
 /** Refus côté gérant : la souscription d'une box offerte est fermée (`create-checkout`). */
@@ -57,9 +59,9 @@ export async function changeBoxOffer(deps: Deps, boxId: string, action: OfferAct
   if (!box) return refuse('BOX_INTROUVABLE', 404);
 
   const { data: row, error } = await supabase.from('box_subscriptions')
-    .select('plan, billing_source, stripe_subscription_id').eq('box_id', boxId).maybeSingle();
+    .select('plan, billing_source, stripe_subscription_id, stripe_customer_id').eq('box_id', boxId).maybeSingle();
   if (error) throw new Error(`box_subscriptions.select: ${error.message}`);
-  const sub = row as { plan?: unknown; billing_source?: string | null; stripe_subscription_id?: string | null } | null;
+  const sub = row as { plan?: unknown; billing_source?: string | null; stripe_subscription_id?: string | null; stripe_customer_id?: string | null } | null;
   if (!sub) return refuse('BOX_INTROUVABLE', 404);
   const plan = planFromDatabase(sub.plan);
   const offerte = sub.billing_source === 'manual';
@@ -92,6 +94,21 @@ export async function changeBoxOffer(deps: Deps, boxId: string, action: OfferAct
     const s = await stripe.subscriptions.retrieve(subId);
     if (SUB_IMPAYE.includes(s.status)) return refuse('ABONNEMENT_IMPAYE');
     if (!SUB_TERMINE.includes(s.status)) return refuse('ABONNEMENT_EN_COURS');
+  }
+
+  // Sessions Checkout de souscription encore ouvertes (#501) : expirées, pour
+  // qu'aucun paiement n'arrive sur une box offerte. Une session qui se termine
+  // pendant ce temps ne s'expire plus : l'offre est refusée.
+  if (sub.stripe_customer_id) {
+    const ouvertes = await stripe.checkout.sessions.list({ customer: sub.stripe_customer_id, status: 'open', limit: 100 });
+    for (const session of ouvertes.data.filter((x) => x.metadata?.box_id === boxId)) {
+      try {
+        await stripe.checkout.sessions.expire(session.id, {}, { idempotencyKey: `box-offre:expire:${session.id}` });
+      } catch {
+        const relue = await stripe.checkout.sessions.retrieve(session.id);
+        if (relue.status !== 'expired') return refuse('PAIEMENT_EN_COURS');
+      }
+    }
   }
 
   // Remise : l'abonnement est mort, il n'y a rien à retirer chez Stripe ; la ligne est close avec l'auteur.

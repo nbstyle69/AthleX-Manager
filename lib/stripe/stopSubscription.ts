@@ -1,5 +1,6 @@
 import Stripe from 'stripe';
 import { detachPlanChange } from '@/lib/membership/server';
+import { SCHEDULE_MARK, releaseOurSchedule } from '@/lib/boxPlanChange';
 
 /**
  * Arrêt d'un abonnement Stripe : sur le compte connecté d'une box, ou sur le
@@ -23,7 +24,17 @@ export interface StopSubscriptionParams {
   subscriptionId: string;
   mode: StopMode;
   idempotencyKey: string;
+  /**
+   * Source de l'arrêt, écrite dans la métadonnée `ATHLEX_ARRET_KEY` de
+   * l'abonnement (fin de période) : `box:<arrêt>` pour l'arrêt de
+   * l'abonnement AthleX d'une box (#501), sinon `autre`. Un arrêt postérieur
+   * écrase la marque : la reprise d'un arrêt de box la vérifie.
+   */
+  source?: string;
 }
+
+/** Métadonnée de la source du dernier arrêt fait par notre code (#501). */
+export const ATHLEX_ARRET_KEY = 'athlex_arret';
 
 function getStripe() {
   return new Stripe(process.env.STRIPE_SECRET_KEY!, {
@@ -54,20 +65,35 @@ export async function readSubscriptionState({
   };
 }
 
+/** Relâche l'échéancier de descente de plan d'une box s'il est le nôtre (`SCHEDULE_MARK`). */
+async function releaseBoxPlanSchedule(stripe: Stripe, subscriptionId: string) {
+  const sub = await stripe.subscriptions.retrieve(subscriptionId);
+  const sid = typeof sub.schedule === 'string' ? sub.schedule : sub.schedule?.id ?? null;
+  if (!sid) return;
+  const s = await stripe.subscriptionSchedules.retrieve(sid);
+  if (['not_started', 'active'].includes(s.status) && s.metadata?.[SCHEDULE_MARK] === '1') {
+    await releaseOurSchedule(stripe, sid, `arret-${subscriptionId}`);
+  }
+}
+
 export async function stopSubscription({
   stripeAccount,
   subscriptionId,
   mode,
   idempotencyKey,
+  source,
 }: StopSubscriptionParams): Promise<Stripe.Subscription> {
   const stripe = getStripe();
   if (mode === 'period_end') {
     // Arrêter annule le changement de formule programmé, et Stripe refuse de
     // modifier l'annulation d'un abonnement piloté par un échéancier.
     await detachPlanChange({ stripeAccount, subscriptionId, motif: 'arret' });
+    // Abonnement de la box à AthleX (archivage) : NOTRE descente de plan est
+    // relâchée de même (#501). Un échéancier étranger reste : Stripe refusera.
+    if (!stripeAccount) await releaseBoxPlanSchedule(stripe, subscriptionId);
     return stripe.subscriptions.update(
       subscriptionId,
-      { cancel_at_period_end: true },
+      { cancel_at_period_end: true, metadata: { [ATHLEX_ARRET_KEY]: source ?? 'autre' } },
       { ...onAccount(stripeAccount), idempotencyKey },
     );
   }

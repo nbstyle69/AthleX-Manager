@@ -136,7 +136,7 @@ describe('B5 — suppression d’une formule', () => {
     setupPlan([bm(1)]);
     const res: any = await plansDelete(req({ plan_id: 'plan-1', action: 'stop_then_delete' }));
     expect(res._data).toMatchObject({ ok: true, deleted: true, stopped: 1 });
-    expect(mockSubUpdate).toHaveBeenCalledWith('sub_1', { cancel_at_period_end: true },
+    expect(mockSubUpdate).toHaveBeenCalledWith('sub_1', { cancel_at_period_end: true, metadata: { athlex_arret: 'autre' } },
       { stripeAccount: 'acct_1', idempotencyKey: 'stop:bm-1:sub_1:period_end' });
     expect(mockSubCancel).not.toHaveBeenCalled();
     expect(chains.box_member_subscription_actions.insert).toHaveBeenCalledWith(expect.objectContaining({
@@ -189,7 +189,7 @@ describe('B5 — impayé dans « Arrêter puis supprimer »', () => {
     const res: any = await plansDelete(req({ plan_id: 'plan-1', action: 'stop_then_delete' }));
     expect(res._data).toMatchObject({ ok: true, deleted: true });
     expect(mockSubUpdate).toHaveBeenCalledTimes(1);
-    expect(mockSubUpdate).toHaveBeenCalledWith('sub_1', { cancel_at_period_end: true }, expect.objectContaining({ idempotencyKey: 'stop:bm-1:sub_1:period_end' }));
+    expect(mockSubUpdate).toHaveBeenCalledWith('sub_1', { cancel_at_period_end: true, metadata: { athlex_arret: 'autre' } }, expect.objectContaining({ idempotencyKey: 'stop:bm-1:sub_1:period_end' }));
     expect(mockSubCancel).toHaveBeenCalledTimes(1);
     expect(mockSubCancel).toHaveBeenCalledWith('sub_2', { prorate: false, invoice_now: false },
       { stripeAccount: 'acct_1', idempotencyKey: 'stop:bm-2:sub_2:now' });
@@ -265,7 +265,7 @@ describe('B10 — programme payant : refus, puis « Arrêter et désactiver »',
     stripeState({});
     const res: any = await programsDelete(req({ program_id: 'prog-1', action: 'stop_then_deactivate' }));
     expect(res._data).toMatchObject({ ok: true, deactivated: true, stopped: 2 });
-    expect(mockSubUpdate).toHaveBeenCalledWith('sub_p1', { cancel_at_period_end: true },
+    expect(mockSubUpdate).toHaveBeenCalledWith('sub_p1', { cancel_at_period_end: true, metadata: { athlex_arret: 'autre' } },
       { stripeAccount: 'acct_1', idempotencyKey: 'stop:program:pm-1:sub_p1:period_end' });
     expect(chains.box_member_subscription_actions.insert).toHaveBeenCalledTimes(1);
     expect(chains.box_member_subscription_actions.insert).toHaveBeenCalledWith(expect.objectContaining({ box_member_id: 'bm-u1', mode: 'period_end', actor_id: 'owner-1' }));
@@ -343,7 +343,7 @@ describe('B11 — offre Marketplace : refus, puis « Arrêter et désactiver »'
     stripeState({});
     const res: any = await offersDelete(req({ programming_id: 'off-1', action: 'stop_then_deactivate' }));
     expect(res._data).toMatchObject({ ok: true, deactivated: true });
-    expect(mockSubUpdate).toHaveBeenCalledWith('sub_o1', { cancel_at_period_end: true },
+    expect(mockSubUpdate).toHaveBeenCalledWith('sub_o1', { cancel_at_period_end: true, metadata: { athlex_arret: 'autre' } },
       { stripeAccount: 'acct_1', idempotencyKey: 'stop:programming:bps-1:sub_o1:period_end' });
     const [mail] = emails();
     expect(mail.to).toBe('g0@exemple.fr');
@@ -486,7 +486,7 @@ describe('réponse à une demande de résiliation', () => {
     setupReview();
     const res: any = await review(req({ request_id: 'req-1', action: 'approve' }));
     expect(res._data).toEqual({ ok: true });
-    expect(mockSubUpdate).toHaveBeenCalledWith('sub_1', { cancel_at_period_end: true },
+    expect(mockSubUpdate).toHaveBeenCalledWith('sub_1', { cancel_at_period_end: true, metadata: { athlex_arret: 'autre' } },
       { stripeAccount: 'acct_1', idempotencyKey: 'stop:bm-1:sub_1:period_end' });
     const [mail] = emails();
     expect(mail.to).toBe('membre@exemple.fr');

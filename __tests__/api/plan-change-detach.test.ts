@@ -126,7 +126,7 @@ describe('detachPlanChange', () => {
 describe('arrêt (stopSubscription) : gérant, suppression de formule, archivage, résiliation acceptée', () => {
   it('fin de période : échéancier relâché AVANT la mise à jour de l’annulation', async () => {
     await stopSubscription({ stripeAccount: 'acct_1', subscriptionId: 'sub_1', mode: 'period_end', idempotencyKey: 'stop-1' });
-    expect(mockOrdre).toEqual(['release sub_sched_1', 'update {"cancel_at_period_end":true}']);
+    expect(mockOrdre).toEqual(['release sub_sched_1', 'update {"cancel_at_period_end":true,"metadata":{"athlex_arret":"autre"}}']);
     expect(ligne()).toMatchObject(VIDE);
   });
 
@@ -137,11 +137,72 @@ describe('arrêt (stopSubscription) : gérant, suppression de formule, archivage
   });
 });
 
+// #501 : l'archivage arrête l'abonnement de la box à AthleX (plateforme, sans
+// compte connecté). Avec NOTRE descente de plan programmée, Stripe refusait
+// l'arrêt en fin de période (vu en mode test) : elle est relâchée d'abord.
+describe('arrêt de l’abonnement de la box à AthleX (archivage)', () => {
+  const plateforme = (mode: 'period_end' | 'now') =>
+    stopSubscription({ subscriptionId: 'sub_box', mode, idempotencyKey: `stop:archive:box:bs-1:sub_box:${mode}` });
+  const echeancier = (metadata: Record<string, string>, status = 'active') => {
+    mockStripe.subscriptions.retrieve.mockResolvedValue({ id: 'sub_box', schedule: 'sub_sched_box' });
+    mockStripe.subscriptionSchedules.retrieve.mockResolvedValue({ id: 'sub_sched_box', status, metadata });
+  };
+
+  it('notre descente : relâchée AVANT la fin de période, clé liée à l’échéancier', async () => {
+    echeancier({ athlex_box_plan_change: '1', box_id: 'box-1', plan_cible: 'coach' });
+    await plateforme('period_end');
+    expect(mockOrdre).toEqual(['release sub_sched_box', 'update {"cancel_at_period_end":true,"metadata":{"athlex_arret":"autre"}}']);
+    expect(mockStripe.subscriptionSchedules.release).toHaveBeenCalledWith('sub_sched_box', {}, { idempotencyKey: 'box-plan:relache:sub_sched_box:arret-sub_box' });
+  });
+
+  it('échéancier qui n’est pas le nôtre : pas touché (Stripe refusera l’arrêt)', async () => {
+    echeancier({});
+    await plateforme('period_end');
+    expect(mockOrdre).toEqual(['update {"cancel_at_period_end":true,"metadata":{"athlex_arret":"autre"}}']);
+  });
+
+  it('échéancier déjà relâché : rien à relâcher', async () => {
+    echeancier({ athlex_box_plan_change: '1' }, 'released');
+    await plateforme('period_end');
+    expect(mockOrdre).toEqual(['update {"cancel_at_period_end":true,"metadata":{"athlex_arret":"autre"}}']);
+  });
+
+  it('sans échéancier : aucun échéancier lu', async () => {
+    mockStripe.subscriptions.retrieve.mockResolvedValue({ id: 'sub_box', schedule: null });
+    await plateforme('period_end');
+    expect(mockStripe.subscriptionSchedules.retrieve).not.toHaveBeenCalled();
+    expect(mockOrdre).toEqual(['update {"cancel_at_period_end":true,"metadata":{"athlex_arret":"autre"}}']);
+  });
+
+  it('immédiat : aucune relâche (Stripe annule avec l’échéancier)', async () => {
+    echeancier({ athlex_box_plan_change: '1' });
+    await plateforme('now');
+    expect(mockOrdre).toEqual(['cancel sub_box']);
+  });
+
+  it('compte connecté (membre) : la relâche de la box n’est pas appelée', async () => {
+    mockStripe.subscriptionSchedules.retrieve.mockResolvedValue({ id: 'sub_sched_1', status: 'active', metadata: { athlex_box_plan_change: '1' } });
+    await stopSubscription({ stripeAccount: 'acct_1', subscriptionId: 'sub_1', mode: 'period_end', idempotencyKey: 'stop-3' });
+    expect(mockOrdre).toEqual(['release sub_sched_1', 'update {"cancel_at_period_end":true,"metadata":{"athlex_arret":"autre"}}']);
+    expect(mockStripe.subscriptionSchedules.release).toHaveBeenCalledTimes(1);
+  });
+});
+
+// #501 : la source de l'arrêt est écrite sur l'abonnement ; un arrêt postérieur l'écrase.
+describe('marque de la source de l’arrêt (athlex_arret)', () => {
+  it('arrêt de box : « box:<arrêt> » ; sans source : « autre » ; immédiat : rien à marquer', async () => {
+    await stopSubscription({ stripeAccount: 'acct_1', subscriptionId: 'sub_1', mode: 'period_end', idempotencyKey: 'k1', source: 'box:arret-x' });
+    expect(mockStripe.subscriptions.update).toHaveBeenLastCalledWith('sub_1', { cancel_at_period_end: true, metadata: { athlex_arret: 'box:arret-x' } }, { stripeAccount: 'acct_1', idempotencyKey: 'k1' });
+    await stopSubscription({ stripeAccount: 'acct_1', subscriptionId: 'sub_1', mode: 'period_end', idempotencyKey: 'k2' });
+    expect(mockStripe.subscriptions.update).toHaveBeenLastCalledWith('sub_1', { cancel_at_period_end: true, metadata: { athlex_arret: 'autre' } }, { stripeAccount: 'acct_1', idempotencyKey: 'k2' });
+  });
+});
+
 describe('POST /api/cancel-membership pendant un changement programmé', () => {
   it('résiliation acceptée, changement annulé (relâche avant la mise à jour)', async () => {
     const res = (await resilier()) as any;
     expect(res._status).toBe(200);
-    expect(mockOrdre).toEqual(['release sub_sched_1', 'update {"cancel_at_period_end":true}']);
+    expect(mockOrdre).toEqual(['release sub_sched_1', 'update {"cancel_at_period_end":true,"metadata":{"athlex_arret":"adherent"}}']);
     expect(ligne()).toMatchObject(VIDE);
   });
 });

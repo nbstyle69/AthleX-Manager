@@ -19,6 +19,7 @@ let ecritures: { table: string; patch: Row; touchees: number }[];
 let panne: Record<string, string>;
 let avantEcriture: (() => void) | null;
 let retrieve: jest.Mock;
+let sessions: { list: jest.Mock; expire: jest.Mock; retrieve: jest.Mock };
 let journal: jest.SpyInstance;
 
 /** Fausse base : `eq`, `is`, `order`, `limit` et `update` sont réellement appliqués. */
@@ -55,7 +56,7 @@ function supabase(): any {
 }
 
 const NOW = new Date('2026-12-03T10:00:00.000Z');
-const deps = () => ({ supabase: supabase(), stripe: { subscriptions: { retrieve } } as any });
+const deps = () => ({ supabase: supabase(), stripe: { subscriptions: { retrieve }, checkout: { sessions } } as any });
 const offrir = (id = 'box-1') => changeBoxOffer(deps(), id, 'offrir', 'admin-1', NOW);
 const nePlusOffrir = (id = 'box-1') => changeBoxOffer(deps(), id, 'ne_plus_offrir', 'admin-1', NOW);
 const ligne = (id = 'box-1') => db.box_subscriptions.find((l) => l.box_id === id)!;
@@ -77,6 +78,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   ecritures = []; panne = {}; avantEcriture = null;
   retrieve = jest.fn();
+  sessions = { list: jest.fn().mockResolvedValue({ data: [] }), expire: jest.fn().mockResolvedValue({}), retrieve: jest.fn() };
   mockRetirer.mockReset().mockResolvedValue({ ok: false, status: 409, code: 'REMISE_ABSENTE', message: '' });
   journal = jest.spyOn(console, 'info').mockImplementation(() => {});
   base();
@@ -208,6 +210,52 @@ describe('offrir', () => {
     avantEcriture = () => Object.assign(ligne(), { stripe_subscription_id: 'sub_neuf', status: 'active' });
     expect((await offrir()).ok).toBe(false);
     expect(ligne()).toMatchObject({ billing_source: 'stripe', stripe_subscription_id: 'sub_neuf' });
+  });
+});
+
+// #501 : une session Checkout de souscription ouverte avant l'offre, payée
+// après, repassait la box en abonnement Stripe. Elle est expirée à l'offre.
+describe('offrir : sessions Checkout ouvertes', () => {
+  const session = (id: string, box = 'box-1') => ({ id, status: 'open', metadata: { box_id: box } });
+
+  it('les sessions ouvertes de la box sont expirées AVANT l’écriture, clé liée à la session', async () => {
+    const ordre: string[] = [];
+    sessions.list.mockResolvedValue({ data: [session('cs_1'), session('cs_2')] });
+    sessions.expire.mockImplementation(async (id: string) => { ordre.push(`expire ${id}`); return {}; });
+    avantEcriture = () => ordre.push('ecriture');
+    expect((await offrir()).ok).toBe(true);
+    expect(sessions.list).toHaveBeenCalledWith({ customer: 'cus_1', status: 'open', limit: 100 });
+    expect(sessions.expire).toHaveBeenCalledWith('cs_1', {}, { idempotencyKey: 'box-offre:expire:cs_1' });
+    expect(ordre).toEqual(['expire cs_1', 'expire cs_2', 'ecriture']);
+  });
+
+  it('une session d’une autre box du même client n’est pas touchée', async () => {
+    sessions.list.mockResolvedValue({ data: [session('cs_autre', 'box-9'), { id: 'cs_sans', status: 'open', metadata: {} }] });
+    expect((await offrir()).ok).toBe(true);
+    expect(sessions.expire).not.toHaveBeenCalled();
+  });
+
+  it('une session se termine pendant l’offre : refus, rien n’est écrit, la remise reste', async () => {
+    sessions.list.mockResolvedValue({ data: [session('cs_1')] });
+    sessions.expire.mockRejectedValue(new Error('session terminée'));
+    sessions.retrieve.mockResolvedValue({ id: 'cs_1', status: 'complete' });
+    const r = await offrir();
+    expect(r).toEqual({ ok: false, status: 409, code: 'PAIEMENT_EN_COURS', message: 'Un paiement est en cours pour cette box. Réessaie dans un instant.' });
+    expect(ecritures).toEqual([]);
+    expect(mockRetirer).not.toHaveBeenCalled();
+  });
+
+  it('expiration rejouée (déjà expirée) : l’offre passe', async () => {
+    sessions.list.mockResolvedValue({ data: [session('cs_1')] });
+    sessions.expire.mockRejectedValue(new Error('déjà expirée'));
+    sessions.retrieve.mockResolvedValue({ id: 'cs_1', status: 'expired' });
+    expect((await offrir()).ok).toBe(true);
+  });
+
+  it('sans client Stripe : aucune session lue', async () => {
+    base({ stripe_customer_id: null });
+    expect((await offrir()).ok).toBe(true);
+    expect(sessions.list).not.toHaveBeenCalled();
   });
 });
 

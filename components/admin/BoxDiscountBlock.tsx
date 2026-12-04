@@ -17,6 +17,7 @@ import {
   parseDiscountInput, pricePerPeriod, type DiscountDuration, type DiscountField,
 } from '@/lib/boxDiscount';
 import type { BoxDiscountState, DiscountLine } from '@/lib/boxDiscountServer';
+import BoxStopCard from '@/components/admin/BoxStopCard';
 
 const CARD_TITLE = 'text-sm font-bold text-ax-text-secondary uppercase tracking-wider';
 const FIELD_LABEL = 'block text-xs font-bold text-ax-text-secondary uppercase mb-1.5';
@@ -45,8 +46,9 @@ async function appel(url: string, body: unknown): Promise<{ ok: boolean; data: a
 }
 
 /**
- * Fiche d'une box dans /admin, onglet Infos : remise sur l'abonnement AthleX
- * et, pour une box offerte, choix de son plan (#482, lot 5 PR 6).
+ * Fiche d'une box dans /admin, onglet Infos : remise sur l'abonnement AthleX,
+ * arrêt de cet abonnement (#501) et, pour une box offerte, choix de son plan
+ * (#482, lot 5 PR 6).
  *
  * Réservé au super-admin : la route répond 403 à tout autre rôle, et le bloc
  * ne s'affiche alors pas du tout. Le gérant n'a aucun écran pour cela.
@@ -58,6 +60,8 @@ export default function BoxDiscountBlock({ boxId }: { boxId: string }) {
   const [fenetre, setFenetre] = useState<null | 'poser' | 'modifier'>(null);
   const [busy, setBusy] = useState(false);
   const [offreMessage, setOffreMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  // La carte « Abonnement AthleX » se relit après une offre (#501).
+  const [version, setVersion] = useState(0);
 
   const url = `/api/admin/boxes/${boxId}/discount`;
   const load = useCallback(async () => {
@@ -82,6 +86,7 @@ export default function BoxDiscountBlock({ boxId }: { boxId: string }) {
     setOffreMessage(null);
     const r = await appel(`/api/admin/boxes/${boxId}/offer`, { action });
     await load();
+    setVersion((v) => v + 1);
     setOffreMessage(r.ok
       ? { ok: true, text: r.data.offerte ? 'Box offerte.' : `Cette box n’est plus offerte : essai jusqu’au ${jourLong(r.data.trial_ends_at)}.` }
       : { ok: false, text: r.data.error ?? 'L’opération a échoué.' });
@@ -224,6 +229,8 @@ export default function BoxDiscountBlock({ boxId }: { boxId: string }) {
           </>
         )}
       </Card>
+
+      {state && <BoxStopCard boxId={boxId} version={version} onChanged={() => void load()} />}
 
       {state && (
         <Card className="p-6 space-y-3" data-testid="carte-box-offerte">
