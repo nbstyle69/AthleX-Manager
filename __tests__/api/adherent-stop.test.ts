@@ -421,7 +421,7 @@ describe('journaux et e-mails', () => {
     const suppression = textesArretAdherent({ raison: 'delete_account', boxName: 'CrossFit Lyon', fin, profil });
     expect(depart.subject).toBe('Ton abonnement à CrossFit Lyon prendra fin le vendredi 1 janvier 2027');
     expect(depart.bodyText).toBe(
-      "Bonjour Camille, ton départ de CrossFit Lyon est bien enregistré : ton abonnement prendra fin le vendredi 1 janvier 2027. Tu gardes l'accès à ta box jusqu'à cette date incluse. Aucun prélèvement n'aura lieu après le vendredi 1 janvier 2027.\n\nPour toute question, réponds simplement à cet e-mail : il arrive directement à CrossFit Lyon.",
+      "Bonjour Camille, ton départ de CrossFit Lyon est bien enregistré : ton abonnement prendra fin le vendredi 1 janvier 2027. Tu gardes l'accès à ta box jusqu'à cette date. Aucun prélèvement n'aura lieu après le vendredi 1 janvier 2027.\n\nPour toute question, réponds simplement à cet e-mail : il arrive directement à CrossFit Lyon.",
     );
     expect(suppression.bodyText).toBe(
       "Bonjour Camille, ta demande de suppression de compte est bien enregistrée : ton compte AthleX est supprimé tout de suite, et ton abonnement à CrossFit Lyon prendra fin le vendredi 1 janvier 2027. Aucun prélèvement n'aura lieu après le vendredi 1 janvier 2027.\n\nPour toute question sur ton abonnement, réponds à cet e-mail : il arrive directement à CrossFit Lyon.",
