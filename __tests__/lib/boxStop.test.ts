@@ -19,7 +19,7 @@ jest.mock('@/lib/members/stopMembership', () => ({
 
 import {
   arreterAbonnement, annulerArret, readBoxStop, stopKey, STOP_MESSAGES,
-  stopPeriodEndEmail, stopNowEmail, stopCanceledEmail, apresArret, ADHERENTS_ARRETES, ADHERENTS_REPRIS, ADHERENTS_NON_REPRIS,
+  stopPeriodEndEmail, stopNowEmail, stopCanceledEmail, apresArret, ADHERENTS_ARRETES, ADHERENTS_REPRIS, adherentsNonRepris, PAGE_DE_TA_BOX,
 } from '@/lib/boxStop';
 import { arreterAdherents, reprendreAdherents, adherentsAArreter, adherentsAReprendre, comptesParArret } from '@/lib/boxStopMembers';
 import { retirerRemise } from '@/lib/boxDiscountServer';
@@ -101,7 +101,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   ordre = []; n = 0; reservation = 'normale';
   db = {
-    boxes: [{ id: BOX, name: 'Box Test', owner_id: 'owner-1', archived_at: null, archive_scheduled_at: null }],
+    boxes: [{ id: BOX, name: 'Box Test', slug: 'box-test', owner_id: 'owner-1', archived_at: null, archive_scheduled_at: null }],
     box_subscriptions: [{ box_id: BOX, plan: 'coach_plus', billing_source: 'stripe', stripe_subscription_id: 'sub_1' }],
     profiles: [
       { id: 'owner-1', email: 'gerant@test.invalid', full_name: 'Léa Martin', username: 'lea', role: 'box_owner' },
@@ -419,10 +419,19 @@ describe('textes des e-mails (constat #501)', () => {
     expect(ADHERENTS_ARRETES).toContain('au comptoir ne sont pas concernés');
     expect(ADHERENTS_ARRETES).toContain('AthleX ne prévient pas tes adhérents');
     expect(tous[2].bodyText).toContain(ADHERENTS_REPRIS);
-    expect(tous[2].bodyText).not.toContain(ADHERENTS_NON_REPRIS);
-    expect(stopCanceledEmail({ boxName: 'B', firstName: 'Léa', date: D, prochain: D, incomplet: true }).bodyText)
-      .toContain(`${ADHERENTS_REPRIS} ${ADHERENTS_NON_REPRIS}`);
-    expect(ADHERENTS_NON_REPRIS).toBe('Certains abonnements n’ont pas pu être repris : vérifie-les dans ton Manager.');
+    expect(tous[2].bodyText).not.toContain('repris automatiquement');
+    expect(tous[2]).not.toHaveProperty('lien');
+    // Les deux formes, au mot près (N réel, vrai pluriel, aucun nom).
+    expect(adherentsNonRepris(1)).toBe('1 abonnement d’adhérent n’a pas pu être repris automatiquement. Cet adhérent garde son accès jusqu’à la fin de sa période en cours ; ensuite, il pourra se réabonner depuis la page de ta box.');
+    expect(adherentsNonRepris(3)).toBe('3 abonnements d’adhérents n’ont pas pu être repris automatiquement. Ces adhérents gardent leur accès jusqu’à la fin de leur période en cours ; ensuite, ils pourront se réabonner depuis la page de ta box.');
+    expect(adherentsNonRepris(2)).toMatch(/^2 abonnements d’adhérents n’ont/);
+    const avecLien = stopCanceledEmail({ boxName: 'B', firstName: 'Léa', date: D, prochain: D, nonRepris: 2, pageBox: 'https://athlexapp.eu/box/b' });
+    expect(avecLien.bodyText).toContain(`${ADHERENTS_REPRIS} ${adherentsNonRepris(2)}`);
+    expect(avecLien.lien).toEqual({ texte: PAGE_DE_TA_BOX, url: 'https://athlexapp.eu/box/b' });
+    // Sans page de box : texte seul.
+    const sansLien = stopCanceledEmail({ boxName: 'B', firstName: 'Léa', date: D, prochain: D, nonRepris: 1, pageBox: null });
+    expect(sansLien.bodyText).toContain(adherentsNonRepris(1));
+    expect(sansLien).not.toHaveProperty('lien');
     expect(ADHERENTS_REPRIS).toContain('Leur engagement et les changements de formule qui étaient programmés ne sont pas rétablis.');
     for (const e of tous) expect(e.bodyText).toContain('Une question ? Réponds à cet e-mail.');
   });
@@ -509,16 +518,34 @@ describe('adhérents (#501) : quand et avec quoi', () => {
   });
 
   it.each([
-    [{ traites: 2, echecs: 0, non_repris: 1 }, true],
-    [{ traites: 2, echecs: 1, non_repris: 0 }, true],
-    [{ traites: 2, echecs: 0, non_repris: 0 }, false],
-  ])('annulation, adhérents %j : l’e-mail dit « certains n’ont pas pu être repris » : %s', async (res, dit) => {
+    [{ traites: 2, echecs: 0, non_repris: 1 }, 1],
+    [{ traites: 2, echecs: 1, non_repris: 0 }, 1],
+    [{ traites: 0, echecs: 2, non_repris: 3 }, 5],
+    [{ traites: 2, echecs: 0, non_repris: 0 }, 0],
+  ])('annulation, adhérents %j : N = non repris + en échec = %s, lien vers la page de la box', async (res, n) => {
     await arreter('period_end', false);
     (reprendreAdherents as jest.Mock).mockResolvedValue(res);
     mockEnvoi.mockClear();
     const r = await annuler(true);
     expect(r).toMatchObject({ ok: true, adherents: res });
-    expect(mockEnvoi.mock.calls[0][0].bodyText.includes(ADHERENTS_NON_REPRIS)).toBe(dit);
+    const e = mockEnvoi.mock.calls[0][0];
+    if (n === 0) {
+      expect(e.bodyText).not.toContain('repris automatiquement');
+      expect(e.lien).toBeUndefined();
+    } else {
+      expect(e.bodyText).toContain(adherentsNonRepris(n));
+      expect(e.lien).toEqual({ texte: 'la page de ta box', url: 'https://athlexapp.eu/box/box-test' });
+    }
+  });
+
+  it('annulation, box sans slug : la phrase reste, sans lien', async () => {
+    db.boxes[0].slug = null;
+    await arreter('period_end', false);
+    (reprendreAdherents as jest.Mock).mockResolvedValue({ traites: 0, echecs: 0, non_repris: 1 });
+    mockEnvoi.mockClear();
+    await annuler(true);
+    expect(mockEnvoi.mock.calls[0][0].bodyText).toContain(adherentsNonRepris(1));
+    expect(mockEnvoi.mock.calls[0][0].lien).toBeUndefined();
   });
 
   it('lecture : l’historique porte les nombres d’adhérents de chaque arrêt', async () => {

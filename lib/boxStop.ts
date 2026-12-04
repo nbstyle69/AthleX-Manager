@@ -26,7 +26,7 @@ import { planFromDatabase, isPlanId, type PlanId } from '@/lib/plans';
 import { SCHEDULE_MARK, releaseOurSchedule } from '@/lib/boxPlanChange';
 import { retirerRemise } from '@/lib/boxDiscountServer';
 import { bonjour, fullDate, memberFirstName, sendMemberEmail } from '@/lib/members/stopMembership';
-import { ATHLEX_CONTACT_EMAIL } from '@/lib/site-url';
+import { ATHLEX_CONTACT_EMAIL, SITE_URL } from '@/lib/site-url';
 import { adherentsAArreter, adherentsAReprendre, arreterAdherents, comptesParArret, modeAdherent, reprendreAdherents, type AdherentsResult } from '@/lib/boxStopMembers';
 
 export interface Deps {
@@ -137,7 +137,7 @@ function periodEnd(sub: Stripe.Subscription): string | null {
 }
 
 interface Contexte {
-  box: { id: string; name: string; owner_id: string | null; archived_at: string | null; archive_scheduled_at: string | null; stripe_account_id: string | null };
+  box: { id: string; name: string; slug: string | null; owner_id: string | null; archived_at: string | null; archive_scheduled_at: string | null; stripe_account_id: string | null };
   plan: PlanId;
   offerte: boolean;
   sub: Stripe.Subscription | null;
@@ -150,7 +150,7 @@ interface Contexte {
 /** Box, ligne d'abonnement, journal, puis Stripe. Rien n'est écrit. Null : box inconnue. */
 async function lireContexte({ supabase, stripe }: Deps, boxId: string): Promise<Contexte | null> {
   const { data: boxRow, error: boxErr } = await supabase.from('boxes')
-    .select('id, name, owner_id, archived_at, archive_scheduled_at, stripe_account_id').eq('id', boxId).maybeSingle();
+    .select('id, name, slug, owner_id, archived_at, archive_scheduled_at, stripe_account_id').eq('id', boxId).maybeSingle();
   if (boxErr) throw new Error(`boxes.select: ${boxErr.message}`);
   if (!boxRow) return null;
 
@@ -382,7 +382,8 @@ export async function annulerArret(deps: Deps, boxId: string, auteur: string, pr
   const email = prevenir
     ? await prevenirGerant(deps, c, ligne.id, 'annulation', stopCanceledEmail({
       boxName: c.box.name, firstName: '', date: nous.effective_at, prochain,
-      incomplet: (adherents.non_repris ?? 0) + adherents.echecs > 0,
+      nonRepris: (adherents.non_repris ?? 0) + adherents.echecs,
+      pageBox: c.box.slug ? `${SITE_URL}/box/${c.box.slug}` : null,
     }))
     : 'non_demande';
   return { ok: true, mode: 'annulation', effective_at: null, email, adherents };
@@ -394,7 +395,7 @@ export async function annulerArret(deps: Deps, boxId: string, auteur: string, pr
  */
 async function prevenirGerant(
   { supabase }: Deps, c: Contexte, arretId: string, objet: 'arret' | 'annulation',
-  contenu: { subject: string; bodyText: string },
+  contenu: { subject: string; bodyText: string; lien?: { texte: string; url: string } },
 ): Promise<'envoye' | 'non_parti'> {
   if (!c.box.owner_id) return 'non_parti';
   const { data: owner } = await supabase.from('profiles').select('email, full_name, username').eq('id', c.box.owner_id).maybeSingle();
@@ -410,6 +411,7 @@ async function prevenirGerant(
     replyTo: ATHLEX_CONTACT_EMAIL,
     tag: 'box-stop',
     footer: 'Message envoyé par AthleX.',
+    ...(contenu.lien ? { lien: contenu.lien } : {}),
   });
   return ok ? 'envoye' : 'non_parti';
 }
@@ -431,10 +433,17 @@ export function stopNowEmail(o: { boxName: string; firstName: string }) {
   };
 }
 
-export function stopCanceledEmail(o: { boxName: string; firstName: string; date: string; prochain: string | null; incomplet?: boolean }) {
+/**
+ * `nonRepris` : abonnements d'adhérents non repris (doute) ou en échec ; 0 : la
+ * phrase ne paraît pas. `pageBox` : adresse de la page publique de la box ; la
+ * phrase la porte en lien (« la page de ta box »), sinon texte seul.
+ */
+export function stopCanceledEmail(o: { boxName: string; firstName: string; date: string; prochain: string | null; nonRepris?: number; pageBox?: string | null }) {
+  const n = o.nonRepris ?? 0;
   return {
+    ...(n > 0 && o.pageBox ? { lien: { texte: PAGE_DE_TA_BOX, url: o.pageBox } } : {}),
     subject: `L’abonnement AthleX de ${o.boxName} continue`,
-    bodyText: `${bonjour(o.firstName)} l’arrêt de l’abonnement AthleX de ${o.boxName} prévu le ${fullDate(o.date)} est annulé. Ton abonnement continue normalement${o.prochain ? `, prochain paiement le ${fullDate(o.prochain)}` : ''}.\n\n${ADHERENTS_REPRIS}${o.incomplet ? ` ${ADHERENTS_NON_REPRIS}` : ''}\n\n${QUESTION}\n\nL’équipe AthleX`,
+    bodyText: `${bonjour(o.firstName)} l’arrêt de l’abonnement AthleX de ${o.boxName} prévu le ${fullDate(o.date)} est annulé. Ton abonnement continue normalement${o.prochain ? `, prochain paiement le ${fullDate(o.prochain)}` : ''}.\n\n${ADHERENTS_REPRIS}${n > 0 ? ` ${adherentsNonRepris(n)}` : ''}\n\n${QUESTION}\n\nL’équipe AthleX`,
   };
 }
 
@@ -466,8 +475,18 @@ export function apresArret(quand: 'fin_de_periode' | 'immediat'): string {
 export const ADHERENTS_ARRETES = 'Les abonnements en ligne de tes adhérents s’arrêtent aussi : chacun à la fin de sa période en cours, sans remboursement, et tout de suite pour ceux qui sont en impayé. À la fin de son abonnement, un adhérent garde son compte et l’app, mais n’a plus accès aux réservations ni aux WOD de ta box. Les adhérents qui paient au comptoir ne sont pas concernés. AthleX ne prévient pas tes adhérents : c’est à toi de le faire.';
 
 /** Annulation : des abonnements n'ont pas été repris (résiliés ensuite, doute, ou échec). Aucun nom. */
-// « Abonnés » est réservée aux plans Coach+ et Box, et aucune page ouverte aux trois plans ne montre
-// l'abonnement d'un adhérent : le renvoi reste général.
-export const ADHERENTS_NON_REPRIS = 'Certains abonnements n’ont pas pu être repris : vérifie-les dans ton Manager.';
+export const PAGE_DE_TA_BOX = 'la page de ta box';
+
+/**
+ * Annulation : N abonnements non repris ou en échec, sans nom. Ce que vit
+ * l'adhérent (constat #501) : en fin de période, un second abonnement est
+ * refusé et rien ne rouvre le sien ; après la fin, il souscrit de nouveau,
+ * seul et sans double paiement, depuis la page publique de la box.
+ */
+export function adherentsNonRepris(n: number): string {
+  return n <= 1
+    ? `1 abonnement d’adhérent n’a pas pu être repris automatiquement. Cet adhérent garde son accès jusqu’à la fin de sa période en cours ; ensuite, il pourra se réabonner depuis ${PAGE_DE_TA_BOX}.`
+    : `${n} abonnements d’adhérents n’ont pas pu être repris automatiquement. Ces adhérents gardent leur accès jusqu’à la fin de leur période en cours ; ensuite, ils pourront se réabonner depuis ${PAGE_DE_TA_BOX}.`;
+}
 
 export const ADHERENTS_REPRIS = 'Les abonnements en ligne de tes adhérents qui avaient été arrêtés avec celui de ta box reprennent aussi. Leur engagement et les changements de formule qui étaient programmés ne sont pas rétablis. Les arrêts demandés par un adhérent ou par toi ne sont pas concernés.';

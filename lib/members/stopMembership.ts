@@ -39,15 +39,20 @@ export async function sendMemberEmail(opts: {
   tag: string;
   /** Pied de l'e-mail ; par défaut « Message envoyé par {box} via AthleX. » */
   footer?: string;
+  /** Un passage du texte rendu en lien (sa première occurrence) ; absent : texte seul. */
+  lien?: { texte: string; url: string };
 }): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) return false;
-  const { to, subject, bodyText, boxName, replyTo, tag, footer } = opts;
+  const { to, subject, bodyText, boxName, replyTo, tag, footer, lien } = opts;
 
-  const paragraphs = bodyText
+  let paragraphs = bodyText
     .split('\n\n')
     .map(p => `<p style="font-size:15px;line-height:1.5;color:#cfcfcf;margin:0 0 16px">${esc(p)}</p>`)
     .join('');
+  if (lien) {
+    paragraphs = paragraphs.replace(esc(lien.texte), `<a href="${esc(lien.url)}" style="color:#ffffff;text-decoration:underline">${esc(lien.texte)}</a>`);
+  }
   const html = `<!DOCTYPE html><html><body style="margin:0;background:#000;font-family:Arial,Helvetica,sans-serif;color:#fff">
   <table width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;padding:32px 24px">
     <tr><td>
