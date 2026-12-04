@@ -16,6 +16,10 @@ const ROUTE = 'admin-box-stop';
  *      { action: 'annuler', prevenir: boolean } : annule l'arrêt programmé par AthleX.
  *
  * `prevenir` : e-mail au gérant (case « Prévenir le gérant par e-mail »).
+ * Les abonnements en ligne des adhérents suivent (#501) : arrêtés à la
+ * confirmation de l'arrêt, repris à son annulation ; la réponse en donne les
+ * nombres (traités, en échec). Un second « arreter » du même mode, sur un arrêt
+ * déjà fait, reprend seulement les adhérents restants.
  * Le cœur est dans `lib/boxStop.ts`.
  */
 async function checkSuperAdmin() {
@@ -30,7 +34,7 @@ async function checkSuperAdmin() {
 const INTERDIT = () => NextResponse.json({ error: 'Réservé aux super administrateurs.' }, { status: 403 });
 
 function reponse(r: StopResult) {
-  if (r.ok) return NextResponse.json({ mode: r.mode, effective_at: r.effective_at, email: r.email });
+  if (r.ok) return NextResponse.json({ mode: r.mode, effective_at: r.effective_at, email: r.email, adherents: r.adherents });
   return NextResponse.json({ error: r.message, code: r.code }, { status: r.status });
 }
 

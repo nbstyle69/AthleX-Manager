@@ -27,6 +27,7 @@ import { SCHEDULE_MARK, releaseOurSchedule } from '@/lib/boxPlanChange';
 import { retirerRemise } from '@/lib/boxDiscountServer';
 import { bonjour, fullDate, memberFirstName, sendMemberEmail } from '@/lib/members/stopMembership';
 import { ATHLEX_CONTACT_EMAIL } from '@/lib/site-url';
+import { adherentsAArreter, adherentsAReprendre, arreterAdherents, modeAdherent, reprendreAdherents, type AdherentsResult } from '@/lib/boxStopMembers';
 
 export interface Deps {
   supabase: SupabaseClient;
@@ -99,10 +100,17 @@ export interface BoxStopState {
   remise_percent: number | null;
   archive: 'archivee' | 'programmee' | null;
   historique: StopHistoryLine[];
+  /**
+   * Adhérents (#501), en nombres seulement : abonnements en ligne qu'un arrêt
+   * arrêterait maintenant (dont les impayés, tout de suite) ; ceux qui restent
+   * à arrêter pour le dernier arrêt fait (un second clic les reprend) ; ceux
+   * qu'annuler l'arrêt programmé reprendrait.
+   */
+  adherents: { a_arreter: number; impayes: number; restants: { mode: StopMode; nombre: number } | null; a_reprendre: number };
 }
 
 export type StopResult =
-  | { ok: true; mode: StopMode | 'annulation'; effective_at: string | null; email: 'envoye' | 'non_parti' | 'non_demande' }
+  | { ok: true; mode: StopMode | 'annulation'; effective_at: string | null; email: 'envoye' | 'non_parti' | 'non_demande'; adherents: AdherentsResult }
   | { ok: false; status: number; code: StopCode; message: string };
 
 const SUB_TERMINE = ['canceled', 'incomplete_expired'];
@@ -127,7 +135,7 @@ function periodEnd(sub: Stripe.Subscription): string | null {
 }
 
 interface Contexte {
-  box: { id: string; name: string; owner_id: string | null; archived_at: string | null; archive_scheduled_at: string | null };
+  box: { id: string; name: string; owner_id: string | null; archived_at: string | null; archive_scheduled_at: string | null; stripe_account_id: string | null };
   plan: PlanId;
   offerte: boolean;
   sub: Stripe.Subscription | null;
@@ -140,7 +148,7 @@ interface Contexte {
 /** Box, ligne d'abonnement, journal, puis Stripe. Rien n'est écrit. Null : box inconnue. */
 async function lireContexte({ supabase, stripe }: Deps, boxId: string): Promise<Contexte | null> {
   const { data: boxRow, error: boxErr } = await supabase.from('boxes')
-    .select('id, name, owner_id, archived_at, archive_scheduled_at').eq('id', boxId).maybeSingle();
+    .select('id, name, owner_id, archived_at, archive_scheduled_at, stripe_account_id').eq('id', boxId).maybeSingle();
   if (boxErr) throw new Error(`boxes.select: ${boxErr.message}`);
   if (!boxRow) return null;
 
@@ -188,6 +196,18 @@ const notreArret = (ctx: Contexte) =>
 
 const enVoieDArret = (sub: Stripe.Subscription) => !!sub.cancel_at_period_end || !!sub.cancel_at;
 
+/**
+ * Le dernier arrêt fait et non annulé, s'il est toujours en vigueur : en fin de
+ * période, notre arrêt de l'abonnement en cours ; immédiat, plus d'abonnement
+ * vivant. C'est sur lui qu'un second clic reprend les adhérents en échec.
+ */
+function dernierArretEnVigueur(c: Contexte): ArretLigne | null {
+  const d = [...c.historique].sort((a, b) => b.rang - a.rang).find((l) => !!l.applied_at && !l.canceled_at) ?? null;
+  if (!d) return null;
+  if (d.mode === 'now') return c.sub ? null : d;
+  return c.sub && enVoieDArret(c.sub) && notreArret(c)?.id === d.id ? d : null;
+}
+
 async function pseudos(supabase: SupabaseClient, ids: string[]): Promise<Record<string, string>> {
   const uniques = Array.from(new Set(ids.filter(Boolean)));
   if (uniques.length === 0) return {};
@@ -213,7 +233,16 @@ export async function readBoxStop(deps: Deps, boxId: string): Promise<BoxStopSta
     const at = iso(sub.cancel_at) ?? fin ?? '';
     programme = nous ? { par: 'athlex', at, auteur: noms[nous.created_by] ?? null } : { par: 'gerant', at, auteur: null };
   }
+  const enLigne = await adherentsAArreter(deps.supabase, boxId);
+  const dernier = dernierArretEnVigueur(ctx);
+  const adherents: BoxStopState['adherents'] = {
+    a_arreter: enLigne.length,
+    impayes: enLigne.filter((a) => modeAdherent(a) === 'now').length,
+    restants: dernier && enLigne.length > 0 ? { mode: dernier.mode, nombre: enLigne.length } : null,
+    a_reprendre: nous ? (await adherentsAReprendre(deps.supabase, boxId, nous.id)).length : 0,
+  };
   return {
+    adherents,
     abonnement: ctx.offerte ? 'offert' : sub ? 'stripe' : 'aucun',
     plan: ctx.plan,
     status: sub?.status ?? null,
@@ -255,6 +284,13 @@ export async function arreterAbonnement(deps: Deps, boxId: string, mode: StopMod
   const base = refusDeBase(ctx);
   if (base) return base;
   const c = ctx!;
+  // Second clic sur le même arrêt, déjà fait : seuls les adhérents restants sont repris (aucun e-mail).
+  const dernier = dernierArretEnVigueur(c);
+  if (dernier && dernier.mode === mode) {
+    const adherents = await arreterAdherents(supabase, c.box, dernier.id, auteur);
+    console.info('box-stop', JSON.stringify({ box_id: boxId, auteur, mode, arret: dernier.id, reprise_adherents: adherents }));
+    return { ok: true, mode, effective_at: dernier.effective_at, email: 'non_demande', adherents };
+  }
   const sub = c.sub;
   if (!sub) return refuse('SANS_ABONNEMENT');
 
@@ -292,7 +328,9 @@ export async function arreterAbonnement(deps: Deps, boxId: string, mode: StopMod
 
   // 4. Confirmation.
   const confirme = await rpc<ArretLigne>(supabase, 'confirmer_arret_abonnement_box', { p_arret_id: arret.id });
-  console.info('box-stop', JSON.stringify({ box_id: boxId, auteur, mode, arret: arret.id }));
+  // Adhérents : à la confirmation de l'arrêt de la box, chacun à part.
+  const adherents = await arreterAdherents(supabase, c.box, arret.id, auteur);
+  console.info('box-stop', JSON.stringify({ box_id: boxId, auteur, mode, arret: arret.id, adherents }));
 
   // Arrêt immédiat : la remise est close au journal (rien à retirer chez Stripe, l'abonnement est mort).
   if (mode === 'now') {
@@ -305,7 +343,7 @@ export async function arreterAbonnement(deps: Deps, boxId: string, mode: StopMod
       ? stopNowEmail({ boxName: c.box.name, firstName: '' })
       : stopPeriodEndEmail({ boxName: c.box.name, firstName: '', date: confirme.effective_at }))
     : 'non_demande';
-  return { ok: true, mode, effective_at: confirme.effective_at, email };
+  return { ok: true, mode, effective_at: confirme.effective_at, email, adherents };
 }
 
 /** Annule l'arrêt programmé par AthleX (fin de période) ; l'abonnement continue. */
@@ -332,13 +370,15 @@ export async function annulerArret(deps: Deps, boxId: string, auteur: string, pr
     p_box_id: boxId, p_stripe_subscription_id: c.sub.id, p_auteur: auteur,
   });
   if (!ligne) return refuse('AUCUN_ARRET');
-  console.info('box-stop', JSON.stringify({ box_id: boxId, auteur, mode: 'annulation', arret: ligne.id }));
+  // Adhérents arrêtés par CET arrêt : repris, chacun à part.
+  const adherents = await reprendreAdherents({ supabase, stripe }, c.box, ligne.id, auteur);
+  console.info('box-stop', JSON.stringify({ box_id: boxId, auteur, mode: 'annulation', arret: ligne.id, adherents }));
 
   const prochain = periodEnd(c.sub);
   const email = prevenir
     ? await prevenirGerant(deps, c, ligne.id, 'annulation', stopCanceledEmail({ boxName: c.box.name, firstName: '', date: nous.effective_at, prochain }))
     : 'non_demande';
-  return { ok: true, mode: 'annulation', effective_at: null, email };
+  return { ok: true, mode: 'annulation', effective_at: null, email, adherents };
 }
 
 /**
@@ -373,37 +413,49 @@ export function stopPeriodEndEmail(o: { boxName: string; firstName: string; date
   const d = fullDate(o.date);
   return {
     subject: `L’abonnement AthleX de ${o.boxName} s’arrêtera le ${d}`,
-    bodyText: `${bonjour(o.firstName)} l’abonnement AthleX de ${o.boxName} prendra fin le ${d}. Jusqu’à cette date, rien ne change. Aucun prélèvement ne sera fait ensuite.\n\n${apresArret('fin_de_periode')}\n\nUne question ? Réponds à cet e-mail.\n\nL’équipe AthleX`,
+    bodyText: `${bonjour(o.firstName)} l’abonnement AthleX de ${o.boxName} prendra fin le ${d}. Jusqu’à cette date, rien ne change. Aucun paiement ne sera fait ensuite.\n\n${apresArret('fin_de_periode')}\n\n${ADHERENTS_ARRETES}\n\n${QUESTION}\n\nL’équipe AthleX`,
   };
 }
 
 export function stopNowEmail(o: { boxName: string; firstName: string }) {
   return {
     subject: `L’abonnement AthleX de ${o.boxName} est arrêté`,
-    bodyText: `${bonjour(o.firstName)} l’abonnement AthleX de ${o.boxName} a été arrêté aujourd’hui. Aucun prélèvement ne sera plus fait.\n\n${apresArret('immediat')}\n\nUne question ? Réponds à cet e-mail.\n\nL’équipe AthleX`,
+    bodyText: `${bonjour(o.firstName)} l’abonnement AthleX de ${o.boxName} a été arrêté aujourd’hui. Aucun paiement ne sera plus fait.\n\n${apresArret('immediat')}\n\n${ADHERENTS_ARRETES}\n\n${QUESTION}\n\nL’équipe AthleX`,
   };
 }
 
 export function stopCanceledEmail(o: { boxName: string; firstName: string; date: string; prochain: string | null }) {
   return {
     subject: `L’abonnement AthleX de ${o.boxName} continue`,
-    bodyText: `${bonjour(o.firstName)} l’arrêt de l’abonnement AthleX de ${o.boxName} prévu le ${fullDate(o.date)} est annulé. Ton abonnement continue normalement${o.prochain ? `, prochain prélèvement le ${fullDate(o.prochain)}` : ''}.\n\nL’équipe AthleX`,
+    bodyText: `${bonjour(o.firstName)} l’arrêt de l’abonnement AthleX de ${o.boxName} prévu le ${fullDate(o.date)} est annulé. Ton abonnement continue normalement${o.prochain ? `, prochain paiement le ${fullDate(o.prochain)}` : ''}.\n\n${ADHERENTS_REPRIS}\n\n${QUESTION}\n\nL’équipe AthleX`,
   };
 }
 
 /**
- * Ce que vivent le gérant, les membres et les données après l'arrêt — constat
- * de #501 (code du Manager, de l'app et de la base, confirmé sur la prod) :
- * - le Manager du gérant et du co-gérant (`boxAccessState` → `PaywallOverlay`)
- *   et l'espace gérant de l'app (`isBoxActive`) se verrouillent ;
- * - rien côté membres ne lit l'abonnement de la box : app, WOD, réservations
- *   et adhésions continuent, et leurs abonnements sur le compte connecté de la
- *   box continuent d'être prélevés (seul l'archivage les arrête) ;
- * - rien n'est supprimé, le plan de la box est gardé.
+ * La réponse à ces e-mails va à `ATHLEX_CONTACT_EMAIL` (reply_to), l'adresse
+ * de contact des mentions légales ; l'expéditeur est `MAIL_FROM` (noreply).
+ */
+const QUESTION = 'Une question ? Réponds à cet e-mail.';
+
+/**
+ * Ce que vit le gérant après l'arrêt — constat de #501 : son Manager et
+ * l'espace gérant de l'app (rôle gérant) se verrouillent ; rien n'est
+ * supprimé, le plan de la box est gardé.
  */
 export function apresArret(quand: 'fin_de_periode' | 'immediat'): string {
   const acces = quand === 'immediat'
     ? 'L’accès au Manager et à l’espace gérant de l’app est fermé jusqu’à une nouvelle souscription.'
     : 'Après cette date, l’accès au Manager et à l’espace gérant de l’app sera fermé jusqu’à une nouvelle souscription.';
-  return `${acces} Tes membres ne sont pas concernés : ils gardent l’accès à l’app, aux WOD et aux réservations, et leurs abonnements continuent d’être prélevés comme aujourd’hui. Rien n’est supprimé : les données de ta box restent en place.`;
+  return `${acces} Rien n’est supprimé : les données de ta box restent en place.`;
 }
+
+/**
+ * Ce que vivent les adhérents — règle de Nab (04/12/2026) et constat du code :
+ * à la fin de son abonnement, l'adhésion passe « inactive » (webhook du compte
+ * connecté), et la réservation (`book_appointment_slot`) comme les WOD de la
+ * box (`get_user_box_ids`) exigent une adhésion active ; le compte et l'app
+ * restent. Les adhérents au comptoir ne sont pas touchés.
+ */
+export const ADHERENTS_ARRETES = 'Les abonnements en ligne de tes adhérents s’arrêtent aussi : chacun à la fin de sa période en cours, sans remboursement, et tout de suite pour ceux qui sont en impayé. À la fin de son abonnement, un adhérent garde son compte et l’app, mais n’a plus accès aux réservations ni aux WOD de ta box. Les adhérents qui paient au comptoir ne sont pas concernés. AthleX ne prévient pas tes adhérents : c’est à toi de le faire.';
+
+export const ADHERENTS_REPRIS = 'Les abonnements en ligne de tes adhérents qui avaient été arrêtés avec celui de ta box reprennent aussi. Leur engagement et les changements de formule qui étaient programmés ne sont pas rétablis. Les arrêts demandés par un adhérent ou par toi ne sont pas concernés.';

@@ -5,6 +5,7 @@
 import { parisDate } from '@/lib/datetime';
 import { PLANS } from '@/lib/plans';
 import type { BoxStopState, StopHistoryLine, StopMode } from '@/lib/boxStop';
+import { countOf } from '@/lib/plural';
 
 const jourCourt = (iso: string) => parisDate(iso, { day: 'numeric', month: 'short', year: 'numeric' });
 export const jourLong = (iso: string) => parisDate(iso, { day: 'numeric', month: 'long', year: 'numeric' });
@@ -31,19 +32,47 @@ export function stopStateText(s: BoxStopState): string {
   return `Abonnement ${plan}${s.period_end ? `, prochaine échéance le ${jourLong(s.period_end)}` : ''}.`;
 }
 
+/** Les adhérents dans la fenêtre d'arrêt (#501) : des nombres, aucun nom. */
+export function adherentsAArreterText(a: BoxStopState['adherents']): string {
+  if (a.a_arreter === 0) return 'Aucun abonnement d’adhérent en ligne à arrêter. Les adhérents au comptoir ne sont pas touchés.';
+  const n = a.a_arreter;
+  return `${countOf(n, 'abonnement d’adhérent en ligne sera arrêté', 'abonnements d’adhérents en ligne seront arrêtés')} à la fin de ${n <= 1 ? 'sa' : 'leur'} période`
+    + (a.impayes > 0 ? ` (${a.impayes} en impayé : tout de suite)` : '')
+    + '. Les adhérents au comptoir ne sont pas touchés.';
+}
+
+/** Les adhérents dans la fenêtre d'annulation : ceux arrêtés par cet arrêt, qui reprennent. */
+export function adherentsAReprendreText(a: BoxStopState['adherents']): string | null {
+  if (a.a_reprendre === 0) return null;
+  return `${countOf(a.a_reprendre, 'abonnement d’adhérent arrêté avec la box reprendra', 'abonnements d’adhérents arrêtés avec la box reprendront')}. Engagement et changement de formule ne sont pas rétablis.`;
+}
+
+/** Ce qui reste à arrêter pour le dernier arrêt fait (un second clic les reprend). */
+export function adherentsRestantsText(a: BoxStopState['adherents']): string | null {
+  if (!a.restants) return null;
+  return `${countOf(a.restants.nombre, 'abonnement d’adhérent en ligne reste à arrêter', 'abonnements d’adhérents en ligne restent à arrêter')}.`;
+}
+
 /** Ce que dit la fenêtre d'arrêt, selon le mode choisi et la case. */
 export function stopDialogLines(s: BoxStopState, mode: StopMode, prevenir: boolean): string[] {
   return [
     s.descente ? `Sa descente vers ${PLANS[s.descente].label} est annulée.` : null,
     mode === 'now' && s.remise_percent ? `Sa remise de ${s.remise_percent} % est retirée.` : null,
+    adherentsAArreterText(s.adherents),
     prevenir ? 'Le gérant est prévenu par e-mail.' : null,
   ].filter((x): x is string => !!x);
 }
 
 /** Message après un geste réussi. */
-export function stopSuccessText(r: { mode: StopMode | 'annulation'; effective_at: string | null; email: string }): string {
+export function stopSuccessText(r: {
+  mode: StopMode | 'annulation'; effective_at: string | null; email: string; adherents?: { traites: number; echecs: number };
+}): string {
   const base = r.mode === 'annulation' ? 'Arrêt annulé : l’abonnement continue.'
     : r.mode === 'now' ? 'Abonnement arrêté.'
       : `Arrêt programmé le ${r.effective_at ? jourLong(r.effective_at) : '…'}.`;
-  return r.email === 'non_parti' ? `${base} L’e-mail au gérant n’est pas parti.` : base;
+  const a = r.adherents;
+  const adherents = a
+    ? ` Abonnements d’adhérents : ${a.traites} ${r.mode === 'annulation' ? 'repris' : a.traites <= 1 ? 'arrêté' : 'arrêtés'}, ${a.echecs} en échec.`
+    : '';
+  return `${base}${adherents}${r.email === 'non_parti' ? ' L’e-mail au gérant n’est pas parti.' : ''}`;
 }

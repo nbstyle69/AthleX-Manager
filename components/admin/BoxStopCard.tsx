@@ -1,13 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Loader2, OctagonX, Undo2, X } from 'lucide-react';
+import { Loader2, OctagonX, RotateCw, Undo2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useModalEscape } from '@/lib/modalEscape';
 import { cn } from '@/lib/utils';
 import type { BoxStopState, StopMode } from '@/lib/boxStop';
-import { jourLong, stopDialogLines, stopHistoryLine, stopStateText, stopSuccessText } from '@/lib/boxStopText';
+import { adherentsAReprendreText, adherentsRestantsText, jourLong, stopDialogLines, stopHistoryLine, stopStateText, stopSuccessText } from '@/lib/boxStopText';
 
 const CARD_TITLE = 'text-sm font-bold text-ax-text-secondary uppercase tracking-wider';
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ax-focus';
@@ -33,6 +33,7 @@ export default function BoxStopCard({ boxId, version, onChanged }: { boxId: stri
   const [lecture, setLecture] = useState<'attente' | 'ok' | 'interdit' | 'erreur'>('attente');
   const [fenetre, setFenetre] = useState<null | 'arreter' | 'annuler'>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [reprise, setReprise] = useState(false);
 
   const url = `/api/admin/boxes/${boxId}/stop`;
   const load = useCallback(async () => {
@@ -55,6 +56,16 @@ export default function BoxStopCard({ boxId, version, onChanged }: { boxId: stri
     : s?.archive === 'programmee' ? 'L’archivage de cette box est programmé : son abonnement s’arrête avec lui.' : null;
   const peutArreter = !!s && !ferme && s.abonnement === 'stripe';
   const peutAnnuler = !!s && !ferme && s.programme?.par === 'athlex';
+  const restants = s ? adherentsRestantsText(s.adherents) : null;
+
+  // Second clic sur le dernier arrêt : reprend les adhérents restants, sans e-mail.
+  async function reprendre() {
+    if (!s?.adherents.restants || reprise) return;
+    setReprise(true); setMessage(null);
+    const r = await appel(url, { action: 'arreter', mode: s.adherents.restants.mode, prevenir: false });
+    setReprise(false);
+    await done(r);
+  }
 
   async function done(r: { ok: boolean; data: any }) {
     setFenetre(null);
@@ -77,6 +88,14 @@ export default function BoxStopCard({ boxId, version, onChanged }: { boxId: stri
           <>
             <p className="text-sm text-ax-text break-words" data-testid="abonnement-etat">{stopStateText(s)}</p>
             {ferme && <p className="text-xs text-ax-text-secondary">{ferme}</p>}
+            {restants && !ferme && (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-semibold text-ax-warning" role="status" data-testid="adherents-restants">{restants}</p>
+                <Button variant="ax-outline" onClick={() => void reprendre()} disabled={reprise} data-testid="reprendre-adherents">
+                  <RotateCw size={16} className={reprise ? 'animate-spin motion-reduce:animate-none' : ''} /> Réessayer
+                </Button>
+              </div>
+            )}
             {s.echeancier_etranger && !ferme && (
               <p className="text-xs text-ax-text-secondary">Cet abonnement suit un échéancier Stripe qui n’est pas le nôtre. Règle-le dans Stripe.</p>
             )}
@@ -159,6 +178,7 @@ function StopDialog({
     ? stopDialogLines(state, mode, prevenir)
     : [
       `L’abonnement continue et sera prélevé le ${state.period_end ? jourLong(state.period_end) : '…'}.`,
+      ...(adherentsAReprendreText(state.adherents) ? [adherentsAReprendreText(state.adherents)!] : []),
       ...(prevenir ? ['Le gérant est prévenu par e-mail.'] : []),
     ];
   const titre = kind === 'arreter' ? 'Arrêter l’abonnement de cette box ?' : 'Annuler l’arrêt ?';

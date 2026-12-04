@@ -7,6 +7,11 @@
 
 jest.mock('@/lib/supabase/server', () => ({ createServiceClient: jest.fn(), getServerUser: jest.fn() }));
 jest.mock('@/lib/boxDiscountServer', () => ({ retirerRemise: jest.fn() }));
+// Les adhérents (#501) ont leurs propres tests (boxStopMembers.test.ts) : ici, quand et avec quoi ils sont appelés.
+jest.mock('@/lib/boxStopMembers', () => ({
+  ...jest.requireActual('@/lib/boxStopMembers'),
+  arreterAdherents: jest.fn(), reprendreAdherents: jest.fn(), adherentsAArreter: jest.fn(), adherentsAReprendre: jest.fn(),
+}));
 jest.mock('@/lib/members/stopMembership', () => ({
   ...jest.requireActual('@/lib/members/stopMembership'),
   sendMemberEmail: jest.fn(),
@@ -14,8 +19,9 @@ jest.mock('@/lib/members/stopMembership', () => ({
 
 import {
   arreterAbonnement, annulerArret, readBoxStop, stopKey, STOP_MESSAGES,
-  stopPeriodEndEmail, stopNowEmail, stopCanceledEmail, apresArret,
+  stopPeriodEndEmail, stopNowEmail, stopCanceledEmail, apresArret, ADHERENTS_ARRETES, ADHERENTS_REPRIS,
 } from '@/lib/boxStop';
+import { arreterAdherents, reprendreAdherents, adherentsAArreter, adherentsAReprendre } from '@/lib/boxStopMembers';
 import { retirerRemise } from '@/lib/boxDiscountServer';
 import { sendMemberEmail } from '@/lib/members/stopMembership';
 import { fullDate } from '@/lib/confirmDialog';
@@ -119,6 +125,10 @@ beforeEach(() => {
   };
   mockRetirer.mockReset().mockResolvedValue({ ok: false, code: 'REMISE_ABSENTE' });
   mockEnvoi.mockReset().mockImplementation(async () => { ordre.push('resend'); return true; });
+  (arreterAdherents as jest.Mock).mockReset().mockResolvedValue({ traites: 0, echecs: 0 });
+  (reprendreAdherents as jest.Mock).mockReset().mockResolvedValue({ traites: 0, echecs: 0 });
+  (adherentsAArreter as jest.Mock).mockReset().mockResolvedValue([]);
+  (adherentsAReprendre as jest.Mock).mockReset().mockResolvedValue([]);
   erreurs = jest.spyOn(console, 'error').mockImplementation(() => {});
   jest.spyOn(console, 'info').mockImplementation(() => {});
 });
@@ -129,7 +139,7 @@ const gestes = () => ordre.filter((o) => !o.startsWith('stripe retrieve') && !o.
 describe('arrêter, fin de période', () => {
   it('ordre imposé : réserver → Stripe (clé de l’arrêt) → confirmer → réserver l’e-mail → Resend', async () => {
     const r = await arreter('period_end');
-    expect(r).toEqual({ ok: true, mode: 'period_end', effective_at: new Date(FIN * 1000).toISOString(), email: 'envoye' });
+    expect(r).toEqual({ ok: true, mode: 'period_end', effective_at: new Date(FIN * 1000).toISOString(), email: 'envoye', adherents: { traites: 0, echecs: 0 } });
     expect(gestes()).toEqual([
       'rpc poser_arret_abonnement_box',
       `stripe update {"cancel_at_period_end":true} ${stopKey('arret-1', 'period_end')}`,
@@ -306,7 +316,7 @@ describe('annuler l’arrêt programmé', () => {
 
   it('ordre : Stripe (clé de l’arrêt) → journal → réserver l’e-mail → Resend', async () => {
     const r = await annuler();
-    expect(r).toEqual({ ok: true, mode: 'annulation', effective_at: null, email: 'envoye' });
+    expect(r).toEqual({ ok: true, mode: 'annulation', effective_at: null, email: 'envoye', adherents: { traites: 0, echecs: 0 } });
     expect(gestes()).toEqual([
       'stripe update {"cancel_at_period_end":false} box-stop:arret-1:annulation',
       'rpc annuler_arret_abonnement_box',
@@ -396,8 +406,114 @@ describe('textes des e-mails (constat #501)', () => {
       expect(e.bodyText.startsWith('Bonjour Léa,')).toBe(true);
       expect(`${e.subject} ${e.bodyText}`).not.toMatch(/crossfit|vous /i);
     }
-    expect(apresArret('immediat')).toContain('Tes membres ne sont pas concernés');
-    expect(apresArret('immediat')).toContain('leurs abonnements continuent d’être prélevés');
     expect(apresArret('fin_de_periode')).toMatch(/^Après cette date/);
+    // « paiement » pour l'abonnement de la box, jamais « prélèvement ».
+    for (const e of tous) expect(e.bodyText).not.toMatch(/prélèvement/);
+    expect(tous[0].bodyText).toContain('Aucun paiement ne sera fait ensuite.');
+    expect(tous[1].bodyText).toContain('Aucun paiement ne sera plus fait.');
+    expect(tous[2].bodyText).toContain(`prochain paiement le ${fullDate(D)}`);
+    // Les adhérents : les deux cas, le comptoir, AthleX ne prévient pas ; la reprise à l'annulation.
+    for (const e of tous.slice(0, 2)) expect(e.bodyText).toContain(ADHERENTS_ARRETES);
+    expect(ADHERENTS_ARRETES).toMatch(/à la fin de sa période en cours, sans remboursement, et tout de suite pour ceux qui sont en impayé/);
+    expect(ADHERENTS_ARRETES).toContain('au comptoir ne sont pas concernés');
+    expect(ADHERENTS_ARRETES).toContain('AthleX ne prévient pas tes adhérents');
+    expect(tous[2].bodyText).toContain(ADHERENTS_REPRIS);
+    expect(ADHERENTS_REPRIS).toContain('Leur engagement et les changements de formule qui étaient programmés ne sont pas rétablis.');
+    for (const e of tous) expect(e.bodyText).toContain('Une question ? Réponds à cet e-mail.');
+  });
+});
+
+describe('adhérents (#501) : quand et avec quoi', () => {
+  const RES = { traites: 2, echecs: 1 };
+  beforeEach(() => {
+    (arreterAdherents as jest.Mock).mockReset().mockImplementation(async () => { ordre.push('adherents'); return RES; });
+    (reprendreAdherents as jest.Mock).mockReset().mockImplementation(async () => { ordre.push('reprise adherents'); return RES; });
+    (adherentsAArreter as jest.Mock).mockReset().mockResolvedValue([]);
+    (adherentsAReprendre as jest.Mock).mockReset().mockResolvedValue([]);
+  });
+
+  it.each(['period_end', 'now'] as const)('arrêt %s : adhérents arrêtés APRÈS la confirmation, avec l’arrêt de la box et l’auteur', async (mode) => {
+    const r = await arreter(mode, false);
+    expect(r).toMatchObject({ ok: true, adherents: RES });
+    expect(gestes().indexOf('rpc confirmer_arret_abonnement_box')).toBeLessThan(gestes().indexOf('adherents'));
+    expect(arreterAdherents).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ id: BOX }), 'arret-1', SA);
+  });
+
+  it('Stripe refuse l’arrêt de la box : aucun adhérent n’est touché', async () => {
+    stripe.subscriptions.update.mockRejectedValue(new Error('x'));
+    await expect(arreter('period_end')).rejects.toThrow();
+    expect(arreterAdherents).not.toHaveBeenCalled();
+  });
+
+  it('refus (box offerte) : aucun adhérent n’est touché', async () => {
+    db.box_subscriptions[0].billing_source = 'manual';
+    await arreter('now');
+    expect(arreterAdherents).not.toHaveBeenCalled();
+  });
+
+  it('second clic, même mode, arrêt en fin de période déjà fait : seuls les adhérents sont repris, sans Stripe ni e-mail', async () => {
+    await arreter('period_end', true);
+    sub.cancel_at_period_end = true;
+    ordre = []; stripe.subscriptions.update.mockClear(); mockEnvoi.mockClear();
+    const r = await arreter('period_end', true);
+    expect(r).toMatchObject({ ok: true, mode: 'period_end', email: 'non_demande', adherents: RES });
+    expect(stripe.subscriptions.update).not.toHaveBeenCalled();
+    expect(mockEnvoi).not.toHaveBeenCalled();
+    expect(arreterAdherents).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ id: BOX }), 'arret-1', SA);
+    expect(db.stops).toHaveLength(1);
+  });
+
+  it('second clic après un arrêt immédiat (abonnement mort) : les adhérents sont repris', async () => {
+    await arreter('now', false);
+    (arreterAdherents as jest.Mock).mockClear(); stripe.subscriptions.cancel.mockClear();
+    const r = await arreter('now', false);
+    expect(r).toMatchObject({ ok: true, mode: 'now', adherents: RES });
+    expect(stripe.subscriptions.cancel).not.toHaveBeenCalled();
+    expect(arreterAdherents).toHaveBeenCalledWith(expect.anything(), expect.anything(), 'arret-1', SA);
+  });
+
+  it('second clic, autre mode que le dernier arrêt : pas de reprise d’adhérents par ce chemin', async () => {
+    await arreter('period_end', false);
+    sub.cancel_at_period_end = true;
+    (arreterAdherents as jest.Mock).mockClear();
+    await arreter('now', false);
+    // C'est un vrai arrêt immédiat (nouvelle ligne), ses adhérents suivent.
+    expect(db.stops).toHaveLength(2);
+    expect(arreterAdherents).toHaveBeenCalledWith(expect.anything(), expect.anything(), 'arret-2', SA);
+  });
+
+  it('un arrêt annulé n’est jamais « le dernier arrêt » : le second clic vise l’arrêt encore en vigueur', async () => {
+    // Arrêt immédiat ancien (X1, abonnement mort), puis un arrêt en fin de période annulé (X2), plus d'abonnement vivant.
+    db.stops = [
+      { id: 'x1', box_id: BOX, rang: 1, stripe_subscription_id: 'sub_0', mode: 'now', effective_at: 'a', created_by: SA, created_at: 'a', applied_at: 'a', notified_at: null, canceled_by: null, canceled_at: null, canceled_notified_at: null },
+      { id: 'x2', box_id: BOX, rang: 2, stripe_subscription_id: 'sub_1', mode: 'period_end', effective_at: 'b', created_by: SA, created_at: 'b', applied_at: 'b', notified_at: null, canceled_by: SA, canceled_at: 'c', canceled_notified_at: null },
+    ];
+    sub.status = 'canceled';
+    const r = await arreter('now', false);
+    expect(r).toMatchObject({ ok: true, mode: 'now' });
+    expect(arreterAdherents).toHaveBeenCalledWith(expect.anything(), expect.anything(), 'x1', SA);
+  });
+
+  it('annulation : les adhérents de CET arrêt sont repris, après le journal de la box', async () => {
+    await arreter('period_end', false);
+    ordre = [];
+    const r = await annuler(false);
+    expect(r).toMatchObject({ ok: true, mode: 'annulation', adherents: RES });
+    expect(gestes().indexOf('rpc annuler_arret_abonnement_box')).toBeLessThan(gestes().indexOf('reprise adherents'));
+    expect(reprendreAdherents).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ id: BOX }), 'arret-1', SA);
+  });
+
+  it('annulation refusée : aucun adhérent repris', async () => {
+    expect((await annuler()).ok).toBe(false);
+    expect(reprendreAdherents).not.toHaveBeenCalled();
+  });
+
+  it('lecture : nombres à arrêter (dont impayés), restants du dernier arrêt, à reprendre', async () => {
+    (adherentsAArreter as jest.Mock).mockResolvedValue([{ subscription_status: 'active' }, { subscription_status: 'past_due' }, { subscription_status: 'trialing' }]);
+    (adherentsAReprendre as jest.Mock).mockResolvedValue([{}, {}]);
+    expect((await readBoxStop(deps(), BOX))!.adherents).toEqual({ a_arreter: 3, impayes: 1, restants: null, a_reprendre: 0 });
+    await arreter('period_end', false);
+    sub.cancel_at_period_end = true;
+    expect((await readBoxStop(deps(), BOX))!.adherents).toEqual({ a_arreter: 3, impayes: 1, restants: { mode: 'period_end', nombre: 3 }, a_reprendre: 2 });
   });
 });

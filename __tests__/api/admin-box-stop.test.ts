@@ -86,11 +86,11 @@ describe('super_admin', () => {
   });
 
   it.each([['period_end', true], ['now', false]] as const)('arreter %s, prevenir %s : mode, auteur et case vont au cœur', async (mode, prevenir) => {
-    arreter.mockResolvedValue({ ok: true, mode, effective_at: '2027-01-01T00:00:00.000Z', email: prevenir ? 'envoye' : 'non_demande' });
+    arreter.mockResolvedValue({ ok: true, mode, effective_at: '2027-01-01T00:00:00.000Z', email: prevenir ? 'envoye' : 'non_demande', adherents: { traites: 3, echecs: 1 } });
     const res: any = await POST(req({ action: 'arreter', mode, prevenir }), params);
     expect(arreter).toHaveBeenCalledWith({ supabase: service, stripe: { stripe: true } }, BOX, mode, 'u-1', prevenir);
     expect(res._status).toBe(200);
-    expect(res._data).toEqual({ mode, effective_at: '2027-01-01T00:00:00.000Z', email: prevenir ? 'envoye' : 'non_demande' });
+    expect(res._data).toEqual({ mode, effective_at: '2027-01-01T00:00:00.000Z', email: prevenir ? 'envoye' : 'non_demande', adherents: { traites: 3, echecs: 1 } });
   });
 
   it.each([true, false])('annuler, prevenir %s', async (prevenir) => {
