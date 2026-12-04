@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { createServiceClient, getServerUser } from '@/lib/supabase/server';
 import { detachPlanChange } from '@/lib/membership/server';
+import { ATHLEX_ARRET_KEY } from '@/lib/stripe/stopSubscription';
 
 function getStripe() {
   return new Stripe(process.env.STRIPE_SECRET_KEY!, {
@@ -68,9 +69,12 @@ export async function POST() {
     // Résilier annule le changement de formule programmé (et Stripe refuse de
     // modifier l'annulation d'un abonnement piloté par un échéancier).
     await detachPlanChange({ stripeAccount, subscriptionId: m.stripe_subscription_id, motif: 'resiliation' });
+    // La marque dit que l'adhérent a résilié lui-même : un arrêt de box antérieur
+    // ne sera jamais repris par-dessus (#501), même si l'abonnement était déjà en
+    // fin de période (Stripe n'en garderait alors aucun autre signe).
     await stripe.subscriptions.update(
       m.stripe_subscription_id,
-      { cancel_at_period_end: true },
+      { cancel_at_period_end: true, metadata: { [ATHLEX_ARRET_KEY]: 'adherent' } },
       { stripeAccount },
     );
 

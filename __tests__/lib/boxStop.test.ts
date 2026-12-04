@@ -10,7 +10,7 @@ jest.mock('@/lib/boxDiscountServer', () => ({ retirerRemise: jest.fn() }));
 // Les adhérents (#501) ont leurs propres tests (boxStopMembers.test.ts) : ici, quand et avec quoi ils sont appelés.
 jest.mock('@/lib/boxStopMembers', () => ({
   ...jest.requireActual('@/lib/boxStopMembers'),
-  arreterAdherents: jest.fn(), reprendreAdherents: jest.fn(), adherentsAArreter: jest.fn(), adherentsAReprendre: jest.fn(),
+  arreterAdherents: jest.fn(), reprendreAdherents: jest.fn(), adherentsAArreter: jest.fn(), adherentsAReprendre: jest.fn(), comptesParArret: jest.fn(),
 }));
 jest.mock('@/lib/members/stopMembership', () => ({
   ...jest.requireActual('@/lib/members/stopMembership'),
@@ -19,9 +19,9 @@ jest.mock('@/lib/members/stopMembership', () => ({
 
 import {
   arreterAbonnement, annulerArret, readBoxStop, stopKey, STOP_MESSAGES,
-  stopPeriodEndEmail, stopNowEmail, stopCanceledEmail, apresArret, ADHERENTS_ARRETES, ADHERENTS_REPRIS,
+  stopPeriodEndEmail, stopNowEmail, stopCanceledEmail, apresArret, ADHERENTS_ARRETES, ADHERENTS_REPRIS, ADHERENTS_NON_REPRIS,
 } from '@/lib/boxStop';
-import { arreterAdherents, reprendreAdherents, adherentsAArreter, adherentsAReprendre } from '@/lib/boxStopMembers';
+import { arreterAdherents, reprendreAdherents, adherentsAArreter, adherentsAReprendre, comptesParArret } from '@/lib/boxStopMembers';
 import { retirerRemise } from '@/lib/boxDiscountServer';
 import { sendMemberEmail } from '@/lib/members/stopMembership';
 import { fullDate } from '@/lib/confirmDialog';
@@ -129,6 +129,7 @@ beforeEach(() => {
   (reprendreAdherents as jest.Mock).mockReset().mockResolvedValue({ traites: 0, echecs: 0 });
   (adherentsAArreter as jest.Mock).mockReset().mockResolvedValue([]);
   (adherentsAReprendre as jest.Mock).mockReset().mockResolvedValue([]);
+  (comptesParArret as jest.Mock).mockReset().mockResolvedValue({});
   erreurs = jest.spyOn(console, 'error').mockImplementation(() => {});
   jest.spyOn(console, 'info').mockImplementation(() => {});
 });
@@ -418,6 +419,10 @@ describe('textes des e-mails (constat #501)', () => {
     expect(ADHERENTS_ARRETES).toContain('au comptoir ne sont pas concernés');
     expect(ADHERENTS_ARRETES).toContain('AthleX ne prévient pas tes adhérents');
     expect(tous[2].bodyText).toContain(ADHERENTS_REPRIS);
+    expect(tous[2].bodyText).not.toContain(ADHERENTS_NON_REPRIS);
+    expect(stopCanceledEmail({ boxName: 'B', firstName: 'Léa', date: D, prochain: D, incomplet: true }).bodyText)
+      .toContain(`${ADHERENTS_REPRIS} ${ADHERENTS_NON_REPRIS}`);
+    expect(ADHERENTS_NON_REPRIS).toBe('Certains abonnements n’ont pas pu être repris : vérifie-les dans Abonnés.');
     expect(ADHERENTS_REPRIS).toContain('Leur engagement et les changements de formule qui étaient programmés ne sont pas rétablis.');
     for (const e of tous) expect(e.bodyText).toContain('Une question ? Réponds à cet e-mail.');
   });
@@ -501,6 +506,25 @@ describe('adhérents (#501) : quand et avec quoi', () => {
     expect(r).toMatchObject({ ok: true, mode: 'annulation', adherents: RES });
     expect(gestes().indexOf('rpc annuler_arret_abonnement_box')).toBeLessThan(gestes().indexOf('reprise adherents'));
     expect(reprendreAdherents).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ id: BOX }), 'arret-1', SA);
+  });
+
+  it.each([
+    [{ traites: 2, echecs: 0, non_repris: 1 }, true],
+    [{ traites: 2, echecs: 1, non_repris: 0 }, true],
+    [{ traites: 2, echecs: 0, non_repris: 0 }, false],
+  ])('annulation, adhérents %j : l’e-mail dit « certains n’ont pas pu être repris » : %s', async (res, dit) => {
+    await arreter('period_end', false);
+    (reprendreAdherents as jest.Mock).mockResolvedValue(res);
+    mockEnvoi.mockClear();
+    const r = await annuler(true);
+    expect(r).toMatchObject({ ok: true, adherents: res });
+    expect(mockEnvoi.mock.calls[0][0].bodyText.includes(ADHERENTS_NON_REPRIS)).toBe(dit);
+  });
+
+  it('lecture : l’historique porte les nombres d’adhérents de chaque arrêt', async () => {
+    await arreter('period_end', false);
+    (comptesParArret as jest.Mock).mockResolvedValue({ 'arret-1': { arretes: 3, repris: 1 } });
+    expect((await readBoxStop(deps(), BOX))!.historique[0].adherents).toEqual({ arretes: 3, repris: 1 });
   });
 
   it('annulation refusée : aucun adhérent repris', async () => {

@@ -59,13 +59,28 @@ describe('adhérents', () => {
     expect(adherentsRestantsText(adh({ restants: { mode: 'period_end', nombre: 4 } }))).toBe('4 abonnements d’adhérents en ligne restent à arrêter.');
   });
 
+  it('historique : adhérents arrêtés, puis repris et non repris après annulation (aucun nom)', () => {
+    const l = {
+      rang: 1, mode: 'period_end' as const, effective_at: '2027-01-15T10:00:00.000Z', created_at: '2026-12-03T10:00:00.000Z', auteur: 'nab',
+      applique: true, gerant_prevenu: true, canceled_at: null, annule_par: null, annulation_prevenue: false, adherents: { arretes: 3, repris: 0 },
+    };
+    expect(stopHistoryLine(l)).toBe('Fin de période, le 15 janv. 2027 — posé le 3 déc. 2026 par nab, gérant prévenu ; adhérents : 3 arrêtés');
+    expect(stopHistoryLine({ ...l, canceled_at: '2026-12-04T10:00:00.000Z', annule_par: 'nab', annulation_prevenue: true, adherents: { arretes: 3, repris: 2 } }))
+      .toBe('Fin de période, le 15 janv. 2027 — posé le 3 déc. 2026 par nab, gérant prévenu ; annulé le 4 déc. 2026 par nab, gérant prévenu ; adhérents : 3 arrêtés, 2 repris, 1 non repris');
+  });
+
+  it('résultat d’une annulation : repris, non repris, en échec', () => {
+    expect(stopSuccessText({ mode: 'annulation', effective_at: null, email: 'envoye', adherents: { traites: 2, echecs: 0, non_repris: 1 } }))
+      .toBe('Arrêt annulé : l’abonnement continue. Abonnements d’adhérents : 2 repris, 1 non repris, 0 en échec.');
+  });
+
   it('résultat : nombre arrêtés (ou repris) et nombre en échec', () => {
     expect(stopSuccessText({ mode: 'period_end', effective_at: '2027-01-15T10:00:00.000Z', email: 'envoye', adherents: { traites: 3, echecs: 1 } }))
       .toBe('Arrêt programmé le 15 janvier 2027. Abonnements d’adhérents : 3 arrêtés, 1 en échec.');
     expect(stopSuccessText({ mode: 'now', effective_at: 'x', email: 'non_parti', adherents: { traites: 1, echecs: 0 } }))
       .toBe('Abonnement arrêté. Abonnements d’adhérents : 1 arrêté, 0 en échec. L’e-mail au gérant n’est pas parti.');
     expect(stopSuccessText({ mode: 'annulation', effective_at: null, email: 'envoye', adherents: { traites: 2, echecs: 0 } }))
-      .toBe('Arrêt annulé : l’abonnement continue. Abonnements d’adhérents : 2 repris, 0 en échec.');
+      .toBe('Arrêt annulé : l’abonnement continue. Abonnements d’adhérents : 2 repris, 0 non repris, 0 en échec.');
   });
 });
 
@@ -81,7 +96,7 @@ describe('réussites', () => {
 it('historique : le journal garde si le gérant a été prévenu', () => {
   expect(stopHistoryLine({
     rang: 1, mode: 'period_end', effective_at: '2027-01-15T10:00:00.000Z', created_at: '2026-12-03T10:00:00.000Z', auteur: 'nab',
-    applique: true, gerant_prevenu: false, canceled_at: '2026-12-04T10:00:00.000Z', annule_par: 'nab', annulation_prevenue: true,
+    applique: true, gerant_prevenu: false, canceled_at: '2026-12-04T10:00:00.000Z', annule_par: 'nab', annulation_prevenue: true, adherents: null,
   })).toBe('Fin de période, le 15 janv. 2027 — posé le 3 déc. 2026 par nab, gérant non prévenu ; annulé le 4 déc. 2026 par nab, gérant prévenu');
 });
 

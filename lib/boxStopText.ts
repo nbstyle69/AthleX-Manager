@@ -18,7 +18,15 @@ export function stopHistoryLine(l: StopHistoryLine): string {
   const prevenu = (oui: boolean) => (oui ? 'gérant prévenu' : 'gérant non prévenu');
   return `${MODE_LABELS[l.mode]}, le ${jourCourt(l.effective_at)} — posé le ${jourCourt(l.created_at)}${par(l.auteur)}, `
     + (l.applique ? prevenu(l.gerant_prevenu) : 'non fait chez Stripe')
-    + (l.canceled_at ? ` ; annulé le ${jourCourt(l.canceled_at)}${par(l.annule_par)}, ${prevenu(l.annulation_prevenue)}` : '');
+    + (l.canceled_at ? ` ; annulé le ${jourCourt(l.canceled_at)}${par(l.annule_par)}, ${prevenu(l.annulation_prevenue)}` : '')
+    + (l.adherents ? adherentsDeLArret(l) : '');
+}
+
+/** « ; adhérents : 3 arrêtés » puis, après annulation, « 2 repris, 1 non repris ». Aucun nom. */
+function adherentsDeLArret(l: StopHistoryLine): string {
+  const a = l.adherents!;
+  const base = ` ; adhérents : ${a.arretes} ${a.arretes <= 1 ? 'arrêté' : 'arrêtés'}`;
+  return l.canceled_at ? `${base}, ${a.repris} repris, ${Math.max(0, a.arretes - a.repris)} non repris` : base;
 }
 
 /** La phrase d'état de la carte (textes validés, plan de #501). */
@@ -65,14 +73,14 @@ export function stopDialogLines(s: BoxStopState, mode: StopMode, prevenir: boole
 
 /** Message après un geste réussi. */
 export function stopSuccessText(r: {
-  mode: StopMode | 'annulation'; effective_at: string | null; email: string; adherents?: { traites: number; echecs: number };
+  mode: StopMode | 'annulation'; effective_at: string | null; email: string; adherents?: { traites: number; echecs: number; non_repris?: number };
 }): string {
   const base = r.mode === 'annulation' ? 'Arrêt annulé : l’abonnement continue.'
     : r.mode === 'now' ? 'Abonnement arrêté.'
       : `Arrêt programmé le ${r.effective_at ? jourLong(r.effective_at) : '…'}.`;
   const a = r.adherents;
   const adherents = a
-    ? ` Abonnements d’adhérents : ${a.traites} ${r.mode === 'annulation' ? 'repris' : a.traites <= 1 ? 'arrêté' : 'arrêtés'}, ${a.echecs} en échec.`
+    ? ` Abonnements d’adhérents : ${a.traites} ${r.mode === 'annulation' ? 'repris' : a.traites <= 1 ? 'arrêté' : 'arrêtés'}${r.mode === 'annulation' ? `, ${a.non_repris ?? 0} non repris` : ''}, ${a.echecs} en échec.`
     : '';
   return `${base}${adherents}${r.email === 'non_parti' ? ' L’e-mail au gérant n’est pas parti.' : ''}`;
 }

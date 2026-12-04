@@ -27,7 +27,7 @@ import { SCHEDULE_MARK, releaseOurSchedule } from '@/lib/boxPlanChange';
 import { retirerRemise } from '@/lib/boxDiscountServer';
 import { bonjour, fullDate, memberFirstName, sendMemberEmail } from '@/lib/members/stopMembership';
 import { ATHLEX_CONTACT_EMAIL } from '@/lib/site-url';
-import { adherentsAArreter, adherentsAReprendre, arreterAdherents, modeAdherent, reprendreAdherents, type AdherentsResult } from '@/lib/boxStopMembers';
+import { adherentsAArreter, adherentsAReprendre, arreterAdherents, comptesParArret, modeAdherent, reprendreAdherents, type AdherentsResult } from '@/lib/boxStopMembers';
 
 export interface Deps {
   supabase: SupabaseClient;
@@ -82,6 +82,8 @@ export interface StopHistoryLine {
   canceled_at: string | null;
   annule_par: string | null;
   annulation_prevenue: boolean;
+  /** Abonnements d'adhérents arrêtés par cet arrêt, et repris à son annulation (#501). */
+  adherents: { arretes: number; repris: number } | null;
 }
 
 export interface BoxStopState {
@@ -234,6 +236,7 @@ export async function readBoxStop(deps: Deps, boxId: string): Promise<BoxStopSta
     programme = nous ? { par: 'athlex', at, auteur: noms[nous.created_by] ?? null } : { par: 'gerant', at, auteur: null };
   }
   const enLigne = await adherentsAArreter(deps.supabase, boxId);
+  const parArret = await comptesParArret(deps.supabase, boxId);
   const dernier = dernierArretEnVigueur(ctx);
   const adherents: BoxStopState['adherents'] = {
     a_arreter: enLigne.length,
@@ -258,6 +261,7 @@ export async function readBoxStop(deps: Deps, boxId: string): Promise<BoxStopSta
       auteur: noms[l.created_by] ?? null, applique: !!l.applied_at, gerant_prevenu: !!l.notified_at,
       canceled_at: l.canceled_at, annule_par: l.canceled_by ? noms[l.canceled_by] ?? null : null,
       annulation_prevenue: !!l.canceled_notified_at,
+      adherents: parArret[l.id] ?? null,
     })),
   };
 }
@@ -376,7 +380,10 @@ export async function annulerArret(deps: Deps, boxId: string, auteur: string, pr
 
   const prochain = periodEnd(c.sub);
   const email = prevenir
-    ? await prevenirGerant(deps, c, ligne.id, 'annulation', stopCanceledEmail({ boxName: c.box.name, firstName: '', date: nous.effective_at, prochain }))
+    ? await prevenirGerant(deps, c, ligne.id, 'annulation', stopCanceledEmail({
+      boxName: c.box.name, firstName: '', date: nous.effective_at, prochain,
+      incomplet: (adherents.non_repris ?? 0) + adherents.echecs > 0,
+    }))
     : 'non_demande';
   return { ok: true, mode: 'annulation', effective_at: null, email, adherents };
 }
@@ -424,10 +431,10 @@ export function stopNowEmail(o: { boxName: string; firstName: string }) {
   };
 }
 
-export function stopCanceledEmail(o: { boxName: string; firstName: string; date: string; prochain: string | null }) {
+export function stopCanceledEmail(o: { boxName: string; firstName: string; date: string; prochain: string | null; incomplet?: boolean }) {
   return {
     subject: `L’abonnement AthleX de ${o.boxName} continue`,
-    bodyText: `${bonjour(o.firstName)} l’arrêt de l’abonnement AthleX de ${o.boxName} prévu le ${fullDate(o.date)} est annulé. Ton abonnement continue normalement${o.prochain ? `, prochain paiement le ${fullDate(o.prochain)}` : ''}.\n\n${ADHERENTS_REPRIS}\n\n${QUESTION}\n\nL’équipe AthleX`,
+    bodyText: `${bonjour(o.firstName)} l’arrêt de l’abonnement AthleX de ${o.boxName} prévu le ${fullDate(o.date)} est annulé. Ton abonnement continue normalement${o.prochain ? `, prochain paiement le ${fullDate(o.prochain)}` : ''}.\n\n${ADHERENTS_REPRIS}${o.incomplet ? ` ${ADHERENTS_NON_REPRIS}` : ''}\n\n${QUESTION}\n\nL’équipe AthleX`,
   };
 }
 
@@ -457,5 +464,8 @@ export function apresArret(quand: 'fin_de_periode' | 'immediat'): string {
  * restent. Les adhérents au comptoir ne sont pas touchés.
  */
 export const ADHERENTS_ARRETES = 'Les abonnements en ligne de tes adhérents s’arrêtent aussi : chacun à la fin de sa période en cours, sans remboursement, et tout de suite pour ceux qui sont en impayé. À la fin de son abonnement, un adhérent garde son compte et l’app, mais n’a plus accès aux réservations ni aux WOD de ta box. Les adhérents qui paient au comptoir ne sont pas concernés. AthleX ne prévient pas tes adhérents : c’est à toi de le faire.';
+
+/** Annulation : des abonnements n'ont pas été repris (résiliés ensuite, doute, ou échec). Aucun nom. */
+export const ADHERENTS_NON_REPRIS = 'Certains abonnements n’ont pas pu être repris : vérifie-les dans Abonnés.';
 
 export const ADHERENTS_REPRIS = 'Les abonnements en ligne de tes adhérents qui avaient été arrêtés avec celui de ta box reprennent aussi. Leur engagement et les changements de formule qui étaient programmés ne sont pas rétablis. Les arrêts demandés par un adhérent ou par toi ne sont pas concernés.';

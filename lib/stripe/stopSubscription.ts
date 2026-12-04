@@ -24,7 +24,17 @@ export interface StopSubscriptionParams {
   subscriptionId: string;
   mode: StopMode;
   idempotencyKey: string;
+  /**
+   * Source de l'arrêt, écrite dans la métadonnée `ATHLEX_ARRET_KEY` de
+   * l'abonnement (fin de période) : `box:<arrêt>` pour l'arrêt de
+   * l'abonnement AthleX d'une box (#501), sinon `autre`. Un arrêt postérieur
+   * écrase la marque : la reprise d'un arrêt de box la vérifie.
+   */
+  source?: string;
 }
+
+/** Métadonnée de la source du dernier arrêt fait par notre code (#501). */
+export const ATHLEX_ARRET_KEY = 'athlex_arret';
 
 function getStripe() {
   return new Stripe(process.env.STRIPE_SECRET_KEY!, {
@@ -71,6 +81,7 @@ export async function stopSubscription({
   subscriptionId,
   mode,
   idempotencyKey,
+  source,
 }: StopSubscriptionParams): Promise<Stripe.Subscription> {
   const stripe = getStripe();
   if (mode === 'period_end') {
@@ -82,7 +93,7 @@ export async function stopSubscription({
     if (!stripeAccount) await releaseBoxPlanSchedule(stripe, subscriptionId);
     return stripe.subscriptions.update(
       subscriptionId,
-      { cancel_at_period_end: true },
+      { cancel_at_period_end: true, metadata: { [ATHLEX_ARRET_KEY]: source ?? 'autre' } },
       { ...onAccount(stripeAccount), idempotencyKey },
     );
   }
