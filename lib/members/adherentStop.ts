@@ -57,7 +57,6 @@ export interface AbonnementStripe {
   cancel_at_period_end: boolean;
   cancel_at: number | null;
   current_period_end: number | null;
-  trial_end: number | null;
   schedule: string | null;
 }
 
@@ -133,10 +132,13 @@ const iso = (epoch: number | null | undefined) => (epoch ? new Date(epoch * 1000
 /** Déjà en voie d'arrêt chez Stripe : fin de période, ou date d'arrêt posée. */
 export const enFinDePeriode = (s: AbonnementStripe) => !!s.cancel_at_period_end || s.cancel_at != null;
 
-/** Date de fin exacte : date d'arrêt posée, sinon fin de l'essai, sinon fin de la période en cours. */
+/**
+ * Date de fin exacte : date d'arrêt posée, sinon fin de la période en cours.
+ * Pendant un essai, Stripe fait finir la période à la fin de l'essai
+ * (`current_period_end` = `trial_end`) : c'est la même date.
+ */
 export function dateDeFin(s: AbonnementStripe): string | null {
   if (s.cancel_at != null) return iso(s.cancel_at);
-  if (s.status === 'trialing' && s.trial_end) return iso(s.trial_end);
   return iso(s.current_period_end);
 }
 

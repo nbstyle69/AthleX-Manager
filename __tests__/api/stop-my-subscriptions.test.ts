@@ -151,7 +151,7 @@ describe('authentification et corps', () => {
     expect(res._status ?? 200).toBe(200);
   });
 
-  it.each([
+  it.each<[object, string]>([
     [{}, 'raison absente'],
     [{ reason: 'quit' }, 'raison inconnue'],
     [{ reason: 'leave_box' }, 'départ sans box'],

@@ -89,7 +89,7 @@ function monde() {
       if (pannes.lire || (pannes.lireApresArret && appels.arreter.length > 0)) throw Object.assign(new Error(`No such subscription: '${subId}'`), { type: 'StripeInvalidRequestError' });
       if (!s || s.account !== account) throw new Error('No such subscription');
       return { id: subId, status: s.status, cancel_at_period_end: s.cancel_at_period_end, cancel_at: s.cancel_at,
-        current_period_end: s.current_period_end, trial_end: s.trial_end, schedule: s.schedule };
+        current_period_end: s.current_period_end, schedule: s.schedule };
     },
     async echeancier(account, id) { await tick(); return schedules[id]; },
     async relacher(account, id) {

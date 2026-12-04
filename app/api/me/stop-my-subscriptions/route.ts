@@ -136,7 +136,6 @@ function accesReels(): Acces {
           cancel_at_period_end: !!s.cancel_at_period_end,
           cancel_at: s.cancel_at ?? null,
           current_period_end: s.current_period_end ?? item?.current_period_end ?? null,
-          trial_end: s.trial_end ?? null,
           schedule: typeof s.schedule === 'string' ? s.schedule : s.schedule?.id ?? null,
         } satisfies AbonnementStripe;
       },
