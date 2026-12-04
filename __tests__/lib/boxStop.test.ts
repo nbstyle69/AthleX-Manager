@@ -422,7 +422,7 @@ describe('textes des e-mails (constat #501)', () => {
     expect(tous[2].bodyText).not.toContain(ADHERENTS_NON_REPRIS);
     expect(stopCanceledEmail({ boxName: 'B', firstName: 'Léa', date: D, prochain: D, incomplet: true }).bodyText)
       .toContain(`${ADHERENTS_REPRIS} ${ADHERENTS_NON_REPRIS}`);
-    expect(ADHERENTS_NON_REPRIS).toBe('Certains abonnements n’ont pas pu être repris : vérifie-les dans Abonnés.');
+    expect(ADHERENTS_NON_REPRIS).toBe('Certains abonnements n’ont pas pu être repris : vérifie-les dans ton Manager.');
     expect(ADHERENTS_REPRIS).toContain('Leur engagement et les changements de formule qui étaient programmés ne sont pas rétablis.');
     for (const e of tous) expect(e.bodyText).toContain('Une question ? Réponds à cet e-mail.');
   });

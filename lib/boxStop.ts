@@ -466,6 +466,8 @@ export function apresArret(quand: 'fin_de_periode' | 'immediat'): string {
 export const ADHERENTS_ARRETES = 'Les abonnements en ligne de tes adhérents s’arrêtent aussi : chacun à la fin de sa période en cours, sans remboursement, et tout de suite pour ceux qui sont en impayé. À la fin de son abonnement, un adhérent garde son compte et l’app, mais n’a plus accès aux réservations ni aux WOD de ta box. Les adhérents qui paient au comptoir ne sont pas concernés. AthleX ne prévient pas tes adhérents : c’est à toi de le faire.';
 
 /** Annulation : des abonnements n'ont pas été repris (résiliés ensuite, doute, ou échec). Aucun nom. */
-export const ADHERENTS_NON_REPRIS = 'Certains abonnements n’ont pas pu être repris : vérifie-les dans Abonnés.';
+// « Abonnés » est réservée aux plans Coach+ et Box, et aucune page ouverte aux trois plans ne montre
+// l'abonnement d'un adhérent : le renvoi reste général.
+export const ADHERENTS_NON_REPRIS = 'Certains abonnements n’ont pas pu être repris : vérifie-les dans ton Manager.';
 
 export const ADHERENTS_REPRIS = 'Les abonnements en ligne de tes adhérents qui avaient été arrêtés avec celui de ta box reprennent aussi. Leur engagement et les changements de formule qui étaient programmés ne sont pas rétablis. Les arrêts demandés par un adhérent ou par toi ne sont pas concernés.';
