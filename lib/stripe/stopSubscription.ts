@@ -31,6 +31,14 @@ export interface StopSubscriptionParams {
    * écrase la marque : la reprise d'un arrêt de box la vérifie.
    */
   source?: string;
+  /**
+   * Défaut `true` : le changement de formule programmé est détaché ici
+   * (`detachPlanChange`, qui vide aussi les colonnes `scheduled_*` de
+   * `box_members`). `false` : l'appelant a déjà relâché l'échéancier et
+   * n'écrit pas `box_members` (arrêt par l'adhérent, athlex-app #673 : le
+   * webhook `subscription_schedule.released` vide les colonnes).
+   */
+  detach?: boolean;
 }
 
 /** Métadonnée de la source du dernier arrêt fait par notre code (#501). */
@@ -82,12 +90,13 @@ export async function stopSubscription({
   mode,
   idempotencyKey,
   source,
+  detach = true,
 }: StopSubscriptionParams): Promise<Stripe.Subscription> {
   const stripe = getStripe();
   if (mode === 'period_end') {
     // Arrêter annule le changement de formule programmé, et Stripe refuse de
     // modifier l'annulation d'un abonnement piloté par un échéancier.
-    await detachPlanChange({ stripeAccount, subscriptionId, motif: 'arret' });
+    if (detach) await detachPlanChange({ stripeAccount, subscriptionId, motif: 'arret' });
     // Abonnement de la box à AthleX (archivage) : NOTRE descente de plan est
     // relâchée de même (#501). Un échéancier étranger reste : Stripe refusera.
     if (!stripeAccount) await releaseBoxPlanSchedule(stripe, subscriptionId);

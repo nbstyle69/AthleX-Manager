@@ -92,6 +92,9 @@ const CLASSIFICATION: Record<string, Classe> = {
   'change-membership-plan/cancel': 'self_service',
   'membership/overview': 'self_service',
   'membership/payment-portal': 'self_service',
+  // Arrêt de ses propres abonnements en ligne avant de quitter sa box ou de
+  // supprimer son compte (athlex-app#673) : le membre pour lui-même, cookie ou Bearer.
+  'me/stop-my-subscriptions': 'self_service',
   // Décision du gérant sur une demande au comptoir : gérant ou co-gérant.
   'members/plan-change-requests/decide': 'owner_admin',
   // #482 : plan de la box pour sa page de paiement, lu par le gérant seul.
