@@ -24,6 +24,33 @@ export function pageHref(target: string, locale: Locale, onHome: boolean) {
 // les questions » déplie les autres.
 export const homeFaq = [0, 1, 2, 4, 5];
 
+// Trois offres affichées (OFFRES_PUBLIQUES, lib/plans.ts) : la FAQ de l’accueil
+// et un chiffre de /coachs citent encore l’essai du plan Box et le plan Multi.
+// Sans offres (production), les textes d’avant, inchangés.
+export const FAQ_ESSAI = 0; // « carte bancaire » : réponse réécrite
+export const FAQ_MULTI = 3; // « plusieurs boxs » : ne parle que du plan Multi, retirée
+export const STAT_ESSAI = 1; // « 14 j d’essai du plan Box »
+
+type Translations = (typeof translations)["fr"];
+
+export function faqEntries(locale: Locale, offres: boolean) {
+  const t: Translations = translations[locale];
+  return t.faq.entries
+    .map((item, i) => ({
+      ...item,
+      answer: offres && i === FAQ_ESSAI ? t.offres.faqTrialAnswer : item.answer,
+      i,
+    }))
+    .filter(({ i }) => !offres || i !== FAQ_MULTI);
+}
+
+export function coachsStats(locale: Locale, offres: boolean) {
+  const t: Translations = translations[locale];
+  return t.coachs.stats.map((stat, i) =>
+    offres && i === STAT_ESSAI ? { ...stat, label: t.offres.trialStat } : stat,
+  );
+}
+
 export const translations = {
   fr: {
     meta: {
@@ -142,6 +169,78 @@ export const translations = {
       reassurance:
         "Paiements sécurisés par Stripe · Sans carte bancaire · Annulable à tout moment",
       compare: "Comparer toutes les fonctionnalités",
+    },
+    // Les trois offres (#482 lot 7), affichées hors production
+    // (OFFRES_PUBLIQUES, lib/plans.ts). Prix et noms viennent de lib/plans.ts.
+    offres: {
+      discount: "−20 %",
+      perMonth: "/ mois TTC",
+      descriptions: {
+        coach: "Pour les coachs indépendants.",
+        coach_plus: "Pour les coachs qui développent leur activité.",
+        box: "Pour les box Functional et Hybrid. Tout compris.",
+      },
+      features: {
+        coach: [
+          "Jusqu’à 30 athlètes",
+          "App mobile pour tes athlètes",
+          "Whiteboard et éditeur de WOD",
+          "Planning et réservations",
+          "Vente de programmes en ligne",
+        ],
+        coach_plus: [
+          "Tout le plan Coach",
+          "Jusqu’à 70 athlètes",
+          "Jusqu’à 3 coachs",
+          "Abonnements de coaching mensuels",
+          "Tournoi classique et annuaire AthleX",
+        ],
+        box: [
+          "Tout le plan Coach+",
+          "Membres et coachs illimités",
+          "Abonnements de salle et comptoir",
+          "Tous les formats de tournoi",
+        ],
+      },
+      reassurance:
+        "Prix TTC · Paiements sécurisés par Stripe · 14 jours d’essai sans carte bancaire · Annulable à tout moment",
+      seePricing: "Voir les tarifs",
+      // Textes faux avec trois plans, remplacés quand les offres s’affichent
+      // (faqEntries, coachsStats).
+      faqTrialAnswer:
+        "Non. L’essai gratuit de 14 jours, sur les trois plans, ne demande aucune carte. Tu ne paies que si tu décides de continuer.",
+      trialStat: "d’essai gratuit sur les trois plans, sans carte bancaire",
+      page: {
+        badge: "Tarifs",
+        titleLine1: "Trois plans.",
+        titleLine2: "Un seul essai.",
+        subtitle:
+          "Coach, Coach+ ou Box : 14 jours d’essai sans carte bancaire. Prix TTC, sans engagement.",
+        faqTitle: "Questions fréquentes",
+        faq: [
+          {
+            question: "Ai-je besoin d'une carte bancaire pour l'essai ?",
+            answer:
+              "Non. L'essai gratuit commence immédiatement à la création de ta box, sans carte requise.",
+          },
+          {
+            question: "Que se passe-t-il à la fin de l'essai ?",
+            answer:
+              "AthleX Manager est verrouillé. Tes données restent disponibles si tu reprends un abonnement.",
+          },
+          {
+            question: "Puis-je annuler à tout moment ?",
+            answer:
+              "Oui, sans engagement. Tu peux résilier depuis ton espace de facturation en un clic.",
+          },
+          {
+            question: "Y a-t-il des frais cachés ?",
+            answer:
+              "Non. Trois plans, des prix TTC. Pas de frais d’installation, pas de coût par membre.",
+          },
+        ],
+        rights: "© 2026 AthleX. Tous droits réservés.",
+      },
     },
     faq: {
       label: "FAQ",
@@ -483,6 +582,74 @@ export const translations = {
       start: "Get started",
       reassurance: "Secure payments by Stripe · No credit card · Cancel anytime",
       compare: "Compare all features",
+    },
+    offres: {
+      discount: "−20%",
+      perMonth: "/ month incl. VAT",
+      descriptions: {
+        coach: "For independent coaches.",
+        coach_plus: "For coaches growing their business.",
+        box: "For Functional and Hybrid gyms. Everything included.",
+      },
+      features: {
+        coach: [
+          "Up to 30 athletes",
+          "Mobile app for your athletes",
+          "Whiteboard and WOD editor",
+          "Schedule and bookings",
+          "Online program sales",
+        ],
+        coach_plus: [
+          "Everything in Coach",
+          "Up to 70 athletes",
+          "Up to 3 coaches",
+          "Monthly coaching memberships",
+          "Classic tournament and AthleX directory",
+        ],
+        box: [
+          "Everything in Coach+",
+          "Unlimited members and coaches",
+          "Gym memberships and front desk",
+          "Every tournament format",
+        ],
+      },
+      reassurance:
+        "Prices incl. VAT · Secure payments by Stripe · 14-day trial with no credit card · Cancel anytime",
+      seePricing: "See pricing",
+      faqTrialAnswer:
+        "No. The 14-day free trial, on all three plans, requires no card. You only pay if you decide to continue.",
+      trialStat: "free trial on all three plans, no credit card",
+      page: {
+        badge: "Pricing",
+        titleLine1: "Three plans.",
+        titleLine2: "One trial.",
+        subtitle:
+          "Coach, Coach+ or Box: a 14-day trial with no credit card. Prices incl. VAT, no commitment.",
+        faqTitle: "Frequently asked questions",
+        faq: [
+          {
+            question: "Do I need a credit card for the trial?",
+            answer:
+              "No. The free trial starts as soon as you create your gym, with no card required.",
+          },
+          {
+            question: "What happens when the trial ends?",
+            answer:
+              "AthleX Manager is locked. Your data stays available if you subscribe again.",
+          },
+          {
+            question: "Can I cancel anytime?",
+            answer:
+              "Yes, with no commitment. You can cancel from your billing area in one click.",
+          },
+          {
+            question: "Are there any hidden fees?",
+            answer:
+              "No. Three plans, prices incl. VAT. No setup fee, no per-member cost.",
+          },
+        ],
+        rights: "© 2026 AthleX. All rights reserved.",
+      },
     },
     faq: {
       label: "FAQ",

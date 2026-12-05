@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { CoachsPage } from '@/components/landing-gym/landing-experience';
+import { OFFRES_PUBLIQUES } from '@/lib/plans';
 import { translations } from '@/data/landing';
 import '@/components/landing/public-chrome.css';
 import '../landing/landing.css';
@@ -41,7 +42,7 @@ export default async function Page({ searchParams }: Props) {
   return (
     // Même racine que l'accueil : landing.css y est borné, axp-dark garde les jetons sombres.
     <div className="athlex-landing axp-dark">
-      <CoachsPage initialLocale={params.lang === 'en' ? 'en' : 'fr'} />
+      <CoachsPage initialLocale={params.lang === 'en' ? 'en' : 'fr'} offres={OFFRES_PUBLIQUES} />
     </div>
   );
 }

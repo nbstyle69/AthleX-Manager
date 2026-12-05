@@ -22,6 +22,22 @@ export const TRIAL_DAYS = 14;
 /** Sans plan fourni, et pour une box sans ligne d'abonnement : box (comme la base). */
 export const DEFAULT_PLAN: PlanId = 'box';
 
+/**
+ * Les trois offres sur le site public (landing, /pricing, inscription ; #482
+ * lot 7). Stripe est encore en mode test : la production garde l'ancien site.
+ * Partout ailleurs (preview, local), les trois offres s'affichent. Le jour de
+ * la bascule Stripe live, cette constante passe à `true`.
+ *
+ * Lue côté serveur seulement : `VERCEL_ENV` n'existe pas dans le navigateur
+ * (un composant client y lirait `undefined`, donc `true`). Les pages serveur la
+ * passent en propriété ; un test garde qu'aucun composant client ne l'importe.
+ */
+export const OFFRES_PUBLIQUES = offresPubliques(process.env.VERCEL_ENV);
+
+export function offresPubliques(vercelEnv: string | undefined): boolean {
+  return vercelEnv !== 'production';
+}
+
 export interface PlanDefinition {
   id: PlanId;
   label: string;

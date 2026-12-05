@@ -7,15 +7,13 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { homeFaq, translations, type Locale } from "@/data/landing";
+import { faqEntries, homeFaq, translations, type Locale } from "@/data/landing";
 import { SectionHeading } from "./sections";
 
-export function Faq({ locale }: { locale: Locale }) {
+export function Faq({ locale, offres = false }: { locale: Locale; offres?: boolean }) {
   const [all, setAll] = useState(false);
   const t = translations[locale].faq;
-  const shown = t.entries
-    .map((item, i) => ({ ...item, i }))
-    .filter(({ i }) => all || homeFaq.includes(i));
+  const shown = faqEntries(locale, offres).filter(({ i }) => all || homeFaq.includes(i));
   return (
     <section id="faq" className="section section-alt" aria-labelledby="faq-title">
       <SectionHeading id="faq-title" label={t.label} title={t.title} />

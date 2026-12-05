@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { LandingPage } from '@/components/landing-gym/landing-experience';
 import { translations } from '@/data/landing';
+import { OFFRES_PUBLIQUES } from '@/lib/plans';
 import '@/components/landing/public-chrome.css';
 import './landing.css';
 
@@ -42,7 +43,7 @@ export default async function Page({ searchParams }: Props) {
     // Racine unique de `landing.css` : toutes ses règles y sont bornées.
     // `axp-dark` rend aux jetons --ax-* leurs valeurs sombres en thème clair.
     <div className="athlex-landing axp-dark">
-      <LandingPage initialLocale={params.lang === 'en' ? 'en' : 'fr'} />
+      <LandingPage initialLocale={params.lang === 'en' ? 'en' : 'fr'} offres={OFFRES_PUBLIQUES} />
     </div>
   );
 }

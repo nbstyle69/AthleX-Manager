@@ -799,6 +799,40 @@
   }
 }
 
+/* Trois offres (#482 lot 7). Mobile et tablette : une colonne, Box, Coach+,
+   Coach. Bureau (1 024 px et plus) : trois colonnes, Coach, Coach+, Box. */
+@media (max-width: 1023px) {
+  .athlex-landing .pricing-grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 480px;
+    margin-inline: auto;
+  }
+  .athlex-landing .pricing-grid-3 .popular-plan {
+    order: -1;
+  }
+  .athlex-landing .pricing-grid-3 .plan-coach {
+    order: 1;
+  }
+}
+@media (min-width: 1024px) {
+  .athlex-landing .pricing-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    max-width: 1200px;
+    margin-inline: auto;
+    align-items: stretch;
+  }
+  /* Lignes partagées par les trois cartes (sous-grille) : une description sur
+     deux lignes (Box, bordure de 2 px) ne décale plus son prix. */
+  .athlex-landing .pricing-grid-3 .price-card {
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    row-gap: 20px;
+    align-content: start;
+  }
+}
+
 /* ── FAQ (accordéon components/ui/accordion.tsx) ─────────────────────── */
 .athlex-landing .faq-list {
   display: flex;
