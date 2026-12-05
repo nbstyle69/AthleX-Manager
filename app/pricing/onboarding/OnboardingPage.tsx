@@ -12,15 +12,10 @@ import { LandingHeader } from '@/components/landing/header';
 import { useLanguage } from '@/components/language-provider';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { planDemande, type PlanId } from '@/lib/plans';
+import { connexionHref, planDuCorps } from '@/lib/plans';
 
 type Step = 'account' | 'box' | 'done';
 
-/** Plan envoyé à create-box : rien sans offres (production, comme avant), sinon
- * celui de ?plan= (absent ou inconnu → box). */
-export function planDuCorps(offres: boolean, planParam: string | null): { plan?: PlanId } {
-  return offres ? { plan: planDemande(planParam) } : {};
-}
 
 // `offres` : OFFRES_PUBLIQUES, lue par la page serveur. Vrai : le plan de
 // ?plan= (absent ou inconnu → box) est envoyé à create-box, qui le revalide.
@@ -28,6 +23,7 @@ export function planDuCorps(offres: boolean, planParam: string | null): { plan?:
 export default function OnboardingPage({ offres }: { offres: boolean }) {
   const { t } = useLanguage();
   const planParam = useSearchParams().get('plan');
+  const connexion = connexionHref(offres, planParam);
   const o = t.funnel.onboarding;
   const [step, setStep] = useState<Step>('account');
   // Un compte existe déjà avec cet e-mail : le tunnel s'arrête et propose la
@@ -175,7 +171,7 @@ export default function OnboardingPage({ offres }: { offres: boolean }) {
                   et crée sa box depuis son espace. */}
               <p className="text-xs text-ax-text-muted mb-6">
                 {o.alreadyHaveAccount}{' '}
-                <Link href="/login?next=%2Fcompte" className="text-ax-text font-bold underline" data-testid="tunnel-se-connecter">
+                <Link href={connexion} className="text-ax-text font-bold underline" data-testid="tunnel-se-connecter">
                   {o.signInInstead}
                 </Link>
               </p>
@@ -224,7 +220,7 @@ export default function OnboardingPage({ offres }: { offres: boolean }) {
                 <div className="mt-6 rounded-ax-control border border-ax-warning bg-ax-warning-soft px-4 py-3 space-y-3" data-testid="tunnel-compte-existant">
                   <p className="text-sm text-ax-warning">{o.accountExists}</p>
                   <Link
-                    href="/login?next=%2Fcompte"
+                    href={connexion}
                     className="inline-flex items-center gap-2 bg-ax-text text-ax-background text-sm font-bold px-4 py-2.5 rounded-ax-control hover:brightness-110 transition-colors"
                     data-testid="tunnel-se-connecter-existant"
                   >

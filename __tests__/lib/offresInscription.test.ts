@@ -103,7 +103,7 @@ describe('cartes de tarifs : chacune vers son plan', () => {
 });
 
 describe('/pricing/onboarding : plan envoyé à create-box', () => {
-  const { planDuCorps } = require('@/app/pricing/onboarding/OnboardingPage');
+  const { planDuCorps } = require('@/lib/plans');
 
   it('production : corps d’avant, sans plan, quel que soit ?plan=', () => {
     for (const p of [null, 'coach', 'coach_plus', 'box', 'gold']) expect(planDuCorps(false, p)).toEqual({});

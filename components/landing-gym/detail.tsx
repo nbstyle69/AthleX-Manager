@@ -7,7 +7,8 @@ import {
   translations,
   type Locale,
 } from "@/data/landing";
-import { CheckList, ONBOARDING, SIGNUP, StoreBadges } from "./sections";
+import { essaiHref } from "@/lib/plans";
+import { CheckList, SIGNUP, StoreBadges } from "./sections";
 import { BrowserFrame, isApp, Shot, type Screen } from "./screens";
 
 // Une ou deux captures par visuel : un écran d’app = téléphone, un écran du Manager =
@@ -223,7 +224,7 @@ export function CoachsContent({ locale, offres = false }: { locale: Locale; offr
       locale={locale}
       t={{ ...t.coachs, stats: coachsStats(locale, offres) }}
       actions={[
-        { label: t.common.trial, href: ONBOARDING, primary: true },
+        { label: t.common.trial, href: essaiHref(offres), primary: true },
         { label: t.coachs.pricing, href: "/pricing" },
       ]}
       badges={false}
