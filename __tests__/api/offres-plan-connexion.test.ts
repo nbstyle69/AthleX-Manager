@@ -10,6 +10,7 @@ jest.mock('react', () => ({
   cache: (fn: unknown) => fn,
 }));
 
+jest.mock('@/components/landing/public-chrome.css', () => ({}));
 const getUser = jest.fn();
 const redirect = jest.fn((url: string) => { throw new Error(`REDIRECT ${url}`); });
 jest.mock('next/navigation', () => ({ redirect: (u: string) => redirect(u) }));
@@ -131,5 +132,38 @@ describe('/compte/creer-ma-box : plan transmis au formulaire', () => {
   it('le formulaire envoie ce plan à create-box (mode existing_account), rien sans plan', () => {
     const src = fs.readFileSync(path.join(process.cwd(), 'app/compte/creer-ma-box/CreateBoxForm.tsx'), 'utf8');
     expect(src).toMatch(/mode: 'existing_account',\s*\.\.\.\(plan && \{ plan \}\),/);
+  });
+});
+
+describe('/pricing/onboarding avec une session active', () => {
+  const getServerUserMock = getUser;
+  function ouvrir(env: string, plan?: string | string[]) {
+    process.env.VERCEL_ENV = env;
+    let Page!: any;
+    jest.isolateModules(() => { Page = require('@/app/pricing/onboarding/page').default; });
+    return Page({ searchParams: Promise.resolve(plan === undefined ? {} : { plan }) });
+  }
+
+  it.each([
+    ['coach', 'coach'], ['coach_plus', 'coach_plus'], ['box', 'box'],
+    [undefined, 'box'], ['gold', 'box'], [['coach', 'box'], 'box'],
+  ])('preview, connecté, ?plan=%p → Créer ma box ?plan=%s', async (p, attendu) => {
+    getServerUserMock.mockResolvedValue({ id: 'u1' });
+    await expect(ouvrir('preview', p as any)).rejects.toThrow(`REDIRECT /compte/creer-ma-box?plan=${attendu}`);
+  });
+
+  it('preview, sans session : le tunnel, inchangé', async () => {
+    getServerUserMock.mockResolvedValue(null);
+    const el = await ouvrir('preview', 'coach');
+    expect(el.props.children.props.offres).toBe(true);
+    expect(redirect).not.toHaveBeenCalled();
+  });
+
+  it('production : le tunnel, session lue ou non, sans redirection', async () => {
+    getServerUserMock.mockResolvedValue({ id: 'u1' });
+    const el = await ouvrir('production', 'coach');
+    expect(el.props.children.props.offres).toBe(false);
+    expect(redirect).not.toHaveBeenCalled();
+    expect(getServerUserMock).not.toHaveBeenCalled();
   });
 });
