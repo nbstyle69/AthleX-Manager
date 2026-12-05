@@ -4,7 +4,12 @@
 // __tests__/api/create-box.test.ts.
 
 // Sous Jest, `react` est un shim : ce fichier rend des pages, il lui faut le vrai React.
-jest.mock('react', () => jest.requireActual(require('path').join(process.cwd(), 'node_modules', 'react', 'index.js')));
+jest.mock('react', () => ({
+  ...jest.requireActual(require('path').join(process.cwd(), 'node_modules', 'react', 'index.js')),
+  cache: (fn: unknown) => fn,
+}));
+// La page serveur du tunnel lit la session (lot 7c) : ici, aucune.
+jest.mock('@/lib/supabase/server', () => ({ getServerUser: async () => null }));
 jest.mock('@/components/landing/public-chrome.css', () => ({}));
 jest.mock('@/app/landing/landing.css', () => ({}));
 jest.mock('next/navigation', () => ({
@@ -103,7 +108,7 @@ describe('cartes de tarifs : chacune vers son plan', () => {
 });
 
 describe('/pricing/onboarding : plan envoyé à create-box', () => {
-  const { planDuCorps } = require('@/app/pricing/onboarding/OnboardingPage');
+  const { planDuCorps } = require('@/lib/plans');
 
   it('production : corps d’avant, sans plan, quel que soit ?plan=', () => {
     for (const p of [null, 'coach', 'coach_plus', 'box', 'gold']) expect(planDuCorps(false, p)).toEqual({});
@@ -117,13 +122,13 @@ describe('/pricing/onboarding : plan envoyé à create-box', () => {
     expect(planDuCorps(true, 'gold')).toEqual({ plan: 'box' });
   });
 
-  it('la page serveur passe OFFRES_PUBLIQUES au tunnel', () => {
-    const offres = (env: string) => sous(env, () => {
-      const el = require('@/app/pricing/onboarding/page').default();
+  it('la page serveur passe OFFRES_PUBLIQUES au tunnel', async () => {
+    const offres = async (env: string) => {
+      const el = await sous(env, () => require('@/app/pricing/onboarding/page').default({ searchParams: Promise.resolve({}) }));
       return el.props.children.props.offres;
-    });
-    expect(offres('production')).toBe(false);
-    expect(offres('preview')).toBe(true);
+    };
+    expect(await offres('production')).toBe(false);
+    expect(await offres('preview')).toBe(true);
   });
 
   it('le corps de la requête create-box (mode signup) porte ce plan', () => {

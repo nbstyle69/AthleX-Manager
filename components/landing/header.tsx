@@ -6,9 +6,9 @@ import { useLanguage } from '@/components/language-provider';
 import { LanguageToggle } from './language-toggle';
 import { Logo } from './logo';
 import { useHomeHref } from '@/lib/useHomeHref';
+import { useOffres } from '@/components/offres-context';
+import { essaiHref } from '@/lib/plans';
 import './public-chrome.css';
-
-const ONBOARDING = '/pricing/onboarding';
 
 const A11Y = {
   fr: { main: 'Navigation principale', menu: 'Ouvrir le menu', close: 'Fermer le menu' },
@@ -32,6 +32,7 @@ export function LandingHeader({ variant = 'full' }: { variant?: 'full' | 'funnel
   const a11y = A11Y[lang];
   const [open, setOpen] = useState(false);
   const homeHref = useHomeHref();
+  const essai = essaiHref(useOffres());
 
   // Ancres préfixées : le header vit aussi sur /box, /classement et /privacy,
   // où un « #tarifs » nu ne mènerait nulle part.
@@ -76,7 +77,7 @@ export function LandingHeader({ variant = 'full' }: { variant?: 'full' | 'funnel
           <a className="axp-login" href="/login">
             {t.nav.login}
           </a>
-          <a className="axp-trial" href={ONBOARDING}>
+          <a className="axp-trial" href={essai}>
             {t.nav.cta}
             <ArrowUpRight size={16} />
           </a>
@@ -103,7 +104,7 @@ export function LandingHeader({ variant = 'full' }: { variant?: 'full' | 'funnel
           <a href="/login" onClick={() => setOpen(false)}>
             {t.nav.login}
           </a>
-          <a href={ONBOARDING} onClick={() => setOpen(false)}>
+          <a href={essai} onClick={() => setOpen(false)}>
             {t.nav.cta}
           </a>
         </nav>

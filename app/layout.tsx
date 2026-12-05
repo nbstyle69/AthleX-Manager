@@ -3,6 +3,8 @@ import { Inter, Oswald } from 'next/font/google';
 import './globals.css';
 import ThemeProvider from '@/components/ThemeProvider';
 import { LanguageProvider } from '@/components/language-provider';
+import { OffresProvider } from '@/components/offres-context';
+import { OFFRES_PUBLIQUES } from '@/lib/plans';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -32,7 +34,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <ThemeProvider>
-          <LanguageProvider>{children}</LanguageProvider>
+          <LanguageProvider>
+            <OffresProvider offres={OFFRES_PUBLIQUES}>{children}</OffresProvider>
+          </LanguageProvider>
         </ThemeProvider>
       </body>
     </html>

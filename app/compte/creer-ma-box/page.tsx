@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { ArrowLeft, Building2 } from 'lucide-react';
 import { createClient, getAdminBoxes, getServerUser } from '@/lib/supabase/server';
 import { loginThenReturnTo } from '@/lib/auth/loginNext';
+import { OFFRES_PUBLIQUES, creerMaBoxHref, planDuCorps } from '@/lib/plans';
 import CreateBoxForm from './CreateBoxForm';
 
 export const dynamic = 'force-dynamic';
@@ -14,10 +15,14 @@ export const dynamic = 'force-dynamic';
  * administre déjà une box n'a rien à créer : on l'envoie sur son tableau de
  * bord plutôt que de lui présenter un formulaire dont la route refuserait
  * l'issue.
+ *
+ * Avec les offres (#482 lot 7c), `?plan=` (absent ou inconnu → box) survit à la
+ * connexion et part à create-box. En production : rien ne change, pas de plan.
  */
-export default async function CreateMyBoxPage() {
+export default async function CreateMyBoxPage({ searchParams }: { searchParams: Promise<{ plan?: string | string[] }> }) {
+  const { plan } = planDuCorps(OFFRES_PUBLIQUES, (await searchParams).plan);
   const user = await getServerUser();
-  if (!user) redirect(loginThenReturnTo('/compte/creer-ma-box'));
+  if (!user) redirect(loginThenReturnTo(plan ? creerMaBoxHref(plan) : '/compte/creer-ma-box'));
 
   const supabase = await createClient();
   const boxes = await getAdminBoxes(supabase);
@@ -37,7 +42,7 @@ export default async function CreateMyBoxPage() {
           <p className="text-sm text-gray-400">Ouvre l&apos;espace gérant de ta salle, depuis ce compte.</p>
         </div>
       </div>
-      <CreateBoxForm email={user.email ?? ''} />
+      <CreateBoxForm email={user.email ?? ''} plan={plan} />
     </div>
   );
 }

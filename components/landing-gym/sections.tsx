@@ -7,11 +7,11 @@ import {
   type Locale,
 } from "@/data/landing";
 import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/store-links";
+import { essaiHref } from "@/lib/plans";
 import { Brand, LanguageSwitch, navLinks } from "./header";
 import { BrowserFrame, Shot } from "./screens";
 
 export const SIGNUP = "/signup";
-export const ONBOARDING = "/pricing/onboarding";
 
 export function SectionHeading({
   label,
@@ -75,7 +75,7 @@ export function StoreBadges({ locale }: { locale: Locale }) {
   );
 }
 
-export function Hero({ locale }: { locale: Locale }) {
+export function Hero({ locale, offres = false }: { locale: Locale; offres?: boolean }) {
   const t = translations[locale].hero;
   return (
     <section className="hero" aria-labelledby="hero-title">
@@ -87,7 +87,7 @@ export function Hero({ locale }: { locale: Locale }) {
           </h1>
           <p className="hero-subtitle">{t.subtitle}</p>
           <div className="actions">
-            <a className="button button-primary" href={ONBOARDING}>
+            <a className="button button-primary" href={essaiHref(offres)}>
               {t.create}
               <ArrowRight size={16} aria-hidden="true" />
             </a>
@@ -126,7 +126,7 @@ export function Hero({ locale }: { locale: Locale }) {
   );
 }
 
-export function Audience({ locale }: { locale: Locale }) {
+export function Audience({ locale, offres = false }: { locale: Locale; offres?: boolean }) {
   const t = translations[locale].audience;
   const c = translations[locale].common;
   const cards = [
@@ -142,7 +142,7 @@ export function Audience({ locale }: { locale: Locale }) {
       ...t.pro,
       Icon: Users,
       action: c.trial,
-      href: ONBOARDING,
+      href: essaiHref(offres),
       primary: true,
       moreHref: pageHref(coachsHref, locale, true),
     },
@@ -206,7 +206,7 @@ export function Steps({ locale }: { locale: Locale }) {
   );
 }
 
-export function FinalCta({ locale }: { locale: Locale }) {
+export function FinalCta({ locale, offres = false }: { locale: Locale; offres?: boolean }) {
   const t = translations[locale];
   return (
     <section className="section final-section" aria-labelledby="exit-title">
@@ -216,7 +216,7 @@ export function FinalCta({ locale }: { locale: Locale }) {
         </h2>
         <p>{t.exit.copy}</p>
         <div className="actions">
-          <a className="button button-primary" href={ONBOARDING}>
+          <a className="button button-primary" href={essaiHref(offres)}>
             {t.common.create}
             <ArrowRight size={16} aria-hidden="true" />
           </a>

@@ -1,3 +1,5 @@
+import { destinationHref } from './auth/destination';
+
 /**
  * Les trois plans AthleX (#482) — source unique côté Manager.
  *
@@ -106,6 +108,35 @@ export function planDemande(value: unknown): PlanId {
 /** Lien du tunnel de création avec le plan choisi. */
 export function onboardingHref(plan: PlanId): string {
   return `/pricing/onboarding?plan=${plan}`;
+}
+
+/** Plan envoyé à create-box : rien sans offres (production, comme avant), sinon
+ * le plan demandé (absent ou inconnu → box). */
+export function planDuCorps(offres: boolean, planParam: unknown): { plan?: PlanId } {
+  return offres ? { plan: planDemande(planParam) } : {};
+}
+
+/**
+ * Boutons génériques « Essai gratuit » / « Créer ma box » (#482 lot 7c) : sans
+ * offres, le tunnel comme avant (plan Box) ; avec, /pricing pour choisir son plan.
+ */
+export function essaiHref(offres: boolean): string {
+  return offres ? '/pricing' : '/pricing/onboarding';
+}
+
+/** Compte existant : « Créer ma box » avec le plan choisi. */
+export function creerMaBoxHref(plan: PlanId): string {
+  return `/compte/creer-ma-box?plan=${plan}`;
+}
+
+/**
+ * « J'ai déjà un compte » : sans offres, /compte comme avant. Avec, « Créer ma
+ * box » et le plan choisi, via `next` : /auth/destination envoie à la connexion
+ * sans session (en gardant `next`), et droit à la page avec session.
+ */
+export function connexionHref(offres: boolean, planParam: string | null): string {
+  if (!offres) return '/login?next=%2Fcompte';
+  return destinationHref(creerMaBoxHref(planDemande(planParam)));
 }
 
 /** Plan lu en base : une valeur absente ou inconnue est traitée comme box. */

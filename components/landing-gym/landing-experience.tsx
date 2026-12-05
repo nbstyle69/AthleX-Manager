@@ -70,12 +70,12 @@ export function LandingPage({
     <LandingShell initialLocale={initialLocale} meta={homeMeta}>
       {(locale) => (
         <>
-          <Hero locale={locale} />
-          <Audience locale={locale} />
+          <Hero locale={locale} offres={offres} />
+          <Audience locale={locale} offres={offres} />
           <Steps locale={locale} />
           <Pricing locale={locale} offres={offres} />
           <Faq locale={locale} offres={offres} />
-          <FinalCta locale={locale} />
+          <FinalCta locale={locale} offres={offres} />
         </>
       )}
     </LandingShell>
