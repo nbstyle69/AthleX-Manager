@@ -205,6 +205,16 @@ export const translations = {
       reassurance:
         "Prix TTC · Paiements sécurisés par Stripe · 14 jours d’essai sans carte bancaire · Annulable à tout moment",
       seePricing: "Voir les tarifs",
+      // Choix du compte à l’inscription (/signup/choix, lot 7b).
+      signup: {
+        subtitle: "Quel compte veux-tu créer ?",
+        athleteTitle: "Je m’entraîne",
+        athleteDesc: "Compte athlète gratuit : séances, records, tournois, et ta box si tu en as une.",
+        coachTitle: "Je suis coach",
+        coachDesc: "Plans Coach et Coach+ : programme tes athlètes et vends tes programmes. 14 jours d’essai.",
+        boxTitle: "J’ai une box",
+        boxDesc: "Plan Box : membres, abonnements de salle, planning et tournois. 14 jours d’essai.",
+      },
       // Textes faux avec trois plans, remplacés quand les offres s’affichent
       // (faqEntries, coachsStats).
       faqTrialAnswer:
@@ -616,6 +626,15 @@ export const translations = {
       reassurance:
         "Prices incl. VAT · Secure payments by Stripe · 14-day trial with no credit card · Cancel anytime",
       seePricing: "See pricing",
+      signup: {
+        subtitle: "Which account do you want to create?",
+        athleteTitle: "I train",
+        athleteDesc: "Free athlete account: sessions, records, tournaments, and your gym if you have one.",
+        coachTitle: "I’m a coach",
+        coachDesc: "Coach and Coach+ plans: program your athletes and sell your programs. 14-day trial.",
+        boxTitle: "I own a gym",
+        boxDesc: "Box plan: members, gym memberships, schedule and tournaments. 14-day trial.",
+      },
       faqTrialAnswer:
         "No. The 14-day free trial, on all three plans, requires no card. You only pay if you decide to continue.",
       trialStat: "free trial on all three plans, no credit card",

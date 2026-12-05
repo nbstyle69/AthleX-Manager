@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { translations, type Locale } from "@/data/landing";
-import { PLAN_IDS, PLANS, monthlyDisplayEuros, type PlanId } from "@/lib/plans";
+import { PLAN_IDS, PLANS, monthlyDisplayEuros, onboardingHref, type PlanId } from "@/lib/plans";
 import { CheckList } from "./sections";
 
 /** Carte mise en avant (bordure menthe, pastille, bouton principal). */
@@ -40,7 +40,7 @@ export function PlanCards({ locale, annual }: { locale: Locale; annual: boolean 
             </div>
             <a
               className={`button ${popular ? "button-primary" : "button-secondary"}`}
-              href="/pricing/onboarding"
+              href={onboardingHref(id)}
             >
               {t.common.trial}
               {popular && <ArrowRight size={16} aria-hidden="true" />}

@@ -57,7 +57,7 @@ describe('une seule page de connexion', () => {
   });
 
   it('la page de choix mène à l’inscription athlète et au tunnel box', () => {
-    const src = read('app', '(auth)', 'signup', 'choix', 'page.tsx');
+    const src = read('app', '(auth)', 'signup', 'choix', 'SignupChoice.tsx');
     expect(src).toContain("href: '/signup'");
     expect(src).toContain("href: '/pricing/onboarding'");
     expect(read('app', '(auth)', 'login', 'LoginForm.tsx')).toContain("SIGNUP_CHOICE_HREF = '/signup/choix'");
