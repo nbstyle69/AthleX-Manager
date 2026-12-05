@@ -2,6 +2,7 @@ import { ArrowRight, Check } from "lucide-react";
 import {
   athletesHref,
   coachsHref,
+  coachsStats,
   pageHref,
   translations,
   type Locale,
@@ -215,12 +216,12 @@ export function AthletesContent({ locale }: { locale: Locale }) {
   );
 }
 
-export function CoachsContent({ locale }: { locale: Locale }) {
+export function CoachsContent({ locale, offres = false }: { locale: Locale; offres?: boolean }) {
   const t = translations[locale];
   return (
     <DetailContent
       locale={locale}
-      t={t.coachs}
+      t={{ ...t.coachs, stats: coachsStats(locale, offres) }}
       actions={[
         { label: t.common.trial, href: ONBOARDING, primary: true },
         { label: t.coachs.pricing, href: "/pricing" },

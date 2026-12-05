@@ -822,6 +822,15 @@
     margin-inline: auto;
     align-items: stretch;
   }
+  /* Lignes partagées par les trois cartes (sous-grille) : une description sur
+     deux lignes (Box, bordure de 2 px) ne décale plus son prix. */
+  .athlex-landing .pricing-grid-3 .price-card {
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    row-gap: 20px;
+    align-content: start;
+  }
 }
 
 /* ── FAQ (accordéon components/ui/accordion.tsx) ─────────────────────── */

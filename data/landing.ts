@@ -24,6 +24,33 @@ export function pageHref(target: string, locale: Locale, onHome: boolean) {
 // les questions » déplie les autres.
 export const homeFaq = [0, 1, 2, 4, 5];
 
+// Trois offres affichées (OFFRES_PUBLIQUES, lib/plans.ts) : la FAQ de l’accueil
+// et un chiffre de /coachs citent encore l’essai du plan Box et le plan Multi.
+// Sans offres (production), les textes d’avant, inchangés.
+export const FAQ_ESSAI = 0; // « carte bancaire » : réponse réécrite
+export const FAQ_MULTI = 3; // « plusieurs boxs » : ne parle que du plan Multi, retirée
+export const STAT_ESSAI = 1; // « 14 j d’essai du plan Box »
+
+type Translations = (typeof translations)["fr"];
+
+export function faqEntries(locale: Locale, offres: boolean) {
+  const t: Translations = translations[locale];
+  return t.faq.entries
+    .map((item, i) => ({
+      ...item,
+      answer: offres && i === FAQ_ESSAI ? t.offres.faqTrialAnswer : item.answer,
+      i,
+    }))
+    .filter(({ i }) => !offres || i !== FAQ_MULTI);
+}
+
+export function coachsStats(locale: Locale, offres: boolean) {
+  const t: Translations = translations[locale];
+  return t.coachs.stats.map((stat, i) =>
+    offres && i === STAT_ESSAI ? { ...stat, label: t.offres.trialStat } : stat,
+  );
+}
+
 export const translations = {
   fr: {
     meta: {
@@ -173,11 +200,16 @@ export const translations = {
           "Membres et coachs illimités",
           "Abonnements de salle et comptoir",
           "Tous les formats de tournoi",
-          "Programmation automatique, activée par AthleX",
         ],
       },
       reassurance:
         "Prix TTC · Paiements sécurisés par Stripe · 14 jours d’essai sans carte bancaire · Annulable à tout moment",
+      seePricing: "Voir les tarifs",
+      // Textes faux avec trois plans, remplacés quand les offres s’affichent
+      // (faqEntries, coachsStats).
+      faqTrialAnswer:
+        "Non. L’essai gratuit de 14 jours, sur les trois plans, ne demande aucune carte. Tu ne paies que si tu décides de continuer.",
+      trialStat: "d’essai gratuit sur les trois plans, sans carte bancaire",
       page: {
         badge: "Tarifs",
         titleLine1: "Trois plans.",
@@ -189,7 +221,7 @@ export const translations = {
           {
             question: "Ai-je besoin d'une carte bancaire pour l'essai ?",
             answer:
-              "Non. L'essai gratuit commence immédiatement à la création de votre box, sans carte requise.",
+              "Non. L'essai gratuit commence immédiatement à la création de ta box, sans carte requise.",
           },
           {
             question: "Que se passe-t-il à la fin de l'essai ?",
@@ -199,7 +231,7 @@ export const translations = {
           {
             question: "Puis-je annuler à tout moment ?",
             answer:
-              "Oui, sans engagement. Vous pouvez résilier depuis votre espace de facturation en un clic.",
+              "Oui, sans engagement. Tu peux résilier depuis ton espace de facturation en un clic.",
           },
           {
             question: "Y a-t-il des frais cachés ?",
@@ -579,11 +611,14 @@ export const translations = {
           "Unlimited members and coaches",
           "Gym memberships and front desk",
           "Every tournament format",
-          "Automatic programming, activated by AthleX",
         ],
       },
       reassurance:
         "Prices incl. VAT · Secure payments by Stripe · 14-day trial with no credit card · Cancel anytime",
+      seePricing: "See pricing",
+      faqTrialAnswer:
+        "No. The 14-day free trial, on all three plans, requires no card. You only pay if you decide to continue.",
+      trialStat: "free trial on all three plans, no credit card",
       page: {
         badge: "Pricing",
         titleLine1: "Three plans.",

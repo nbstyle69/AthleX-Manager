@@ -74,7 +74,7 @@ export function LandingPage({
           <Audience locale={locale} />
           <Steps locale={locale} />
           <Pricing locale={locale} offres={offres} />
-          <Faq locale={locale} />
+          <Faq locale={locale} offres={offres} />
           <FinalCta locale={locale} />
         </>
       )}
@@ -90,10 +90,16 @@ export function AthletesPage({ initialLocale = "fr" }: { initialLocale?: Locale 
   );
 }
 
-export function CoachsPage({ initialLocale = "fr" }: { initialLocale?: Locale }) {
+export function CoachsPage({
+  initialLocale = "fr",
+  offres = false,
+}: {
+  initialLocale?: Locale;
+  offres?: boolean;
+}) {
   return (
     <LandingShell initialLocale={initialLocale} meta={coachsMeta} active="/coachs">
-      {(locale) => <CoachsContent locale={locale} />}
+      {(locale) => <CoachsContent locale={locale} offres={offres} />}
     </LandingShell>
   );
 }

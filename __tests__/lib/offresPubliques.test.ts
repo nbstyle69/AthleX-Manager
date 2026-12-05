@@ -90,6 +90,63 @@ describe('landing : section Tarifs', () => {
     expect(plansDeLaPage(html)).toEqual(['coach', 'coach_plus', 'box']);
     expect(html).toContain('/ mois TTC');
   });
+
+  it('lien sous les cartes : « Voir les tarifs » en preview, l’ancien libellé en production', async () => {
+    const lien = (html: string) => html.split('id="tarifs"')[1].split('</section>')[0].match(/<a class="text-link" href="\/pricing">([^<]*)</)?.[1];
+    expect(lien(await landing('preview'))).toBe('Voir les tarifs');
+    expect(lien(await landing('production'))).toBe('Comparer toutes les fonctionnalités');
+  });
+
+  it('FAQ de l’accueil : inchangée en production, réécrite en preview', async () => {
+    const { translations, FAQ_ESSAI } = require('@/data/landing');
+    const avant = translations.fr.faq.entries[FAQ_ESSAI].answer;
+    const prod = await landing('production');
+    expect(prod).toContain(avant.replace(/’/g, '’'));
+    expect(prod).not.toContain(translations.fr.offres.faqTrialAnswer);
+    const preview = await landing('preview');
+    expect(preview).toContain(translations.fr.offres.faqTrialAnswer);
+    expect(preview).not.toContain(avant);
+  });
+});
+
+describe('textes faux avec trois plans (accueil, /coachs)', () => {
+  const { translations, faqEntries, coachsStats, FAQ_ESSAI, FAQ_MULTI, STAT_ESSAI } = require('@/data/landing');
+
+  it('les indices visent bien les textes du plan Box et du plan Multi', () => {
+    expect(translations.fr.faq.entries[FAQ_ESSAI].answer).toMatch(/plan Box/);
+    expect(translations.en.faq.entries[FAQ_ESSAI].answer).toMatch(/Box plan/);
+    expect(translations.fr.faq.entries[FAQ_MULTI].answer).toMatch(/plan Multi/);
+    expect(translations.en.faq.entries[FAQ_MULTI].answer).toMatch(/Multi plan/);
+    expect(translations.fr.coachs.stats[STAT_ESSAI].label).toMatch(/plan Box/);
+    expect(translations.en.coachs.stats[STAT_ESSAI].label).toMatch(/Box plan/);
+  });
+
+  it.each(['fr', 'en'])('%s, production : FAQ et chiffres identiques à avant', (l) => {
+    const t = translations[l];
+    expect(faqEntries(l, false)).toEqual(t.faq.entries.map((e: object, i: number) => ({ ...e, i })));
+    expect(coachsStats(l, false)).toEqual(t.coachs.stats);
+  });
+
+  it.each(['fr', 'en'])('%s, offres : plus de plan Box ni de plan Multi', (l) => {
+    const faq = faqEntries(l, true);
+    expect(faq.map((e: { i: number }) => e.i)).not.toContain(FAQ_MULTI);
+    expect(faq).toHaveLength(translations[l].faq.entries.length - 1);
+    const textes = JSON.stringify([faq, coachsStats(l, true)]);
+    expect(textes).not.toMatch(/plan Box|Box plan|Multi/);
+    expect(faq.find((e: { i: number }) => e.i === FAQ_ESSAI).answer).toBe(translations[l].offres.faqTrialAnswer);
+    expect(coachsStats(l, true)[STAT_ESSAI].label).toBe(translations[l].offres.trialStat);
+  });
+
+  it('/coachs : chiffre d’avant en production, trois plans en preview', async () => {
+    const page = (env: string) => sous(env, () => {
+      const Page = require('@/app/coachs/page').default;
+      return Page({ searchParams: Promise.resolve({}) }) as Promise<React.ReactElement>;
+    }).then(rendre);
+    expect(await page('production')).toContain(translations.fr.coachs.stats[STAT_ESSAI].label);
+    const preview = await page('preview');
+    expect(preview).toContain(translations.fr.offres.trialStat);
+    expect(preview).not.toContain(translations.fr.coachs.stats[STAT_ESSAI].label);
+  });
 });
 
 describe('/pricing', () => {
@@ -113,6 +170,11 @@ describe('/pricing', () => {
     expect(html).toContain('Trois plans.');
     expect(html).not.toContain('Plan Complet');
   });
+
+  it('FAQ en tutoiement', () => {
+    const { translations } = require('@/data/landing');
+    expect(JSON.stringify(translations.fr.offres.page.faq)).not.toMatch(/\b(vous|votre|vos)\b/i);
+  });
 });
 
 describe('cartes : prix lus dans lib/plans.ts', () => {
@@ -126,6 +188,13 @@ describe('cartes : prix lus dans lib/plans.ts', () => {
       expect(carte(html, id)).toContain(`${monthlyDisplayEuros(id, annual ? 'annual' : 'monthly')} €`);
     }
     expect(html.includes('Facturé annuellement')).toBe(annual);
+  });
+
+  it.each(['fr', 'en'])('%s : la carte Box n’annonce plus la programmation automatique', (locale) => {
+    const { PlanCards } = require('@/components/landing-gym/plan-cards');
+    const html = rendre(React.createElement(PlanCards, { locale, annual: false }));
+    expect(html).not.toMatch(/programmation automatique|automatic programming/i);
+    expect(carte(html, 'box').match(/<li>/g)).toHaveLength(4);
   });
 
   it('les montants attendus : 29 / 39 / 69 €, en annuel 23 / 31 / 55 €', () => {

@@ -118,7 +118,7 @@ function OffresPricing({
       <div className="pricing-footer">
         <p>{o.reassurance}</p>
         <a className="text-link" href="/pricing">
-          {t.compare}
+          {o.seePricing}
           <ArrowRight size={16} aria-hidden="true" />
         </a>
       </div>
