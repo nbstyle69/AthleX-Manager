@@ -3,10 +3,14 @@ import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { plans, translations, type Locale } from "@/data/landing";
 import { CheckList, SectionHeading } from "./sections";
+import { PlanCards } from "./plan-cards";
 
-export function Pricing({ locale }: { locale: Locale }) {
+// `offres` : OFFRES_PUBLIQUES, lu par la page serveur. Faux (production) :
+// la section d'avant, inchangée.
+export function Pricing({ locale, offres = false }: { locale: Locale; offres?: boolean }) {
   const [annual, setAnnual] = useState(false);
   const t = translations[locale].pricing;
+  if (offres) return <OffresPricing locale={locale} annual={annual} setAnnual={setAnnual} />;
   const trial = translations[locale].common.trial;
   const cards = [
     {
@@ -78,6 +82,41 @@ export function Pricing({ locale }: { locale: Locale }) {
       </div>
       <div className="pricing-footer">
         <p>{t.reassurance}</p>
+        <a className="text-link" href="/pricing">
+          {t.compare}
+          <ArrowRight size={16} aria-hidden="true" />
+        </a>
+      </div>
+    </section>
+  );
+}
+
+function OffresPricing({
+  locale,
+  annual,
+  setAnnual,
+}: {
+  locale: Locale;
+  annual: boolean;
+  setAnnual: (v: boolean) => void;
+}) {
+  const t = translations[locale].pricing;
+  const o = translations[locale].offres;
+  return (
+    <section id="tarifs" className="section" aria-labelledby="pricing-title">
+      <SectionHeading id="pricing-title" label={t.label} title={t.title} copy={t.copy} />
+      <div className="billing-switch" role="group" aria-label={t.billing}>
+        <button aria-pressed={!annual} onClick={() => setAnnual(false)}>
+          {t.monthly}
+        </button>
+        <button aria-pressed={annual} onClick={() => setAnnual(true)}>
+          {t.annually}
+          <span className="discount-badge">{o.discount}</span>
+        </button>
+      </div>
+      <PlanCards locale={locale} annual={annual} />
+      <div className="pricing-footer">
+        <p>{o.reassurance}</p>
         <a className="text-link" href="/pricing">
           {t.compare}
           <ArrowRight size={16} aria-hidden="true" />

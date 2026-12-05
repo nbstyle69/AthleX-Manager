@@ -59,7 +59,13 @@ const homeMeta = (l: Locale) => translations[l].meta;
 const athletesMeta = (l: Locale) => translations[l].athletes.meta;
 const coachsMeta = (l: Locale) => translations[l].coachs.meta;
 
-export function LandingPage({ initialLocale = "fr" }: { initialLocale?: Locale }) {
+export function LandingPage({
+  initialLocale = "fr",
+  offres = false,
+}: {
+  initialLocale?: Locale;
+  offres?: boolean;
+}) {
   return (
     <LandingShell initialLocale={initialLocale} meta={homeMeta}>
       {(locale) => (
@@ -67,7 +73,7 @@ export function LandingPage({ initialLocale = "fr" }: { initialLocale?: Locale }
           <Hero locale={locale} />
           <Audience locale={locale} />
           <Steps locale={locale} />
-          <Pricing locale={locale} />
+          <Pricing locale={locale} offres={offres} />
           <Faq locale={locale} />
           <FinalCta locale={locale} />
         </>

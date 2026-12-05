@@ -275,13 +275,13 @@ const ATTENDU: { file: string; kind: 'error' | 'info'; title: string; body: stri
     "body": "`Erreur: ${e?.message ?? e}`"
   },
   {
-    "file": "app/pricing/page.tsx",
+    "file": "app/pricing/PricingPage.tsx",
     "kind": "error",
     "title": "t.funnel.common.errorTitle",
     "body": "data.error ?? p.checkoutError"
   },
   {
-    "file": "app/pricing/page.tsx",
+    "file": "app/pricing/PricingPage.tsx",
     "kind": "error",
     "title": "t.funnel.common.errorTitle",
     "body": "err instanceof Error ? err.message : t.funnel.common.networkError"
@@ -419,6 +419,6 @@ describe('Section E : chaque alerte devient la boîte d’information, texte d�
     expect(translations.fr.funnel.common.close).toBe('Fermer');
     expect(translations.en.funnel.common.errorTitle).toBe('Something went wrong');
     expect(translations.en.funnel.common.close).toBe('Close');
-    expect(lire('app/pricing/page.tsx').split('closeLabel: t.funnel.common.close').length - 1).toBe(2);
+    expect(lire('app/pricing/PricingPage.tsx').split('closeLabel: t.funnel.common.close').length - 1).toBe(2);
   });
 });

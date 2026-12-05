@@ -2,20 +2,22 @@ import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { translations } from '@/data/landing';
 
-/** Landing : jamais « CrossFit » ni « Hyrox », et une version anglaise sans français. */
+/** Landing et /pricing : jamais « CrossFit », « Hyrox » ni « CrossTraining », et une version anglaise sans français. */
 const DIR = 'components/landing-gym';
 const FICHIERS = [
   'data/landing.ts',
   'app/landing/page.tsx',
   'app/athletes/page.tsx',
   'app/coachs/page.tsx',
+  'app/pricing/page.tsx',
+  'components/pricing/OffresPricing.tsx',
   'app/landing/landing.css',
   ...readdirSync(join(process.cwd(), DIR)).map((f) => `${DIR}/${f}`),
 ];
 
 describe('vocabulaire de la landing', () => {
-  it.each(FICHIERS)('%s : jamais « CrossFit » ni « Hyrox »', (f) => {
-    expect(readFileSync(join(process.cwd(), f), 'utf8')).not.toMatch(/crossfit|hyrox/i);
+  it.each(FICHIERS)('%s : jamais « CrossFit », « Hyrox » ni « CrossTraining »', (f) => {
+    expect(readFileSync(join(process.cwd(), f), 'utf8')).not.toMatch(/crossfit|hyrox|cross-?training/i);
   });
 
   it('les deux langues ont les mêmes clés', () => {
