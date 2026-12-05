@@ -11,6 +11,7 @@ const FICHIERS = [
   'app/coachs/page.tsx',
   'app/pricing/page.tsx',
   'components/pricing/OffresPricing.tsx',
+  'app/(auth)/signup/choix/SignupChoice.tsx',
   'app/landing/landing.css',
   ...readdirSync(join(process.cwd(), DIR)).map((f) => `${DIR}/${f}`),
 ];

@@ -95,6 +95,19 @@ export function parseBillingPeriod(value: unknown): BillingPeriod | null {
   return isBillingPeriod(value) ? value : null;
 }
 
+/**
+ * Plan présélectionné par le site public (`?plan=` de /pricing/onboarding, #482
+ * lot 7b) : absent ou inconnu → box, comme avant. create-box le revalide.
+ */
+export function planDemande(value: unknown): PlanId {
+  return isPlanId(value) ? value : DEFAULT_PLAN;
+}
+
+/** Lien du tunnel de création avec le plan choisi. */
+export function onboardingHref(plan: PlanId): string {
+  return `/pricing/onboarding?plan=${plan}`;
+}
+
 /** Plan lu en base : une valeur absente ou inconnue est traitée comme box. */
 export function planFromDatabase(value: unknown): PlanId {
   return isPlanId(value) ? value : DEFAULT_PLAN;
