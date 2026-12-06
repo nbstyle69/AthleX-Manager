@@ -12,7 +12,8 @@ import { LandingHeader } from '@/components/landing/header';
 import { useLanguage } from '@/components/language-provider';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { connexionHref, planDuCorps } from '@/lib/plans';
+import { connexionHref, estEspaceCoach, planDemande, planDuCorps, textePlan } from '@/lib/plans';
+import { PlanChoisi } from '@/components/offres/PlanChoisi';
 
 type Step = 'account' | 'box' | 'done';
 
@@ -24,7 +25,11 @@ export default function OnboardingPage({ offres }: { offres: boolean }) {
   const { t } = useLanguage();
   const planParam = useSearchParams().get('plan');
   const connexion = connexionHref(offres, planParam);
-  const o = t.funnel.onboarding;
+  // Avec les offres (#482 lot 7d) : plan rappelé, et « espace coach » au lieu
+  // de « box » pour Coach et Coach+. Sans (production) : rien ne change.
+  const plan = offres ? planDemande(planParam) : null;
+  const base = t.funnel.onboarding;
+  const o = estEspaceCoach(plan) ? { ...base, ...base.coach } : base;
   const [step, setStep] = useState<Step>('account');
   // Un compte existe déjà avec cet e-mail : le tunnel s'arrête et propose la
   // connexion. Il ne crée jamais de box pour un compte existant (issue #342) —
@@ -153,6 +158,12 @@ export default function OnboardingPage({ offres }: { offres: boolean }) {
               );
             })}
           </div>
+
+          {plan && step !== 'done' && (
+            <div className="mb-4">
+              <PlanChoisi plan={plan} textes={o.planChoisi} />
+            </div>
+          )}
 
           {/* ── Step 1: Account ── */}
           {step === 'account' && (
@@ -496,6 +507,11 @@ export default function OnboardingPage({ offres }: { offres: boolean }) {
                   </p>
                   <p className="text-xs text-ax-text-muted">{o.inviteHint}</p>
                   <div className="border-t border-ax-border my-2" />
+                  {plan && (
+                    <p className="text-xs text-ax-text-muted" data-testid="tunnel-plan-termine">
+                      <span className="text-ax-text-secondary font-semibold">{o.planChoisi.doneLabel}</span> {textePlan(o.planChoisi.doneValue, plan)}
+                    </p>
+                  )}
                   <p className="text-xs text-ax-text-muted">
                     <span className="text-ax-text-secondary font-semibold">{o.recapEmail}</span> {email}
                   </p>
