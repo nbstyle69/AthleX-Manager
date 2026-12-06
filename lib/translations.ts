@@ -678,6 +678,29 @@ export const translations = {
           "Partage ce code à tes adhérents pour qu'ils rejoignent ta box dans l'app mobile.",
         accessCta: 'Accéder à AthleX Manager',
         billingHint: "L'abonnement sera proposé automatiquement à la fin de ton essai gratuit.",
+        // Plan choisi (#482 lot 7d, Figma 296:4346) : {plan}, {prix} et {jours}
+        // sont lus dans lib/plans.ts (textePlan), jamais écrits ici.
+        planChoisi: {
+          title: 'Plan choisi',
+          price: '{plan} · {prix} € / mois TTC',
+          trial: 'Essai gratuit de {jours} jours, sans carte bancaire.',
+          change: 'Changer de plan',
+          doneLabel: 'Plan :',
+          doneValue: '{plan} · {prix} € / mois TTC après l’essai',
+        },
+        // Plans Coach et Coach+ : « espace coach » au lieu de « box » (décision de Nab).
+        coach: {
+          steps: ['Compte', 'Espace', 'Terminé'],
+          boxTitle: 'Créer ton espace coach',
+          logoLabel: 'Logo de ton espace',
+          boxName: 'Nom de ton espace *',
+          foundedAt: 'Date de lancement',
+          recapBox: 'Espace :',
+          createCta: 'Créer mon espace — Essai gratuit',
+          doneTitle: 'Espace créé avec succès !',
+          inviteHint: "Partage ce code à tes athlètes pour qu'ils rejoignent ton espace dans l'app mobile.",
+          accountExists: 'Un compte existe déjà avec cet e-mail. Connecte-toi, puis crée ton espace coach depuis ton compte.',
+        },
       },
       success: {
         title: 'Souscription réussie !',
@@ -1364,6 +1387,26 @@ export const translations = {
         inviteHint: 'Share this code with your members so they can join your gym in the mobile app.',
         accessCta: 'Open AthleX Manager',
         billingHint: 'The subscription will be offered automatically when your free trial ends.',
+        planChoisi: {
+          title: 'Chosen plan',
+          price: '{plan} · €{prix} / month incl. tax',
+          trial: '{jours}-day free trial, no card required.',
+          change: 'Change plan',
+          doneLabel: 'Plan:',
+          doneValue: '{plan} · €{prix} / month incl. tax after the trial',
+        },
+        coach: {
+          steps: ['Account', 'Space', 'Done'],
+          boxTitle: 'Create your coach space',
+          logoLabel: 'Your space logo',
+          boxName: 'Your space name *',
+          foundedAt: 'Launch date',
+          recapBox: 'Space:',
+          createCta: 'Create my space — free trial',
+          doneTitle: 'Space created successfully!',
+          inviteHint: 'Share this code with your athletes so they can join your space in the mobile app.',
+          accountExists: 'An account already exists with this email. Sign in, then create your coach space from your account.',
+        },
       },
       success: {
         title: 'Subscription complete!',

@@ -12,7 +12,8 @@ import { Building2, MapPin, Globe, Mail, Phone, Calendar, Loader2, AlertCircle, 
  * est portée par la session — la route lit le cookie, pas un e-mail ni un mot
  * de passe dans le corps — et le rôle ne bascule qu'une fois la box créée.
  */
-export default function CreateBoxForm({ email, plan }: { email: string; plan?: PlanId }) {
+// `espaceCoach` (#482 lot 7d) : plans Coach et Coach+, « espace » au lieu de « box ».
+export default function CreateBoxForm({ email, plan, espaceCoach = false }: { email: string; plan?: PlanId; espaceCoach?: boolean }) {
   const [boxName, setBoxName] = useState('');
   const [address, setAddress] = useState('');
   const [website, setWebsite] = useState('');
@@ -28,7 +29,7 @@ export default function CreateBoxForm({ email, plan }: { email: string; plan?: P
   const lbl = 'block text-xs font-semibold text-gray-400 mb-1.5 uppercase tracking-wider';
 
   async function submit() {
-    if (!boxName.trim()) { setError('Le nom de la box est requis.'); return; }
+    if (!boxName.trim()) { setError(espaceCoach ? 'Le nom de l’espace est requis.' : 'Le nom de la box est requis.'); return; }
     setLoading(true);
     setError(null);
     try {
@@ -62,12 +63,12 @@ export default function CreateBoxForm({ email, plan }: { email: string; plan?: P
   return (
     <div className="bg-[#111] border border-white/[0.06] rounded-2xl p-6 space-y-5" data-testid="creer-ma-box">
       <p className="text-sm text-gray-400">
-        Tu es connecté avec <span className="text-white font-semibold">{email}</span>. La box sera rattachée à ce compte,
-        qui en deviendra le gérant. Ton historique d&apos;athlète reste intact.
+        Tu es connecté avec <span className="text-white font-semibold">{email}</span>.{' '}
+        {espaceCoach ? 'L’espace sera rattaché à ce compte' : 'La box sera rattachée à ce compte'}, qui en deviendra le gérant. Ton historique d&apos;athlète reste intact.
       </p>
 
       <div>
-        <label className={lbl}>Nom de la box *</label>
+        <label className={lbl}>{espaceCoach ? 'Nom de ton espace *' : 'Nom de la box *'}</label>
         <div className="relative">
           <Building2 size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-600" />
           <input value={boxName} onChange={e => setBoxName(e.target.value)} placeholder="Nom de ma salle ici" className={withIcon} data-testid="box-nom" />
@@ -103,7 +104,7 @@ export default function CreateBoxForm({ email, plan }: { email: string; plan?: P
           </div>
         </div>
         <div>
-          <label className={lbl}>Date d&apos;ouverture</label>
+          <label className={lbl}>{espaceCoach ? 'Date de lancement' : "Date d'ouverture"}</label>
           <div className="relative">
             <Calendar size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-600" />
             <input type="date" value={foundedAt} onChange={e => setFoundedAt(e.target.value)} className={withIcon} />
@@ -128,7 +129,7 @@ export default function CreateBoxForm({ email, plan }: { email: string; plan?: P
         data-testid="box-creer"
         className="w-full flex items-center justify-center gap-2 bg-white hover:bg-gray-100 disabled:opacity-50 text-[#0A0A0A] font-bold py-3.5 rounded-xl transition-colors"
       >
-        {loading ? <Loader2 size={16} className="animate-spin" /> : <>Créer ma box <ChevronRight size={16} /></>}
+        {loading ? <Loader2 size={16} className="animate-spin" /> : <>{espaceCoach ? 'Créer mon espace coach' : 'Créer ma box'} <ChevronRight size={16} /></>}
       </button>
     </div>
   );

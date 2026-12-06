@@ -139,6 +139,19 @@ export function connexionHref(offres: boolean, planParam: string | null): string
   return destinationHref(creerMaBoxHref(planDemande(planParam)));
 }
 
+/** Plans Coach et Coach+ : « espace coach » au lieu de « box » (#482 lot 7d). */
+export function estEspaceCoach(plan: PlanId | null | undefined): boolean {
+  return plan === 'coach' || plan === 'coach_plus';
+}
+
+/** Texte du plan choisi : {plan}, {prix} (mensuel TTC, en euros) et {jours} lus ici. */
+export function textePlan(modele: string, plan: PlanId): string {
+  return modele
+    .replace('{plan}', PLANS[plan].label)
+    .replace('{prix}', String(monthlyDisplayEuros(plan, 'monthly')))
+    .replace('{jours}', String(TRIAL_DAYS));
+}
+
 /** Plan lu en base : une valeur absente ou inconnue est traitée comme box. */
 export function planFromDatabase(value: unknown): PlanId {
   return isPlanId(value) ? value : DEFAULT_PLAN;
