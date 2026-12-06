@@ -8,6 +8,8 @@ import {
   translations,
   type Locale,
 } from "@/data/landing";
+import { useOffres } from "@/components/offres-context";
+import { essaiHref } from "@/lib/plans";
 
 export function Brand({ locale = "fr" }: { locale?: Locale }) {
   return (
@@ -76,6 +78,7 @@ export function Header({
   const [menu, setMenu] = useState(false);
   const t = translations[locale].nav;
   const links = navLinks(locale, active);
+  const essai = essaiHref(useOffres());
   return (
     <>
       <a className="skip-link" href="#main">
@@ -98,7 +101,7 @@ export function Header({
             <a className="login-link" href="/login">
               {t.login}
             </a>
-            <a className="button button-primary header-trial" href="/pricing/onboarding">
+            <a className="button button-primary header-trial" href={essai}>
               {t.trial}
               <ArrowRight size={16} aria-hidden="true" />
             </a>

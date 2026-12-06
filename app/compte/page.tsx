@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient, createServiceClient, getAdminBoxes, getMyDestination, getServerUser } from '@/lib/supabase/server';
 import { DESTINATION_ROUTE } from '@/lib/auth/destination';
+import { OFFRES_PUBLIQUES } from '@/lib/plans';
 import { CreditCard, Ticket, Dumbbell, CalendarClock, Search, Building2 } from 'lucide-react';
 import AccountProfileForm from './AccountProfileForm';
 import ManageSubscription from './ManageSubscription';
@@ -282,7 +283,7 @@ export default async function AccountPage() {
           {!ownsBox && (
             <div className={hasManager ? 'space-y-3 mt-5' : 'space-y-3'}>
               <p className="text-sm text-gray-500">Tu gères une salle ? Crée ta box depuis ce compte : tu en deviens le gérant, ton historique d&apos;athlète reste intact.</p>
-              <Link href="/compte/creer-ma-box" className="inline-flex items-center gap-2 border border-white/20 hover:border-white/40 text-white text-sm font-bold px-4 py-2.5 rounded-xl transition-colors" data-testid="creer-ma-box-lien">
+              <Link href={OFFRES_PUBLIQUES ? '/pricing' : '/compte/creer-ma-box'} className="inline-flex items-center gap-2 border border-white/20 hover:border-white/40 text-white text-sm font-bold px-4 py-2.5 rounded-xl transition-colors" data-testid="creer-ma-box-lien">
                 <Building2 size={15} /> Créer ma box
               </Link>
             </div>

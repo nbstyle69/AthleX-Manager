@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import type { PlanId } from '@/lib/plans';
 import { Building2, MapPin, Globe, Mail, Phone, Calendar, Loader2, AlertCircle, ChevronRight } from 'lucide-react';
 
 /**
@@ -11,7 +12,7 @@ import { Building2, MapPin, Globe, Mail, Phone, Calendar, Loader2, AlertCircle, 
  * est portée par la session — la route lit le cookie, pas un e-mail ni un mot
  * de passe dans le corps — et le rôle ne bascule qu'une fois la box créée.
  */
-export default function CreateBoxForm({ email }: { email: string }) {
+export default function CreateBoxForm({ email, plan }: { email: string; plan?: PlanId }) {
   const [boxName, setBoxName] = useState('');
   const [address, setAddress] = useState('');
   const [website, setWebsite] = useState('');
@@ -36,6 +37,7 @@ export default function CreateBoxForm({ email }: { email: string }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           mode: 'existing_account',
+          ...(plan && { plan }),
           box_name: boxName,
           box_address: address,
           box_website: website,
