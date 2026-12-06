@@ -699,6 +699,7 @@ export const translations = {
           createCta: 'Créer mon espace — Essai gratuit',
           doneTitle: 'Espace créé avec succès !',
           inviteHint: "Partage ce code à tes athlètes pour qu'ils rejoignent ton espace dans l'app mobile.",
+          accountExists: 'Un compte existe déjà avec cet e-mail. Connecte-toi, puis crée ton espace coach depuis ton compte.',
         },
       },
       success: {
@@ -1404,6 +1405,7 @@ export const translations = {
           createCta: 'Create my space — free trial',
           doneTitle: 'Space created successfully!',
           inviteHint: 'Share this code with your athletes so they can join your space in the mobile app.',
+          accountExists: 'An account already exists with this email. Sign in, then create your coach space from your account.',
         },
       },
       success: {
