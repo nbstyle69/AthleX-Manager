@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServiceClient, getServerUser } from '@/lib/supabase/server';
 import { boxPlanInfo, type BoxSubscriptionTier } from '@/lib/boxPlanTier';
+import { DEFAULT_PLAN, TRIAL_DAYS } from '@/lib/plans';
 
 async function checkAdmin() {
   const user = await getServerUser();
@@ -71,12 +72,56 @@ export async function POST(req: NextRequest) {
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  // Also add the owner as a member of the box
-  await supabase.from('box_members').insert({
+  // Le propriétaire devient membre, puis la box reçoit sa ligne d'essai, la
+  // même que /api/create-box (#513). Sans elle, la box n'a ni essai ni plan,
+  // et « Offrir cette box » ne la trouve pas.
+  const { error: memberError } = await supabase.from('box_members').insert({
     box_id: data.id,
     member_id: owner_id,
     status: 'active',
   });
+
+  let failure: { etape: string; code: string | null } | null = memberError
+    ? { etape: 'box_members.insert', code: (memberError as { code?: string }).code ?? null }
+    : null;
+
+  if (!failure) {
+    const trialEndsAt = new Date(Date.now() + TRIAL_DAYS * 24 * 60 * 60 * 1000).toISOString();
+    const { error: subError } = await supabase.from('box_subscriptions').insert({
+      box_id: data.id,
+      plan_tier: 'trial',
+      status: 'trialing',
+      trial_ends_at: trialEndsAt,
+      is_early_adopter: false,
+      plan: DEFAULT_PLAN,
+    });
+    if (subError) failure = { etape: 'box_subscriptions.insert', code: (subError as { code?: string }).code ?? null };
+  }
+
+  // Échec : ce que cette requête vient d'écrire est retiré, par l'identifiant
+  // de la box uniquement — ses membres d'abord, puis la box.
+  if (failure) {
+    console.error('admin-boxes error', JSON.stringify({ ...failure, box_id: data.id }));
+    const { error: membersDelError } = await supabase.from('box_members').delete().eq('box_id', data.id);
+    const { error: boxDelError } = membersDelError
+      ? { error: membersDelError }
+      : await supabase.from('boxes').delete().eq('id', data.id);
+    if (boxDelError) {
+      console.error('admin-boxes error', JSON.stringify({
+        etape: membersDelError ? 'box_members.delete_compensation' : 'boxes.delete_compensation',
+        code: (boxDelError as { code?: string }).code ?? null,
+        box_orpheline: data.id,
+      }));
+      return NextResponse.json({
+        error: `La création de la box a échoué et n’a pas pu être annulée. Référence : ${data.id}`,
+        box_orpheline: data.id,
+      }, { status: 500 });
+    }
+    return NextResponse.json(
+      { error: "La création de la box a échoué. Rien n'a été créé : réessaie." },
+      { status: 500 },
+    );
+  }
 
   return NextResponse.json(data);
 }
