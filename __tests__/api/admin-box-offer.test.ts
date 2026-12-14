@@ -91,6 +91,53 @@ describe('super_admin', () => {
     expect(res._data).toEqual({ error: 'm', code: 'ABONNEMENT_EN_COURS' });
   });
 
+  // #513 : le vrai cœur, sur une base où la box existe ou non, et n'a pas de ligne d'abonnement.
+  describe.each(['offrir', 'ne_plus_offrir'])('box sans ligne d’abonnement (%s)', (action) => {
+    let stripe: any;
+    function baseSansLigne(boxExiste: boolean) {
+      coeur.mockImplementation(jest.requireActual('@/lib/boxOffer').changeBoxOffer);
+      stripe = { subscriptions: { retrieve: jest.fn() }, checkout: { sessions: { list: jest.fn(), expire: jest.fn(), retrieve: jest.fn() } } };
+      (getPlatformStripe as jest.Mock).mockReturnValue(stripe);
+      const lecture = (data: any) => {
+        const c: any = {};
+        for (const m of ['select', 'eq', 'order', 'limit', 'is', 'update']) c[m] = jest.fn(() => c);
+        c.maybeSingle = jest.fn().mockResolvedValue({ data, error: null });
+        c.then = (ok: any, ko: any) => Promise.resolve({ data: data ? [data] : [], error: null }).then(ok, ko);
+        return c;
+      };
+      service.from.mockImplementation((table: string) => {
+        if (table === 'profiles') return profil;
+        if (table === 'boxes') return lecture(boxExiste ? { id: BOX, owner_id: 'o-1', archived_at: null, archive_scheduled_at: null } : null);
+        if (table === 'box_subscriptions') return lecture(null);
+        throw new Error(`table inattendue : ${table}`);
+      });
+    }
+    const stripeJamaisAppele = () => {
+      expect(stripe.subscriptions.retrieve).not.toHaveBeenCalled();
+      expect(stripe.checkout.sessions.list).not.toHaveBeenCalled();
+      expect(stripe.checkout.sessions.expire).not.toHaveBeenCalled();
+    };
+
+    it('box absente de boxes → 404 BOX_INTROUVABLE', async () => {
+      baseSansLigne(false);
+      const res: any = await POST(req({ action }), params);
+      expect(res._status).toBe(404);
+      expect(res._data).toEqual({ error: 'Box introuvable.', code: 'BOX_INTROUVABLE' });
+      stripeJamaisAppele();
+    });
+
+    it('box présente, sans ligne → 409 ABONNEMENT_ABSENT, Stripe jamais appelé', async () => {
+      baseSansLigne(true);
+      const res: any = await POST(req({ action }), params);
+      expect(res._status).toBe(409);
+      expect(res._data).toEqual({
+        error: 'Cette box n’a pas de ligne d’abonnement AthleX. Contacte le support technique.',
+        code: 'ABONNEMENT_ABSENT',
+      });
+      stripeJamaisAppele();
+    });
+  });
+
   it('panne : 500 sans détail, journalisée sans donnée personnelle', async () => {
     coeur.mockRejectedValue(new Error('secret interne'));
     const res: any = await POST(req({ action: 'offrir' }), params);

@@ -317,13 +317,26 @@ describe('offrir, ne plus offrir, offrir de nouveau', () => {
 });
 
 describe('introuvable et pannes de base', () => {
-  it('box inconnue → 404', async () => {
-    expect(await offrir('nulle-part')).toEqual({ ok: false, status: 404, code: 'BOX_INTROUVABLE', message: OFFER_MESSAGES.BOX_INTROUVABLE });
+  it.each(['offrir', 'ne_plus_offrir'] as const)('box absente de boxes → BOX_INTROUVABLE 404 (%s), Stripe jamais appelé', async (action) => {
+    expect(await changeBoxOffer(deps(), 'nulle-part', action, 'admin-1', NOW))
+      .toEqual({ ok: false, status: 404, code: 'BOX_INTROUVABLE', message: 'Box introuvable.' });
+    expect(retrieve).not.toHaveBeenCalled();
+    expect(sessions.list).not.toHaveBeenCalled();
   });
-  it('box sans ligne d’abonnement → 404, rien n’est créé', async () => {
+  // #513 : une box créée depuis /admin avant le correctif n'a pas de ligne.
+  it.each(['offrir', 'ne_plus_offrir'] as const)('box présente sans ligne d’abonnement → ABONNEMENT_ABSENT 409 (%s), rien n’est créé ni appelé', async (action) => {
+    base({ stripe_subscription_id: 'sub_1' });
     db.box_subscriptions = [];
-    expect(await offrir()).toMatchObject({ ok: false, status: 404, code: 'BOX_INTROUVABLE' });
+    expect(await changeBoxOffer(deps(), 'box-1', action, 'admin-1', NOW)).toEqual({
+      ok: false, status: 409, code: 'ABONNEMENT_ABSENT',
+      message: 'Cette box n’a pas de ligne d’abonnement AthleX. Contacte le support technique.',
+    });
     expect(db.box_subscriptions).toEqual([]);
+    expect(ecritures).toEqual([]);
+    expect(retrieve).not.toHaveBeenCalled();
+    expect(sessions.list).not.toHaveBeenCalled();
+    expect(sessions.expire).not.toHaveBeenCalled();
+    expect(mockRetirer).not.toHaveBeenCalled();
   });
   it.each(['boxes.select', 'box_subscriptions.select', 'box_subscriptions.update'])('panne sur %s → erreur levée, pas de succès annoncé', async (cle) => {
     panne[cle] = 'panne';
