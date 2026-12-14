@@ -22,11 +22,12 @@ import { retirerRemise, type Deps } from '@/lib/boxDiscountServer';
 export type OfferAction = 'offrir' | 'ne_plus_offrir';
 
 export type OfferCode =
-  | 'BOX_INTROUVABLE' | 'BOX_ARCHIVEE' | 'BOX_ARCHIVAGE_PROGRAMME' | 'BOX_SUPPLEMENTAIRE'
+  | 'BOX_INTROUVABLE' | 'ABONNEMENT_ABSENT' | 'BOX_ARCHIVEE' | 'BOX_ARCHIVAGE_PROGRAMME' | 'BOX_SUPPLEMENTAIRE'
   | 'ABONNEMENT_EN_COURS' | 'ABONNEMENT_IMPAYE' | 'DEJA_OFFERTE' | 'PAS_OFFERTE' | 'PAIEMENT_EN_COURS';
 
 export const OFFER_MESSAGES: Record<OfferCode, string> = {
   BOX_INTROUVABLE: 'Box introuvable.',
+  ABONNEMENT_ABSENT: 'Cette box n’a pas de ligne d’abonnement AthleX. Contacte le support technique.',
   BOX_ARCHIVEE: 'Cette box est archivée. Désarchive-la d’abord.',
   BOX_ARCHIVAGE_PROGRAMME: 'L’archivage de cette box est programmé. Annule-le d’abord.',
   BOX_SUPPLEMENTAIRE: 'Cette box est une box supplémentaire de son propriétaire : elle dépend de l’option Multi et ne peut pas être offerte ici.',
@@ -62,7 +63,8 @@ export async function changeBoxOffer(deps: Deps, boxId: string, action: OfferAct
     .select('plan, billing_source, stripe_subscription_id, stripe_customer_id').eq('box_id', boxId).maybeSingle();
   if (error) throw new Error(`box_subscriptions.select: ${error.message}`);
   const sub = row as { plan?: unknown; billing_source?: string | null; stripe_subscription_id?: string | null; stripe_customer_id?: string | null } | null;
-  if (!sub) return refuse('BOX_INTROUVABLE', 404);
+  // La box existe mais n'a pas de ligne d'abonnement (#513) : ce n'est pas une box introuvable.
+  if (!sub) return refuse('ABONNEMENT_ABSENT');
   const plan = planFromDatabase(sub.plan);
   const offerte = sub.billing_source === 'manual';
 
