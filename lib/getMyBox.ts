@@ -1,4 +1,5 @@
 import { SupabaseClient } from '@supabase/supabase-js';
+import { boxHint } from '@/lib/auth/destination';
 
 export const ACTIVE_BOX_COOKIE = 'active_box_id';
 
@@ -46,17 +47,26 @@ export async function getMyAdminBoxes(supabase: SupabaseClient): Promise<MyAdmin
  * Aucun `userId` en paramètre : l'autorité est `auth.uid()` côté base. Le
  * passer aurait laissé croire que l'appelant choisit de qui il lit le titre.
  *
- * On garde toutes les box (jamais `.single()`, qui lève sur plusieurs lignes)
- * et on choisit celle du cookie `active_box_id` posé par le sélecteur, sinon la
+ * La box retenue est celle que rend `get_my_destination`, comme côté serveur :
+ * le cookie `active_box_id` n'y est qu'un indice, suivi seulement s'il désigne
+ * une box du titre retenu. Sans box rendue (compte admin), le cookie, sinon la
  * plus ancienne. Le titre remonte avec la box : une page argent doit s'en
  * servir pour se taire, jamais comme autorisation — le refus est côté serveur.
  */
 export async function getMyBox(
   supabase: SupabaseClient,
 ): Promise<{ id: string; my_role: 'owner' | 'coach' } | null> {
+  const { data, error } = await supabase.rpc('get_my_destination', {
+    p_box_hint: boxHint(readActiveBoxCookie()),
+  });
+  if (error) throw new Error(`get_my_destination a échoué : ${error.message}`);
+  const row = (Array.isArray(data) ? data[0] : data) as
+    | { box_id: string | null; box_role: 'owner' | 'coach' | null }
+    | undefined;
+  if (row?.box_id && row.box_role) return { id: row.box_id, my_role: row.box_role };
+
   const boxes = await getMyAdminBoxes(supabase);
   if (boxes.length === 0) return null;
-
   const wanted = readActiveBoxCookie();
   const active = wanted ? boxes.find((b) => b.id === wanted) : undefined;
   const box = active ?? boxes[0];

@@ -2,15 +2,15 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { Users, FolderOpen, MessageSquare, LayoutDashboard, LogOut, Dumbbell, Sun, Moon, CalendarClock, CalendarDays, Newspaper, BarChart3, Trophy, Settings, Tag, CreditCard, CircleHelp, LifeBuoy, Inbox, Store, UserPlus, MailPlus, ChevronDown, UserCircle, Bell } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
+import { logout } from '@/lib/auth/logout';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/components/ThemeProvider';
 import BoxSwitcher, { type SwitcherBox } from '@/components/layout/BoxSwitcher';
 import MobileNavBar, { useMobileMenu } from '@/components/layout/MobileNavBar';
 import { COACH_HREFS } from '@/lib/authz/coach-perimeter';
-import { ATHLETE_HOME } from '@/lib/authz/post-login';
+import { ATHLETE_HOME } from '@/lib/auth/destination';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 
@@ -91,7 +91,8 @@ function storageKey(email: string) {
 }
 
 interface SidebarProps {
-  box: { name: string; plan: string } | null;
+  /** `planName` : nom du plan de la box (#482) ; absent ou null, la pastille suit `plan` (plan_tier). */
+  box: { name: string; plan: string; planName?: string | null } | null;
   email: string;
   unreadCount?: number;
   supportUnread?: number;
@@ -101,23 +102,26 @@ interface SidebarProps {
   boxes?: SwitcherBox[];
   activeBoxId?: string;
   isOwnerAdmin?: boolean;
+  /** Entrées que le plan de la box n'inclut pas (#482) : masquées, la garde des routes rend l'écran « Non inclus ». */
+  hiddenHrefs?: string[];
 }
 
-export default function Sidebar({ box, email, unreadCount = 0, supportUnread = 0, isSupportAdmin = false, supportAdminUnread = 0, invitationsToCollect = 0, boxes = [], activeBoxId, isOwnerAdmin = false }: SidebarProps) {
+export default function Sidebar({ box, email, unreadCount = 0, supportUnread = 0, isSupportAdmin = false, supportAdminUnread = 0, invitationsToCollect = 0, boxes = [], activeBoxId, isOwnerAdmin = false, hiddenHrefs = [] }: SidebarProps) {
   const pathname = usePathname();
-  const router   = useRouter();
   const { theme, toggle } = useTheme();
 
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const { open: menuOpen, setOpen: setMenuOpen, onNavigate, onCloseAutoFocus } = useMobileMenu(pathname);
 
   const groups = useMemo<NavGroup[]>(
-    () => (isOwnerAdmin
-      ? GROUPS
-      : GROUPS
-        .map(g => ({ ...g, items: g.items.filter(i => COACH_HREFS.includes(i.href)) }))
-        .filter(g => g.items.length > 0)),
-    [isOwnerAdmin],
+    () => GROUPS
+      .map(g => ({
+        ...g,
+        items: g.items.filter(i => (isOwnerAdmin || COACH_HREFS.includes(i.href)) && !hiddenHrefs.includes(i.href)),
+      }))
+      .filter(g => g.items.length > 0),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isOwnerAdmin, hiddenHrefs.join(',')],
   );
 
   const badges = useMemo<Record<string, number>>(() => ({
@@ -167,13 +171,6 @@ export default function Sidebar({ box, email, unreadCount = 0, supportUnread = 0
     });
   }, [activeGroupKey, email]);
 
-  async function handleSignOut() {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.push('/login');
-    router.refresh();
-  }
-
   // Les paliers réellement écrits par la facturation : `trial`, `complete`,
   // `multi`. Le badge affichait « Starter » pour tout le reste, donc pour un
   // plan complet actif.
@@ -183,7 +180,7 @@ export default function Sidebar({ box, email, unreadCount = 0, supportUnread = 0
     multi:    'Multi-box',
   };
   const planColor = box?.plan === 'multi' ? 'text-ax-purple' : 'text-ax-text';
-  const planLabel = PLAN_LABELS[box?.plan ?? ''] ?? 'Aucun plan';
+  const planLabel = box?.planName ?? PLAN_LABELS[box?.plan ?? ''] ?? 'Aucun plan';
 
   const linkClass = (active: boolean) => cn(
     'flex items-center gap-3 px-3 py-2.5 rounded-ax-control text-sm font-semibold transition-colors relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ax-focus motion-reduce:transition-none',
@@ -319,7 +316,7 @@ export default function Sidebar({ box, email, unreadCount = 0, supportUnread = 0
         <Button
           variant="ax-outline"
           size="ax-compact"
-          onClick={handleSignOut}
+          onClick={logout}
           className="w-full justify-start mt-1 hover:text-ax-danger hover:bg-ax-danger-soft"
         >
           <LogOut size={15} />

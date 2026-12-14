@@ -46,6 +46,7 @@ NextResponse.redirect = jest.fn((url) => {
       set: (cookie) => jar.set(cookie.name, cookie),
       get: (name) => jar.get(name),
       getAll: () => [...jar.values()],
+      delete: (name) => jar.delete(name),
     },
   };
 });

@@ -2,15 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { DESTINATION_ROUTE } from '@/lib/auth/destination';
 
 /**
- * Destination du logo sur les pages publiques, résolue par le rôle.
- *
- * La source est la même que côté serveur (`get_my_admin_boxes()`) : gérant et
- * co-gérant rentrent au back-office, coach au Whiteboard, adhérent connecté
- * dans son espace, visiteur sur la landing. Le repli est `/landing` : tant que
- * le rôle n'est pas prononcé, le lien vaut celui d'un visiteur, jamais celui
- * d'un gérant.
+ * Destination du logo sur les pages publiques : la landing pour un visiteur,
+ * la route de destination pour un compte connecté (c'est la base qui choisit
+ * l'espace, get_my_destination). Tant que la session n'est pas lue, le lien
+ * vaut celui d'un visiteur.
  */
 export function useHomeHref(): string {
   const [href, setHref] = useState('/landing');
@@ -18,19 +16,8 @@ export function useHomeHref(): string {
   useEffect(() => {
     let vivant = true;
     (async () => {
-      const supabase = createClient();
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
-      const { data, error } = await supabase.rpc('get_my_admin_boxes');
-      if (!vivant) return;
-      if (error) {
-        setHref('/compte');
-        return;
-      }
-      const boxes: { my_role: string }[] = data ?? [];
-      if (boxes.some((b) => b.my_role === 'owner')) setHref('/');
-      else if (boxes.length > 0) setHref('/wods');
-      else setHref('/compte');
+      const { data: { user } } = await createClient().auth.getUser();
+      if (vivant && user) setHref(DESTINATION_ROUTE);
     })();
     return () => { vivant = false; };
   }, []);

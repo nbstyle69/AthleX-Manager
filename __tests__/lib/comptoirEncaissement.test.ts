@@ -243,7 +243,7 @@ describe('Invitations (67:869)', () => {
   const src = read('app/(dashboard)/invitations/page.tsx');
   it('« Prochaine échéance » masquée en encaissement box, et non envoyée', () => {
     expect(src).toMatch(/\{paymentMode === 'stripe' && \(\s*<div[^>]*data-testid="prochaine-echeance"/);
-    expect(src).toContain("p_next_due_date: paymentMode === 'stripe' ? dueDate || null : null,");
+    expect(src).toContain("p_next_due_date: !sansFormule && paymentMode === 'stripe' ? dueDate || null : null,");
   });
   it('durée payée envoyée à create_box_invitation', () => {
     expect(src).toMatch(/rpc\('create_box_invitation', \{[\s\S]{0,600}p_cash_months: cashMonths,/);

@@ -2,11 +2,13 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { NextResponse, type NextRequest } from 'next/server';
 import {
+  confirmDefaultNext,
   isConfirmType,
   recoveryErrorFrom,
-  safeNext,
+  RECOVERY_DEFAULT_NEXT,
   type RecoveryError,
 } from '@/lib/auth/recovery';
+import { safeReturnPath } from '@/lib/auth/safeNext';
 
 /**
  * Atterrissage des liens d'e-mail Supabase, vérifiés côté serveur.
@@ -36,14 +38,18 @@ export async function GET(request: NextRequest) {
   const type = params.get('type');
   // L'origine acceptée est celle qui sert la route : le domaine public en
   // production, l'URL de preview quand le lien est testé sur une preview.
-  const next = safeNext(params.get('next'), here.origin);
+  // Filtré avant tout usage : l'échec comme le succès redirigent vers `next`.
+  // Sans `next`, l'échec mène à la page de mot de passe (qui sait afficher
+  // l'erreur) et le succès dépend du type de lien.
+  const asked = safeReturnPath(params.get('next'), here.origin);
+  const next = asked ?? RECOVERY_DEFAULT_NEXT;
 
   if (!tokenHash || !isConfirmType(type)) {
     return failure(request, next, 'incomplete');
   }
 
   const store = await cookies();
-  const response = NextResponse.redirect(new URL(next, request.url));
+  const response = NextResponse.redirect(new URL(asked ?? confirmDefaultNext(type), request.url));
 
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     cookies: {

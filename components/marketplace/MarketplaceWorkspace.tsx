@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import {
   Plus, Pencil, Trash2, X, Check, Loader2, Search, Package,
-  Globe, Lock, Video, Upload, Info, AlertTriangle,
+  Globe, Lock, Video, Upload, Info, AlertTriangle, Send,
 } from 'lucide-react';
 import { SUBSCRIPTION_COLORS, subscriptionColorVar } from '@/lib/audience';
 import WodEditor from '@/components/wods/WodEditor';
@@ -26,12 +26,16 @@ import { ERROR_TITLE } from '@/lib/confirmDialog';
 import { askDeleteWithSubscriptions, countOf } from '@/lib/deleteWithSubscriptions';
 import { entryRefusalFrom, entryRefusalInfo } from '@/lib/entryRefusalView';
 import { parisDate } from '@/lib/datetime';
+import {
+  INVITATION_ONLY_DETAIL, LEVEL_LABEL, declineElement, formatOfferPrice, hasPending, invitationLinkState, isOfferedAccess, offerBadge,
+  pricingLabel, publisherName, serverMessage, shortParisDate,
+  type ReceivedInvitation, type SentInvitation, type Visibility,
+} from '@/lib/programmingInvitations';
+import { InviteBoxModal, SentInvitationsBlock, type InvitePreset } from '@/components/marketplace/ProgrammingInvitations';
+import { AcceptInvitationModal, ReceivedInvitationsSection } from '@/components/marketplace/ReceivedInvitations';
 
 const DISCIPLINES = ['crossfit', 'hyrox', 'hybrid', 'haltero', 'endurance'];
 const LEVELS = ['all', 'beginner', 'intermediate', 'advanced'];
-const LEVEL_LABEL: Record<string, string> = {
-  all: 'Tous niveaux', beginner: 'Débutant', intermediate: 'Intermédiaire', advanced: 'Avancé',
-};
 const FIELD_CLS = 'min-h-11 rounded-ax-control border border-ax-input-border bg-ax-surface px-3 py-2.5 text-base sm:text-sm text-ax-text placeholder:text-ax-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ax-focus focus-visible:ring-offset-2 focus-visible:ring-offset-ax-surface transition-colors';
 const INPUT_CLS = `w-full ${FIELD_CLS}`;
 
@@ -60,6 +64,8 @@ interface Programming {
   goal: string | null;
   target_audience: string | null;
   equipment: string | null;
+  /** 'invitation' : invisible du catalogue (20270167). */
+  visibility?: Visibility;
   /** Enrichissement `list_programming_catalog` (catalogue seulement). */
   wods_total?: number;
   wods_per_week?: number[];
@@ -86,6 +92,8 @@ interface Subscription {
   stripe_subscription_id?: string | null;
   cancel_requested_at?: string | null;
   remove_future_on_cancel?: boolean;
+  /** Invitation d'origine (#461) : posée par accept_programming_invitation ou le webhook. */
+  invitation_id?: string | null;
 }
 
 /** Même condition que list_applicable_programmings / apply_program_week côté serveur. */
@@ -97,7 +105,7 @@ function isLiveSub(s: Subscription): boolean {
 const EMPTY_OFFER = {
   title: '', description: '', discipline: 'crossfit', level: 'all',
   days_per_week: '5', weeks_count: '4', billing: 'free' as const,
-  price: '', goal: '', target_audience: '', equipment: '',
+  price: '', goal: '', target_audience: '', equipment: '', visibility: 'catalogue' as Visibility,
 };
 
 /**
@@ -206,6 +214,7 @@ export default function MarketplaceWorkspace({ tab }: { tab: 'catalogue' | 'mine
           catalogue={catalogue} subs={subs} myBoxes={myBoxes} myBoxIds={myBoxIds}
           q={q} setQ={setQ} fDiscipline={fDiscipline} setFDiscipline={setFDiscipline}
           fLevel={fLevel} setFLevel={setFLevel} fFree={fFree} setFFree={setFFree}
+          activeBox={myBoxes.find((b) => b.id === activeBoxId) ?? null}
           onChanged={load}
         />
       ) : (
@@ -218,20 +227,91 @@ export default function MarketplaceWorkspace({ tab }: { tab: 'catalogue' | 'mine
 /* ─────────────────────────── Catalogue ─────────────────────────── */
 function Catalogue({
   catalogue, subs, myBoxes, myBoxIds, q, setQ, fDiscipline, setFDiscipline,
-  fLevel, setFLevel, fFree, setFFree, onChanged,
+  fLevel, setFLevel, fFree, setFFree, activeBox, onChanged,
 }: {
   catalogue: Programming[]; subs: Subscription[]; myBoxes: Box[]; myBoxIds: Set<string>;
   q: string; setQ: (v: string) => void; fDiscipline: string; setFDiscipline: (v: string) => void;
   fLevel: string; setFLevel: (v: string) => void; fFree: boolean; setFFree: (v: boolean) => void;
-  onChanged: () => void;
+  activeBox: Box | null; onChanged: () => void;
 }) {
+  const supabase = createClient();
+  const { dialog, ask, inform } = useConfirmDialog();
   const [subModal, setSubModal] = useState<Programming | null>(null);
   const [detail, setDetail] = useState<Programming | null>(null);
+
+  // ── Invitations reçues (#461, PR 3) : celles de la box active.
+  const [received, setReceived] = useState<ReceivedInvitation[]>([]);
+  const [receivedError, setReceivedError] = useState<string | null>(null);
+  const [accepting, setAccepting] = useState<ReceivedInvitation | null>(null);
+  const [invDetail, setInvDetail] = useState<ReceivedInvitation | null>(null);
+  const [invBusy, setInvBusy] = useState<string | null>(null);
+  const [highlightId, setHighlightId] = useState<string | null>(null);
+  const linkChecked = useRef(false);
+  // `inform` change à chaque rendu : l'effet du lien le lit par une référence.
+  const informRef = useRef(inform);
+  informRef.current = inform;
+  const activeBoxId = activeBox?.id ?? null;
+
+  const loadReceived = useCallback(async (): Promise<ReceivedInvitation[]> => {
+    if (!activeBoxId) { setReceived([]); return []; }
+    const { data, error } = await supabase.rpc('list_my_programming_invitations', { p_box_id: activeBoxId });
+    setReceivedError(error ? serverMessage(error.message) : null);
+    const list = (data ?? []) as ReceivedInvitation[];
+    setReceived(list);
+    return list;
+  }, [activeBoxId, supabase]);
+
+  // Lien de l'e-mail `/programming?invitation={id}` : lu une fois, après la
+  // première lecture. Une invitation d'une autre box du gérant n'est pas dans la
+  // liste : la box active n'est pas changée ici, la boîte « plus valable » s'affiche.
+  useEffect(() => {
+    void loadReceived().then((list) => {
+      if (linkChecked.current || typeof window === 'undefined') return;
+      linkChecked.current = true;
+      const param = new URLSearchParams(window.location.search).get('invitation');
+      const state = invitationLinkState(param, list);
+      // Lu une fois : retiré de l'adresse, sinon le rechargement qui suit une
+      // acceptation (Catalogue remonté) le relirait comme « plus valable ».
+      if (param) {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('invitation');
+        window.history.replaceState(window.history.state, '', url.toString());
+      }
+      if (state === 'found') setHighlightId(param);
+      if (state === 'invalid') {
+        void informRef.current({
+          title: 'Invitation plus valable',
+          body: 'Cette invitation a expiré ou a été annulée. Demande à la box qui programme de te la renvoyer.',
+          kind: 'info', closeLabel: 'Fermer',
+        });
+      }
+    });
+  }, [loadReceived]);
+
+  function askDecline(i: ReceivedInvitation) {
+    const pub = publisherName(i);
+    return ask({
+      title: 'Refuser l\u2019invitation ?',
+      element: declineElement(i),
+      body: `${pub} verra « Refusée » dans son suivi. Si l\u2019offre est au catalogue, tu pourras toujours t\u2019y abonner plus tard ; sinon, il faudra une nouvelle invitation.`,
+      confirmLabel: 'Refuser', cancelLabel: 'Annuler', danger: true,
+      run: async () => {
+        setInvBusy(i.invitation_id);
+        const { error } = await supabase.rpc('decline_programming_invitation', { p_invitation_id: i.invitation_id });
+        setInvBusy(null);
+        if (error) { void inform({ title: ERROR_TITLE, body: serverMessage(error.message), kind: 'error' }); return; }
+        setInvDetail(null);
+        await loadReceived();
+      },
+    });
+  }
 
   const subscribedProgIds = new Set(subs.filter(isLiveSub).map((s) => s.programming_id));
 
   const visible = catalogue.filter((p) => {
-    if (myBoxIds.has(p.publisher_box_id)) return false; // don't subscribe to your own offers
+    // Ses propres offres ne s'achètent pas ; une offre d'une autre de ses box
+    // reste visible quand une de ses box y est abonnée (invitation acceptée).
+    if (myBoxIds.has(p.publisher_box_id) && !subscribedProgIds.has(p.id)) return false;
     // Une offre sans WOD n'a rien à vendre : absente du catalogue, sauf si on y
     // est déjà abonné (il faut pouvoir voir pourquoi rien n'arrive).
     if ((p.wods_total ?? 0) === 0 && !subscribedProgIds.has(p.id)) return false;
@@ -244,6 +324,16 @@ function Catalogue({
 
   return (
     <div>
+      {dialog}
+      <ReceivedInvitationsSection
+        invitations={received}
+        highlightId={highlightId}
+        busyId={invBusy}
+        onDetail={setInvDetail}
+        onDecline={askDecline}
+        onAccept={setAccepting}
+      />
+      {receivedError && <p className="mb-4 text-xs text-ax-danger">Invitations reçues illisibles : {receivedError}</p>}
       <div className="flex flex-wrap gap-2 mb-5">
         <div className="relative flex-1 min-w-[180px]">
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ax-text-muted" />
@@ -271,6 +361,8 @@ function Catalogue({
           {visible.map((p) => {
             const subscribed = subscribedProgIds.has(p.id);
             const liveSubs = subs.filter((s) => s.programming_id === p.id && isLiveSub(s));
+            // Accès « Offert » par invitation à la box active : badge « Offerte » au lieu du prix.
+            const offered = isOfferedAccess(liveSubs.find((s) => s.subscriber_box_id === activeBoxId) ?? null);
             const perWeek = p.wods_per_week ?? [];
             const filled = perWeek.filter((n) => n > 0).length;
             const cardColor = subscribed ? subscriptionColorVar(liveSubs[0]?.color) : null;
@@ -282,7 +374,9 @@ function Catalogue({
               >
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <button onClick={() => setDetail(p)} className="min-w-0 break-words text-left font-bold text-ax-text text-base leading-tight hover:underline">{p.title}</button>
-                  {p.billing === 'free'
+                  {offered
+                    ? <Badge variant="success" className="text-[10px] font-black uppercase px-2 py-0.5">Offerte</Badge>
+                    : p.billing === 'free'
                     ? <Badge variant="success" className="text-[10px] font-black uppercase px-2 py-0.5">Gratuit</Badge>
                     : <Badge variant="neutral" className="text-[10px] font-black uppercase px-2 py-0.5">{(p.price_cents / 100).toFixed(0)}€{p.billing === 'monthly' ? '/mois' : ''}</Badge>}
                 </div>
@@ -331,6 +425,41 @@ function Catalogue({
         />
       )}
 
+      {invDetail && (
+        <OfferDetailPanel
+          programming={{
+            id: invDetail.programming_id, publisher_box_id: invDetail.publisher_box_id, title: invDetail.title,
+            description: invDetail.description, discipline: invDetail.discipline, level: invDetail.level,
+            days_per_week: invDetail.days_per_week, weeks_count: invDetail.weeks_count, billing: invDetail.billing,
+            price_cents: invDetail.price_cents, currency: invDetail.currency, is_published: true,
+            publisher_name: publisherName(invDetail), goal: invDetail.goal, target_audience: invDetail.target_audience,
+            equipment: invDetail.equipment, wods_total: invDetail.wods_total, wods_per_week: invDetail.wods_per_week ?? [],
+            preview_week1: invDetail.preview_week1 ?? [],
+          }}
+          subscribed={false}
+          onClose={() => setInvDetail(null)}
+          onSubscribe={() => undefined}
+          actions={(
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button type="button" variant="ax-outline" disabled={invBusy === invDetail.invitation_id} onClick={() => askDecline(invDetail)}>Refuser</Button>
+              <Button type="button" variant="ax-white" onClick={() => { setAccepting(invDetail); setInvDetail(null); }}>
+                {invDetail.pricing === 'offered' ? 'Accepter' : 'Accepter et payer'}
+              </Button>
+            </div>
+          )}
+        />
+      )}
+
+      {accepting && activeBox && (
+        <AcceptInvitationModal
+          invitation={accepting}
+          boxId={activeBox.id}
+          boxName={activeBox.name}
+          onClose={() => setAccepting(null)}
+          onAccepted={() => { setAccepting(null); void loadReceived(); onChanged(); }}
+        />
+      )}
+
       {subModal && (
         <SubscribeModal
           programming={subModal} myBoxes={myBoxes} subs={subs}
@@ -342,8 +471,10 @@ function Catalogue({
 }
 
 /* ────────────────────── Fiche détaillée d'une offre ────────────────────── */
-function OfferDetailPanel({ programming: p, subscribed, onClose, onSubscribe }: {
+function OfferDetailPanel({ programming: p, subscribed, onClose, onSubscribe, actions }: {
   programming: Programming; subscribed: boolean; onClose: () => void; onSubscribe: () => void;
+  /** Remplace le bouton du bas (invitation reçue : Refuser / Accepter). */
+  actions?: React.ReactNode;
 }) {
   const perWeek = p.wods_per_week ?? [];
   const preview = p.preview_week1 ?? [];
@@ -406,11 +537,11 @@ function OfferDetailPanel({ programming: p, subscribed, onClose, onSubscribe }: 
           Avec l&apos;application automatique, la semaine 1 se pose dans ton Whiteboard le dimanche suivant à 18h ; tu peux aussi la poser tout de suite depuis le Whiteboard (« Programmation »). Le contenu reçu n&apos;est pas modifiable, mais tu choisis qui le voit.
         </p>
 
-        {subscribed ? (
+        {actions ?? (subscribed ? (
           <div className="flex items-center justify-center gap-2 py-2 rounded-ax-control bg-ax-success-soft text-ax-success text-sm font-bold"><Check size={15} /> Abonné</div>
         ) : (
           <Button variant="ax-white" onClick={onSubscribe} className="w-full">S&apos;abonner</Button>
-        )}
+        ))}
       </Card>
     </div>
   );
@@ -708,6 +839,60 @@ function MyOffers({ offers, activeBoxId, onChanged }: {
   const [editing, setEditing] = useState<Programming | 'new' | null>(null);
   const [publishError, setPublishError] = useState<{ id: string; message: string } | null>(null);
   const [publishing, setPublishing] = useState<string | null>(null);
+  const [invites, setInvites] = useState<Record<string, SentInvitation[]>>({});
+  const [invitesError, setInvitesError] = useState<string | null>(null);
+  const [inviting, setInviting] = useState<{ offer: Programming; preset: InvitePreset | null } | null>(null);
+  const [invBusy, setInvBusy] = useState<string | null>(null);
+
+  // Suivi des invitations : une lecture par offre (publiée, ou dépubliée avec
+  // un historique). La fonction rend déjà « expired » pour une invitation échue.
+  const loadInvites = useCallback(async () => {
+    const entries = await Promise.all(offers.map(async (o) => {
+      const { data, error } = await supabase.rpc('list_programming_invitations_sent', { p_programming_id: o.id });
+      return [o.id, error ? null : ((data ?? []) as SentInvitation[]), error?.message] as const;
+    }));
+    const firstError = entries.find(([, , e]) => e)?.[2];
+    setInvitesError(firstError ? serverMessage(firstError) : null);
+    setInvites(Object.fromEntries(entries.map(([id, list]) => [id, list ?? []])));
+  }, [offers, supabase]);
+  useEffect(() => { void loadInvites(); }, [loadInvites]);
+
+  function askCancelInvite(i: SentInvitation) {
+    const box = i.invited_box_name ?? 'Cette box';
+    return ask({
+      title: 'Annuler l\u2019invitation ?',
+      element: `${box} · ${pricingLabel(i.pricing)}`,
+      body: `${box} ne pourra plus l\u2019accepter. Le lien de l\u2019e-mail affichera « Invitation annulée ».`,
+      confirmLabel: 'Annuler l\u2019invitation', cancelLabel: 'Garder', danger: true,
+      run: async () => {
+        setInvBusy(i.invitation_id);
+        const { error } = await supabase.rpc('cancel_programming_invitation', { p_invitation_id: i.invitation_id });
+        setInvBusy(null);
+        if (error) { void inform({ title: ERROR_TITLE, body: serverMessage(error.message), kind: 'error' }); return; }
+        await loadInvites();
+      },
+    });
+  }
+  // Le lundi de fin est celui que rend la fonction (access_ends_at) : il
+  // s'affiche ensuite dans la ligne, jamais recalculé ici.
+  function askRevoke(i: SentInvitation) {
+    const box = i.invited_box_name ?? 'Cette box';
+    if (!i.subscription_id) return;
+    const subId = i.subscription_id;
+    return ask({
+      title: 'Retirer l\u2019accès offert ?',
+      element: `${box} · Offerte${i.responded_at ? ` · acceptée le ${shortParisDate(i.responded_at)}` : ''}`,
+      body: `Plus aucune semaine ne se posera chez ${box} à partir de lundi prochain. Les séances déjà posées, la semaine en cours, les scores et l\u2019ELO restent. ${box} reçoit une notification.`,
+      confirmLabel: 'Retirer l\u2019accès', cancelLabel: 'Annuler', danger: true,
+      run: async () => {
+        setInvBusy(i.invitation_id);
+        const { error } = await supabase.rpc('revoke_offered_programming_access', { p_subscription_id: subId });
+        setInvBusy(null);
+        if (error) { void inform({ title: ERROR_TITLE, body: serverMessage(error.message), kind: 'error' }); return; }
+        await loadInvites();
+      },
+    });
+  }
 
   // La publication passe par `publish_programming` : le serveur refuse une
   // offre sans description, objectif, public visé, ou avec une semaine vide.
@@ -766,12 +951,18 @@ function MyOffers({ offers, activeBoxId, onChanged }: {
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
                     <h3 className="font-bold text-ax-text min-w-0 break-words">{o.title}</h3>
-                    {o.is_published
-                      ? <Badge variant="success" className="text-[10px] font-black uppercase px-2 py-0.5 gap-1"><Globe size={10} /> Publiée</Badge>
-                      : <Badge variant="neutral" className="text-[10px] font-black uppercase px-2 py-0.5 gap-1"><Lock size={10} /> Brouillon</Badge>}
+                    {(() => {
+                      const b = offerBadge(o);
+                      return (
+                        <Badge variant={b.variant} className="text-[10px] font-black uppercase px-2 py-0.5 gap-1">
+                          {b.kind === 'published' ? <Globe size={10} /> : <Lock size={10} />} {b.label}
+                        </Badge>
+                      );
+                    })()}
                   </div>
                   <p className="text-xs text-ax-text-muted">
-                    {o.discipline ? disciplineLabel(o.discipline) : ''} · {LEVEL_LABEL[o.level ?? 'all']} · {o.weeks_count} sem · {o.billing === 'free' ? 'Gratuit' : `${(o.price_cents / 100).toFixed(0)}€${o.billing === 'monthly' ? '/mois' : ''}`}
+                    {o.discipline ? disciplineLabel(o.discipline) : ''} · {LEVEL_LABEL[o.level ?? 'all']} · {o.weeks_count} sem · {formatOfferPrice(o)}
+                    {o.is_published && o.visibility === 'invitation' && ` · ${INVITATION_ONLY_DETAIL}`}
                   </p>
                   {publishError?.id === o.id && (
                     <div className="mt-2 text-xs text-ax-warning bg-ax-warning-soft border border-ax-warning rounded-ax-control px-3 py-2">
@@ -780,18 +971,48 @@ function MyOffers({ offers, activeBoxId, onChanged }: {
                     </div>
                   )}
                 </div>
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
                   <Button variant="ax-outline" size="ax-compact" onClick={() => togglePublish(o)} disabled={publishing === o.id} title={o.is_published ? 'Dépublier' : 'Publier'}
                     className="text-xs text-ax-text-secondary hover:text-ax-text">
                     {publishing === o.id ? <Loader2 size={12} className="animate-spin" /> : o.is_published ? 'Dépublier' : 'Publier'}
                   </Button>
+                  {o.is_published && (
+                    <Button variant="ax-outline" size="ax-compact" onClick={() => setInviting({ offer: o, preset: null })}
+                      className="text-xs">
+                      <Send size={13} /> Inviter une box
+                    </Button>
+                  )}
                   <Button variant="ax-outline" size="ax-compact" onClick={() => setEditing(o)} className="w-8 px-0 text-ax-text-secondary hover:text-ax-text" aria-label="Modifier"><Pencil size={14} /></Button>
                   <Button variant="ax-outline" size="ax-compact" onClick={() => askRemove(o)} className="w-8 px-0 text-ax-text-secondary hover:text-ax-danger hover:border-ax-danger" aria-label="Supprimer"><Trash2 size={14} /></Button>
                 </div>
               </div>
+              <SentInvitationsBlock
+                key={`${o.id}-${(invites[o.id] ?? []).length > 0}`}
+                invitations={invites[o.id] ?? []}
+                defaultOpen={hasPending(invites[o.id] ?? [])}
+                busyId={invBusy}
+                onCancel={askCancelInvite}
+                onRevoke={askRevoke}
+                onResend={(i) => setInviting({
+                  offer: o, preset: { boxId: i.invited_box_id, boxName: i.invited_box_name ?? 'Box', pricing: i.pricing },
+                })}
+              />
             </Card>
           ))}
         </div>
+      )}
+
+      {invitesError && (
+        <p className="mt-3 text-xs text-ax-danger">Suivi des invitations incomplet : {invitesError}</p>
+      )}
+
+      {inviting && (
+        <InviteBoxModal
+          offer={inviting.offer}
+          preset={inviting.preset}
+          onClose={() => setInviting(null)}
+          onSent={() => { setInviting(null); void loadInvites(); }}
+        />
       )}
 
       {editing && (
@@ -817,6 +1038,7 @@ function OfferEditor({ offer, publisherBoxId, onClose, onSaved }: {
     level: offer.level ?? 'all', days_per_week: String(offer.days_per_week ?? 5),
     weeks_count: String(offer.weeks_count), billing: offer.billing, price: offer.price_cents ? String(offer.price_cents / 100) : '',
     goal: offer.goal ?? '', target_audience: offer.target_audience ?? '', equipment: offer.equipment ?? '',
+    visibility: offer.visibility ?? 'catalogue',
   } : { ...EMPTY_OFFER });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -858,10 +1080,14 @@ function OfferEditor({ offer, publisherBoxId, onClose, onSaved }: {
       goal: form.goal.trim() || null,
       target_audience: form.target_audience.trim() || null,
       equipment: form.equipment.trim() || null,
+      visibility: form.visibility,
       updated_at: new Date().toISOString(),
     };
     if (offerId) {
-      const { error: err } = await supabase.from('box_programming').update(payload).eq('id', offerId);
+      // Une offre garde sa box éditrice : la box active (celle de la barre
+      // latérale) peut être une autre box du même gérant.
+      const { error: err } = await supabase.from('box_programming')
+        .update({ ...payload, publisher_box_id: undefined }).eq('id', offerId);
       setSaving(false);
       if (err) { setError(err.message); return; }
     } else {
@@ -985,6 +1211,27 @@ function OfferEditor({ offer, publisherBoxId, onClose, onSaved }: {
               </Field>
             )}
           </div>
+          <fieldset>
+            <legend className="text-xs font-semibold text-ax-text-secondary mb-1">Visibilité</legend>
+            <div className="grid gap-2 sm:grid-cols-2" role="radiogroup">
+              {([
+                ['catalogue', Globe, 'Catalogue', 'Toutes les box la voient et peuvent s\u2019abonner. Tu peux aussi inviter.'],
+                ['invitation', Lock, 'Sur invitation seulement', 'Invisible du catalogue : seules les box que tu invites peuvent s\u2019abonner.'],
+              ] as const).map(([v, Icon, label, help]) => {
+                const on = form.visibility === v;
+                return (
+                  <label key={v} className={`flex items-start gap-3 rounded-ax-control border px-3 py-2.5 cursor-pointer ${on ? 'border-ax-input-border bg-ax-surface-secondary' : 'border-ax-border'}`}>
+                    <input type="radio" name="offer-visibility" value={v} checked={on}
+                      onChange={() => setForm({ ...form, visibility: v })} className="mt-1 accent-[var(--ax-text)]" />
+                    <span className="min-w-0">
+                      <span className="flex items-center gap-1.5 text-sm font-bold text-ax-text"><Icon size={13} /> {label}</span>
+                      <span className="block text-xs text-ax-text-secondary">{help}</span>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
           {error && <p className="text-xs text-ax-danger">{error}</p>}
           <Button variant="ax-white" onClick={saveOffer} disabled={saving} className="w-full">
             {saving && <Loader2 size={15} className="animate-spin" />}

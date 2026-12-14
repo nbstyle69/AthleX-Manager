@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { getMyBox } from '@/lib/getMyBox';
 import { writeFailure } from '@/lib/writeGuard';
+import { planRefusEnClair } from '@/lib/planRefus';
 import { RETRAIT_COMPTOIR_CONFIRMATION, MENTION_ACCES_STRIPE } from '@/lib/programAccessCopy';
 import {
   BookOpen, Plus, Pencil, Trash2, X, Check,
@@ -215,7 +216,7 @@ export default function AthleteProgramsWorkspace() {
       p_user_id: accessPick,
     });
     setAccessBusyId(null);
-    if (error) { setAccessError(error.message); return; }
+    if (error) { setAccessError(planRefusEnClair(error) ?? error.message); return; }
     await openAccess(accessProgram);
     await loadAll();
   }

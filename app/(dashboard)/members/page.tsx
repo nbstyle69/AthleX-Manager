@@ -5,16 +5,20 @@ import * as Popover from '@radix-ui/react-popover';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Users, Search, SlidersHorizontal, X, Loader2, ChevronDown, ChevronUp, Check, Trash2, CreditCard, ShieldCheck, Crown } from 'lucide-react';
+import { Users, Search, SlidersHorizontal, X, Loader2, ChevronDown, ChevronUp, Check, Trash2, CreditCard, ShieldCheck, Crown, Banknote } from 'lucide-react';
 import { getMyBox } from '@/lib/getMyBox';
 import { softVar, textTint } from '@/lib/colorVars';
 import HelpButton from '@/components/help/HelpButton';
 import { getMemberEmails } from '@/lib/memberEmails';
 import AthleteSheet from '@/components/dashboard/AthleteSheet';
+import CashPaymentDialog, { type CashPaymentRequest } from '@/components/comptoir/CashPaymentDialog';
+import { needsFirstCashPayment, type CounterAccessMember } from '@/lib/comptoir/counter';
 import { useConfirmDialog } from '@/components/ui/confirm-dialog';
 import { ERROR_TITLE } from '@/lib/confirmDialog';
 import { reactivationErrorBox } from '@/lib/memberReactivation';
-import { CO_OWNER_RESERVED, roleChoices, roleErrorMessage } from '@/lib/memberRoles';
+import { CO_OWNER_RESERVED, roleChoices, roleErrorMessage, rolesHorsPlan } from '@/lib/memberRoles';
+import PlanLimitBanner, { useBoxPlan } from '@/components/plan/PlanLimitBanner';
+import { bandeauAthletes, type BoxPlan } from '@/lib/planDroits';
 import { askDeleteWithSubscriptions, countOf } from '@/lib/deleteWithSubscriptions';
 import {
   eloChoiceOf,
@@ -219,15 +223,18 @@ const ROLES: { key: 'member' | 'coach' | 'owner'; label: string; icon: any; colo
   { key: 'owner',  label: 'Owner',  icon: Crown, color: 'var(--ax-text)' },
 ];
 
-function RolePopover({ member, isPrimaryOwner, onChange }: {
+function RolePopover({ member, isPrimaryOwner, boxPlan, onChange }: {
   member: Member;
   isPrimaryOwner: boolean;
+  boxPlan: BoxPlan | null;
   onChange: (member: Member, role: 'member' | 'coach' | 'owner') => void;
 }) {
   const [open, setOpen] = useState(false);
   const current = ROLES.find(r => r.key === member.role) ?? ROLES[0];
   const Icon = current.icon;
   const choices = roleChoices(isPrimaryOwner, member.role);
+  // Plan de la box (#482) : rôle grisé, avec sa raison, quand le plan ne le permet pas.
+  const horsPlan = rolesHorsPlan(boxPlan, member.role);
   const locked = member.is_banned || choices.length === 0;
   return (
     <div>
@@ -245,8 +252,9 @@ function RolePopover({ member, isPrimaryOwner, onChange }: {
               const RIcon = r.icon;
               return (
                 <button key={r.key}
+                  disabled={!!horsPlan[r.key]} title={horsPlan[r.key]}
                   onClick={() => { onChange(member, r.key); setOpen(false); }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs hover:bg-ax-hover transition-colors text-left">
+                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs hover:bg-ax-hover transition-colors text-left disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-transparent">
                   <div className={`w-4 h-4 rounded flex items-center justify-center border ${selected ? 'border-transparent' : 'border-ax-input-border'}`}
                     style={selected ? { backgroundColor: r.color } : {}}>
                     {selected && <Check size={10} color="var(--ax-accent-foreground)" strokeWidth={3} />}
@@ -270,6 +278,8 @@ export default function MembersPage() {
   const [allGroups,  setAllGroups]  = useState<{ id: string; name: string; color: string }[]>([]);
   const [boxId,      setBoxId]      = useState<string | null>(null);
   const [isPrimaryOwner, setIsPrimaryOwner] = useState(false);
+  // Plan de la box (#482) : bandeau de limite, rôles grisés ; relu après un changement de rôle ou d'état.
+  const { plan: boxPlan, reload: reloadPlan } = useBoxPlan(boxId);
   const [loading,   setLoading]    = useState(true);
   const [toggling,   setToggling]   = useState<string | null>(null);
   const [banning,    setBanning]    = useState<string | null>(null);
@@ -279,6 +289,10 @@ export default function MembersPage() {
   const [planSaving, setPlanSaving]  = useState<string | null>(null);
   const [showPlans,  setShowPlans]   = useState(false);
   const [sheetMemberId, setSheetMemberId] = useState<string | null>(null);
+  // #463 : formule jamais encaissée → « Encaissement reçu » sur la ligne.
+  // Colonnes fermées au navigateur : lues par la route serveur, comme Abonnés.
+  const [counterByMember, setCounterByMember] = useState<Map<string, CounterAccessMember>>(new Map());
+  const [cashRequest, setCashRequest] = useState<CashPaymentRequest | null>(null);
 
   // Les listes nominatives des Statistiques pointent ici avec `?q=<pseudo>` :
   // sans pré-remplissage, un « voir la fiche » retomberait sur la liste entière.
@@ -310,6 +324,12 @@ export default function MembersPage() {
       setSortDir(col === 'elo' ? 'desc' : 'asc');
     }
   }
+
+  const loadCounter = useCallback(async (id: string) => {
+    const res = await fetch(`/api/members/counter-access?box_id=${id}`).catch(() => null);
+    const data = res?.ok ? (await res.json()) as { members: CounterAccessMember[] } : null;
+    setCounterByMember(new Map((data?.members ?? []).map((m) => [m.member_id, m])));
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -380,8 +400,9 @@ export default function MembersPage() {
     }).filter(Boolean) as Member[];
 
     setMembers(parsed);
+    await loadCounter(box.id);
     setLoading(false);
-  }, []);
+  }, [loadCounter]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -437,6 +458,7 @@ export default function MembersPage() {
       if (newRole === 'owner' && m.role === 'owner') return { ...m, role: 'member' };
       return m;
     }));
+    void reloadPlan();
   }
 
   async function toggleBan(member: Member) {
@@ -450,6 +472,7 @@ export default function MembersPage() {
     const box = reactivationErrorBox(error);
     if (box) { inform(box); return; }
     setMembers(prev => prev.map(m => m.id === member.id ? { ...m, is_banned: false, plan_id: null } : m));
+    void reloadPlan();
   }
 
   // Bannir arrête aussi l'abonnement en cours (S4) : la route le fait avant de
@@ -503,6 +526,7 @@ export default function MembersPage() {
     // Jusqu'ici, un refus affichait quand même la nouvelle formule.
     if (!ok) { inform({ kind: 'error', title: ERROR_TITLE, body: data.error ?? 'La formule n’a pas été modifiée.' }); return; }
     setMembers(prev => prev.map(m => m.id === memberId ? { ...m, plan_id: planId } : m));
+    void loadCounter(boxId);
   }
 
   async function togglePlanGroup(planId: string, groupId: string, inGroup: boolean) {
@@ -585,6 +609,7 @@ export default function MembersPage() {
   return (
     <div className="space-y-6">
       {dialog}
+      <CashPaymentDialog request={cashRequest} onClose={() => setCashRequest(null)} onDone={() => { if (boxId) void loadCounter(boxId); }} />
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="flex items-center gap-3">
@@ -599,6 +624,8 @@ export default function MembersPage() {
           Contrats
         </button>
       </div>
+
+      <PlanLimitBanner bandeau={bandeauAthletes(boxPlan)} />
 
       {/* Plans management panel */}
       {showPlans && (
@@ -752,6 +779,8 @@ export default function MembersPage() {
             <tbody>
               {filtered.map(m => {
                 const lvlColor = LEVEL_COLOR[m.level] ?? 'var(--ax-neutral)';
+                const counter = counterByMember.get(m.id);
+                const toCollect = !!counter && !m.is_banned && needsFirstCashPayment(counter);
                 return (
                   <tr key={m.id} className="border-b border-ax-border last:border-0 hover:bg-ax-hover transition-colors">
                     <td className="px-4 py-4">
@@ -762,6 +791,19 @@ export default function MembersPage() {
                         <div className="min-w-[10rem]">
                           <p className={`text-sm font-semibold break-words ${m.is_banned ? 'line-through text-ax-text-muted' : 'text-ax-text'}`}>{m.username}</p>
                           <p className="text-xs text-ax-text-muted [overflow-wrap:anywhere]">{m.email}</p>
+                          {toCollect && (
+                            // Sous le pseudo : la cellule (10rem min.) le contient, le tableau ne s'élargit pas, et il reste visible à 390 px.
+                            <button onClick={() => setCashRequest({
+                              target: { kind: 'member', boxMemberId: counter.box_member_id },
+                              who: m.username,
+                              planName: plans.find(p => p.id === counter.plan_id)?.name ?? null,
+                              priceCents: counter.price_cents,
+                              currentUntil: null,
+                            })}
+                              className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-ax-warning bg-ax-warning-soft hover:brightness-110 rounded-ax-control px-2.5 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ax-focus">
+                              <Banknote size={13} /> Encaissement reçu
+                            </button>
+                          )}
                         </div>
                       </div>
                     </td>
@@ -783,7 +825,7 @@ export default function MembersPage() {
                       </div>
                     </td>
                     <td className="px-4 py-4">
-                      <RolePopover member={m} isPrimaryOwner={isPrimaryOwner} onChange={changeRole} />
+                      <RolePopover member={m} isPrimaryOwner={isPrimaryOwner} boxPlan={boxPlan} onChange={changeRole} />
                     </td>
                     <td className="px-4 py-4">
                       <span className={`text-xs font-bold px-2.5 py-1 rounded-ax-badge border border-current ${m.is_banned ? 'bg-ax-danger-soft text-ax-danger' : 'bg-ax-success-soft text-ax-success'}`}>

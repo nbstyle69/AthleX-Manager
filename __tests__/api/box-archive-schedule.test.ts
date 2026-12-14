@@ -201,7 +201,7 @@ describe('schedule : chaque arrêt, selon l’impayé', () => {
   it('membres : fin de période (clé S2), impayé tout de suite, fin déjà programmée non rappelée', async () => {
     const res = await call('schedule');
     expect(res._status).toBe(200);
-    expect(mockSubUpdate).toHaveBeenCalledWith('sub_m1', { cancel_at_period_end: true }, { stripeAccount: 'acct_box', idempotencyKey: 'stop:bm1:sub_m1:period_end' });
+    expect(mockSubUpdate).toHaveBeenCalledWith('sub_m1', { cancel_at_period_end: true, metadata: { athlex_arret: 'autre' } }, { stripeAccount: 'acct_box', idempotencyKey: 'stop:bm1:sub_m1:period_end' });
     expect(mockSubCancel).toHaveBeenCalledWith('sub_m2', { prorate: false, invoice_now: false }, { stripeAccount: 'acct_box', idempotencyKey: 'stop:bm2:sub_m2:now' });
     expect(stripeIds()).not.toContain('sub_m3');
     // Engagement levé par l'arrêt (S2), fin réelle pour l'impayé.
@@ -225,7 +225,7 @@ describe('schedule : chaque arrêt, selon l’impayé', () => {
   it('abonnement de la box à AthleX : compte de la plateforme (aucun compte connecté)', async () => {
     await call('schedule');
     const box = mockSubUpdate.mock.calls.find(c => c[0] === 'sub_box');
-    expect(box?.[1]).toEqual({ cancel_at_period_end: true });
+    expect(box?.[1]).toEqual({ cancel_at_period_end: true, metadata: { athlex_arret: 'autre' } });
     // Strict : pas même un `stripeAccount: undefined` dans les options.
     expect(box?.[2]).toStrictEqual({ idempotencyKey: 'stop:archive:box:bs1:sub_box:period_end' });
     expect(mockSubRetrieve.mock.calls.find(c => c[0] === 'sub_box')?.[2]).toStrictEqual({});

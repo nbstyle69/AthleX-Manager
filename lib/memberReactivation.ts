@@ -1,4 +1,5 @@
 import { ERROR_TITLE, type InfoRequest } from '@/lib/confirmDialog';
+import { planRefusEnClair } from '@/lib/planRefus';
 
 /**
  * Débannissement (page Membres) par `reactivate_box_member` (gardée gérant,
@@ -11,6 +12,9 @@ export const REACTIVATION_REFUSED_TITLE = 'Réactivation impossible';
 
 export function reactivationErrorBox(error: { message?: string } | null): InfoRequest | null {
   if (!error) return null;
+  // Limite du plan de la box (#482) : le membre réactivé reprendrait une place.
+  const plan = planRefusEnClair(error);
+  if (plan) return { kind: 'info', title: REACTIVATION_REFUSED_TITLE, body: plan };
   const refus = /^REACTIVATION_ABONNEMENT_EN_COURS:\s*([\s\S]+)$/.exec(error.message ?? '');
   return refus
     ? { kind: 'info', title: REACTIVATION_REFUSED_TITLE, body: refus[1].trim() }

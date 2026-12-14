@@ -7,6 +7,7 @@ import {
   STRIPE_BILLING_SOURCE,
   type StripeSubscriptionLike,
 } from '@/lib/stripeSubscription';
+import { planFromSubscription, subscriptionPriceIds, type SubscriptionItemsLike } from '@/lib/stripe/planPrices';
 
 export interface BoxSubscriptionSyncResult {
   /** Statut en base après l'appel ('none' sans ligne). */
@@ -45,18 +46,27 @@ export async function syncBoxSubscriptionFromStripe(
 
   const stripe = getPlatformStripe();
 
-  let subscription: (StripeSubscriptionLike & { id: string }) | null = null;
+  let subscription: (StripeSubscriptionLike & SubscriptionItemsLike & { id: string }) | null = null;
   if (sub.stripe_subscription_id) {
-    subscription = await stripe.subscriptions.retrieve(sub.stripe_subscription_id) as unknown as StripeSubscriptionLike & { id: string };
+    subscription = await stripe.subscriptions.retrieve(sub.stripe_subscription_id) as unknown as StripeSubscriptionLike & SubscriptionItemsLike & { id: string };
   } else {
     const list = await stripe.subscriptions.list({ customer: sub.stripe_customer_id!, limit: 1 });
-    subscription = (list.data[0] as unknown as StripeSubscriptionLike & { id: string }) ?? null;
+    subscription = (list.data[0] as unknown as StripeSubscriptionLike & SubscriptionItemsLike & { id: string }) ?? null;
   }
 
   if (!subscription || !isSyncableStripeStatus(subscription.status)) return unchanged;
 
   const sync = boxSubscriptionSync(subscription);
-  const patch = sub.stripe_subscription_id ? sync : { ...sync, stripe_subscription_id: subscription.id };
+  // Le plan vient du prix réellement souscrit ; un prix inconnu ne l'écrit pas.
+  const plan = planFromSubscription(subscription);
+  if (!plan) {
+    console.error('sync-box-subscription error', JSON.stringify({ etape: 'plan', code: 'PRIX_INCONNU', prix: subscriptionPriceIds(subscription) }));
+  }
+  const patch = {
+    ...sync,
+    ...(plan ? { plan } : {}),
+    ...(sub.stripe_subscription_id ? {} : { stripe_subscription_id: subscription.id }),
+  };
 
   const { error } = await supabase.from('box_subscriptions')
     .update(patch)

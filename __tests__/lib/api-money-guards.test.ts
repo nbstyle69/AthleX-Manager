@@ -52,6 +52,19 @@ const CLASSIFICATION: Record<string, Classe> = {
   'admin/boxes/[id]/archive-schedule': 'platform_admin',
   'admin/boxes/[id]/auto-programming': 'platform_admin',
   'admin/boxes/[id]/deletion': 'platform_admin',
+  // #482 lot 5 PR 6 : remise et plan d'une box offerte. `super_admin` seul,
+  // testé dans `__tests__/api/admin-box-discount.test.ts`.
+  'admin/boxes/[id]/discount': 'platform_admin',
+  // #482 : offrir une box. `super_admin` seul, testé dans
+  // `__tests__/api/admin-box-offer.test.ts`.
+  'admin/boxes/[id]/offer': 'platform_admin',
+  // Renvoyer l'invitation du gérant d'une box créée depuis /admin. Admin et
+  // super_admin, testé dans `__tests__/api/admin-box-invitation.test.ts`.
+  'admin/boxes/[id]/invitation': 'platform_admin',
+  'admin/boxes/[id]/plan': 'platform_admin',
+  // #501 : arrêter l'abonnement AthleX d'une box. `super_admin` seul, testé
+  // dans `__tests__/api/admin-box-stop.test.ts`.
+  'admin/boxes/[id]/stop': 'platform_admin',
   'admin/daily-tournaments': 'platform_admin',
   'admin/geocode-boxes': 'platform_admin',
   'admin/inter-competitions': 'platform_admin',
@@ -59,7 +72,10 @@ const CLASSIFICATION: Record<string, Classe> = {
   'admin/volume-caps': 'platform_admin',
   'auth/browser-session': 'auth',
   'auth/clear-session': 'auth',
-  'auth/login': 'auth',
+  // Bouton de la page d'invitation d'un gérant (#518) : autorisé par le jeton du
+  // lien (empreinte dans app_metadata), mène à /auth/confirm qui ouvre la session.
+  // Testé dans `__tests__/api/admin-box-invitation.test.ts`.
+  'auth/invitation-gerant': 'auth',
   'auth/set-session': 'auth',
   'auth/signup': 'auth',
   'box-export': 'owner_admin',
@@ -83,8 +99,14 @@ const CLASSIFICATION: Record<string, Classe> = {
   'change-membership-plan/cancel': 'self_service',
   'membership/overview': 'self_service',
   'membership/payment-portal': 'self_service',
+  // Arrêt de ses propres abonnements en ligne avant de quitter sa box ou de
+  // supprimer son compte (athlex-app#673) : le membre pour lui-même, cookie ou Bearer.
+  'me/stop-my-subscriptions': 'self_service',
   // Décision du gérant sur une demande au comptoir : gérant ou co-gérant.
   'members/plan-change-requests/decide': 'owner_admin',
+  // #482 : plan de la box pour sa page de paiement, lu par le gérant seul.
+  'box-plan': 'primary_owner',
+  'box-plan/cancel': 'primary_owner',
   'connect/onboard': 'primary_owner',
   'connect/status': 'primary_owner',
   'create-box': 'auth',
@@ -198,6 +220,7 @@ const ENTREES: Record<string, string> = {
   'box/invite-code': "refuseClosedBox(service, box.id, 'adhesion')",
   'trial/book': 'rpcEntryRefusal(result)',
   'trial/slots': 'rpcEntryRefusal(data)',
+  'box-plan': "refuseClosedBox(guard.service, boxId, 'abonnement_box')",
   'create-checkout': "refuseClosedBox(supabase, box_id, 'abonnement_box')",
   'stripe-portal': "refuseClosedBox(supabase, box_id, 'abonnement_box')",
   'pause-membership': "refuseClosedBox(supabase, member.box_id, 'achat')",

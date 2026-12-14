@@ -78,3 +78,37 @@ describe('syncBoxSubscriptionFromStripe', () => {
     expect(chain.update).toHaveBeenCalledWith(expect.objectContaining({ status: 'active', stripe_subscription_id: 'sub_new' }));
   });
 });
+
+
+// ── #482, lot 5 PR 2 : la resynchronisation écrit aussi le plan du prix souscrit ──
+describe('syncBoxSubscriptionFromStripe — plan', () => {
+  const ligne = { status: 'active', billing_source: 'stripe', stripe_customer_id: 'cus_1', stripe_subscription_id: 'sub_1', current_period_end: '2026-08-12T19:16:33Z' };
+  let journal: jest.SpyInstance;
+  beforeEach(() => { journal = jest.spyOn(console, 'error').mockImplementation(() => {}); });
+  afterEach(() => { journal.mockRestore(); delete process.env.STRIPE_PRICE_MONTHLY_ID; });
+
+  it('prix d’un plan : le plan est écrit avec le statut', async () => {
+    const { client, chain } = makeClient(ligne);
+    mockRetrieve.mockResolvedValue({ id: 'sub_1', status: 'active', trial_end: null, items: { data: [{ current_period_end: 1789240593, price: { id: 'price_c', lookup_key: 'coach_annual' } }] } });
+    await syncBoxSubscriptionFromStripe(client, 'box-1');
+    expect(chain.update).toHaveBeenCalledWith(expect.objectContaining({ status: 'active', plan: 'coach' }));
+  });
+
+  it('ancien « Plan Complet » : box', async () => {
+    process.env.STRIPE_PRICE_MONTHLY_ID = 'price_complet_m';
+    const { client, chain } = makeClient(ligne);
+    mockRetrieve.mockResolvedValue({ id: 'sub_1', status: 'active', trial_end: null, items: { data: [{ current_period_end: 1789240593, price: { id: 'price_complet_m', lookup_key: null } }] } });
+    await syncBoxSubscriptionFromStripe(client, 'box-1');
+    expect(chain.update).toHaveBeenCalledWith(expect.objectContaining({ plan: 'box' }));
+  });
+
+  it('prix inconnu : le statut est écrit, le plan jamais, et c’est journalisé', async () => {
+    const { client, chain } = makeClient(ligne);
+    mockRetrieve.mockResolvedValue({ id: 'sub_1', status: 'active', trial_end: null, items: { data: [{ current_period_end: 1789240593, price: { id: 'price_x', lookup_key: null } }] } });
+    await syncBoxSubscriptionFromStripe(client, 'box-1');
+    expect(chain.update.mock.calls[0][0]).not.toHaveProperty('plan');
+    expect(chain.update.mock.calls[0][0]).toEqual(expect.objectContaining({ status: 'active' }));
+    expect(journal.mock.calls.some((c) => String(c[1]).includes('PRIX_INCONNU') && String(c[1]).includes('price_x'))).toBe(true);
+  });
+});
+

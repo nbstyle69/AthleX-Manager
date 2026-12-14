@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServiceClient, getServerUser } from '@/lib/supabase/server';
 import { boxPlanInfo, type BoxSubscriptionTier } from '@/lib/boxPlanTier';
 import { sortScoresByWod } from '@/lib/wodScoreType';
+import { invitationEnAttente } from '@/lib/ownerInvitation';
 
 async function checkAdmin() {
   const user = await getServerUser();
@@ -75,7 +76,11 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     .order('created_at', { ascending: false });
 
   return NextResponse.json({
-    box: { ...box, ...boxPlanInfo((subs ?? []) as BoxSubscriptionTier[]) },
+    box: {
+      ...box,
+      ...boxPlanInfo((subs ?? []) as BoxSubscriptionTier[]),
+      invitation_en_attente: invitationEnAttente((await supabase.auth.admin.getUserById(box.owner_id)).data?.user),
+    },
     members: members ?? [],
     wods: wods ?? [],
     wod_count: wodCount ?? (wods ?? []).length,

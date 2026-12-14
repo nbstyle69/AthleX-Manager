@@ -121,7 +121,7 @@ describe('membre prélevé par Stripe', () => {
     expect(mockSubUpdate).toHaveBeenCalledTimes(1);
     expect(mockSubUpdate).toHaveBeenCalledWith(
       'sub_1',
-      { cancel_at_period_end: true },
+      { cancel_at_period_end: true, metadata: { athlex_arret: 'autre' } },
       { stripeAccount: 'acct_1', idempotencyKey: 'stop:bm-1:sub_1:period_end' },
     );
     expect(mockSubCancel).not.toHaveBeenCalled();

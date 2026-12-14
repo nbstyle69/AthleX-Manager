@@ -215,6 +215,7 @@ jest.mock('@/lib/supabase/server', () => {
     createClient: async () => client,
     createServiceClient: () => ({}),
     getAdminBoxes: async () => [],
+    getMyDestination: async () => ({ destination: 'compte', box_id: null, box_role: null }),
   };
 });
 

@@ -62,7 +62,8 @@ describe('getRequestUser', () => {
     expect(await getRequestUser(req({ Authorization: 'Bearer ' }))).toBeNull();
   });
 
-  it('réservé aux routes membres du changement de formule', () => {
+  // + l'arrêt par l'adhérent de ses propres abonnements (athlex-app#673), appelé par l'app.
+  it('réservé aux routes membres du changement de formule et de l’arrêt par l’adhérent', () => {
     const api = path.join(process.cwd(), 'app', 'api');
     const trouves: string[] = [];
     const parcourir = (d: string) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => {
@@ -74,7 +75,8 @@ describe('getRequestUser', () => {
     });
     parcourir(api);
     expect(trouves.sort()).toEqual([
-      'change-membership-plan', 'change-membership-plan/cancel', 'membership/overview', 'membership/payment-portal',
+      'change-membership-plan', 'change-membership-plan/cancel', 'me/stop-my-subscriptions', 'membership/overview',
+      'membership/payment-portal',
     ]);
   });
 });

@@ -4,6 +4,8 @@ import { createServiceClient, getAccessToken } from '@/lib/supabase/server';
 import { SITE_URL } from '@/lib/site-url';
 import { createHash } from 'crypto';
 import { boxEntryRefusal } from '@/lib/boxEntryGuard';
+import { BOX_PLEINE, boxPleine } from '@/lib/boxPlace';
+import { planRefusCode } from '@/lib/planRefus';
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
@@ -35,6 +37,10 @@ const JOIN_FAILED = 'Le rattachement a échoué. Réessaie.';
  */
 function failed(step: string, err: { code?: unknown; status?: unknown } | null, message = SIGNUP_FAILED) {
   console.error('[invitations/accept]', step, { code: err?.code ?? null, status: err?.status ?? null });
+  // Plan de la box (#482) : box pleine au moment du rattachement. Jamais un mot du plan à l'athlète.
+  if (planRefusCode(err) === 'PLAN_LIMITE') {
+    return NextResponse.json({ ok: false, error: BOX_PLEINE, code: 'BOX_PLEINE' }, { status: 409 });
+  }
   return NextResponse.json({ ok: false, error: message }, { status: 500 });
 }
 
@@ -85,7 +91,11 @@ export async function POST(request: NextRequest) {
       .maybeSingle();
     const invBoxId = (invRaw as { box_id: string } | null)?.box_id;
     const refus = invBoxId ? await boxEntryRefusal(service, invBoxId, 'adhesion') : null;
-    return refus ? NextResponse.json({ ok: false, error: refus.message, code: refus.code }, { status: 409 }) : null;
+    if (refus) return NextResponse.json({ ok: false, error: refus.message, code: refus.code }, { status: 409 });
+    // Plan de la box (#482) : box pleine → refus avant toute création de compte.
+    // Lecture en échec : on continue, la RPC de rattachement refuse elle-même.
+    const pleine = invBoxId ? await boxPleine(service, invBoxId, null).catch(() => false) : false;
+    return pleine ? NextResponse.json({ ok: false, error: BOX_PLEINE, code: 'BOX_PLEINE' }, { status: 409 }) : null;
   };
 
   // ── Chemin « déjà connecté » : la consommation part de la session, la route

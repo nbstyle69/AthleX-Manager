@@ -1,4 +1,5 @@
-﻿import { createClient, getActiveBox } from '@/lib/supabase/server';
+﻿import { createClient, getActiveBox, getMyDestination } from '@/lib/supabase/server';
+import { destinationPath } from '@/lib/auth/destination';
 import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
@@ -14,8 +15,9 @@ export default async function DashboardPage() {
   const box = await getActiveBox(supabase);
   if (!box) redirect('/login');
   // Le tableau de bord agrège du chiffre et du code d'invitation : il reste au
-  // gérant. Le coach entre par son périmètre, il n'y a pas de page vide à voir.
-  if (box.my_role !== 'owner') redirect('/wods');
+  // gérant. Les autres vont où la base les envoie (le coach : son périmètre).
+  const { destination } = await getMyDestination();
+  if (destination !== 'manager_owner') redirect(destinationPath(destination));
 
   const [{ data: boxTournaments }, { data: boxGroups }, { data: { user: authUser } }] = await Promise.all([
     // Archivage (#371) : un tournoi archivé sort du tableau de bord.

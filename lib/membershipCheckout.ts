@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createServiceClient, getServerUser } from '@/lib/supabase/server';
 import { buyerIdentity } from '@/lib/buyerIdentity';
 import { refuseClosedBox } from '@/lib/boxEntryGuard';
+import { BOX_PLEINE, boxPleine } from '@/lib/boxPlace';
 import { parisDate } from '@/lib/datetime';
 import {
   DUE_DATE_MAX_MONTHS, addDays, addMonths, isBillingDay, parisYmd, parseDueDate, planFirstBilling, ymdString,
@@ -144,6 +145,17 @@ export async function loadMembershipContext(body: {
       { error: 'Cette box n\'a pas encore activé les paiements.' },
       { status: 409 },
     ));
+  }
+
+  // Plan de la box (#482) : box pleine → aucune session de paiement. Le webhook
+  // tolère ensuite une box qui se remplit entre ce contrôle et le paiement.
+  try {
+    if (await boxPleine(supabase, p.box_id, identity.userId)) {
+      return fail(NextResponse.json({ error: BOX_PLEINE, reason: 'BOX_PLEINE' }, { status: 409 }));
+    }
+  } catch (e) {
+    console.error('membership checkout: place dans la box non vérifiée', (e as Error).message);
+    return fail(NextResponse.json({ error: 'La place dans cette box n’a pas pu être vérifiée. Réessaie dans un instant.' }, { status: 500 }));
   }
 
   const planType = p.plan_type ?? 'subscription';

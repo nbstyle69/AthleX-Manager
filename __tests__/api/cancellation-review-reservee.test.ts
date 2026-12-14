@@ -205,7 +205,7 @@ describe('#442 — clés d’idempotence tirées de la réservation, jamais de l
     });
     await review(req({ request_id: 'req-1', action: 'approve' }));
     const at = request().reviewed_at;
-    expect(mockSubUpdate).toHaveBeenCalledWith('sub_1', { cancel_at_period_end: true },
+    expect(mockSubUpdate).toHaveBeenCalledWith('sub_1', { cancel_at_period_end: true, metadata: { athlex_arret: 'autre' } },
       { stripeAccount: 'acct_1', idempotencyKey: `review:req-1:${at}` });
     expect(emails().map(m => m.key)).toEqual([`review:req-1:approved:${at}`]);
   });

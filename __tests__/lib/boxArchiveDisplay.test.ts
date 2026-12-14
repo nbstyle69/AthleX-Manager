@@ -136,7 +136,7 @@ describe('Refus dans une boîte d’information (point 3)', () => {
     'app/box/[slug]/TrialBookingCta.tsx',
     'app/compte/ManageSubscription.tsx',
     'app/pricing/manage/page.tsx',
-    'app/pricing/page.tsx',
+    'app/pricing/PricingPage.tsx',
     'app/rejoindre/[token]/JoinInvitationClient.tsx',
     'components/dashboard/InviteCodeWidget.tsx',
     'components/PaymentFailedBanner.tsx',

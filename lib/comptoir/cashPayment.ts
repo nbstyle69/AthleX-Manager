@@ -1,4 +1,5 @@
 import { cashPaymentError } from '@/lib/comptoir/counter';
+import { planRefusEnClair } from '@/lib/planRefus';
 
 /** Ce qu'on encaisse : l'adhésion d'un membre, ou une invitation « encaissement box ». */
 export type CashTarget =
@@ -20,6 +21,6 @@ export async function recordCashPayment(
   const { data, error } = target.kind === 'member'
     ? await supabase.rpc('record_member_cash_payment', { p_box_member_id: target.boxMemberId, p_months: months })
     : await supabase.rpc('mark_box_invitation_paid', { p_invitation_id: target.invitationId, p_months: months });
-  if (error) return { ok: false, error: cashPaymentError(error.message) };
+  if (error) return { ok: false, error: planRefusEnClair(error) ?? cashPaymentError(error.message) };
   return { ok: true, accessUntil: (data as { access_until?: string | null } | null)?.access_until ?? null };
 }

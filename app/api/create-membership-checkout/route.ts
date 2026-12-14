@@ -10,8 +10,8 @@ function getStripe() {
   });
 }
 
-// Commission plateforme AthleX pour les abonnements de salle (0 % : la box encaisse tout).
-const MEMBERSHIP_FEE_PERCENT = Number(process.env.MEMBERSHIP_FEE_PERCENT ?? '0');
+// Abonnements de salle : aucune commission AthleX, en dur (#482). La box encaisse
+// tout ; aucune variable d'environnement ne règle ce taux.
 
 /**
  * Moyens de paiement d'un abonnement mensuel.
@@ -47,7 +47,6 @@ export async function POST(req: NextRequest) {
     const { supabase, identity, invitationId, plan: p, planType, box: b } = ctx;
 
     const stripeAccount = b.stripe_account_id;
-    const feeAmount = Math.round((p.price_cents * MEMBERSHIP_FEE_PERCENT) / 100);
     // Retour sur la page qui a lancé le paiement (preview comprise), sinon le site public.
     const baseUrl = returnOrigin(req.headers?.get?.('origin'));
     const successBase = b.slug ? `/box/${b.slug}` : '/landing';
@@ -79,9 +78,6 @@ export async function POST(req: NextRequest) {
               quantity: 1,
             },
           ],
-          ...(feeAmount > 0
-            ? { payment_intent_data: { application_fee_amount: feeAmount } }
-            : {}),
           success_url: `${baseUrl}${successBase}?purchase=success`,
           cancel_url: `${baseUrl}${successBase}?purchase=cancel`,
           metadata: {
@@ -94,7 +90,7 @@ export async function POST(req: NextRequest) {
             credits: String(credits),
             validity_days: String(validityDays),
             amount_cents: String(p.price_cents),
-            platform_fee_cents: String(feeAmount),
+            platform_fee_cents: '0',
           },
         },
         { stripeAccount },
@@ -145,7 +141,7 @@ export async function POST(req: NextRequest) {
       ...identityMetadata(identity),
       ...(invitationId ? { invitation_id: invitationId } : {}),
       amount_cents: String(p.price_cents),
-      platform_fee_cents: String(feeAmount),
+      platform_fee_cents: '0',
       commitment_months: String(p.commitment_months ?? 0),
       billing_day: String(billingDay),
     };
@@ -191,9 +187,6 @@ export async function POST(req: NextRequest) {
           // Prorata jusqu'au jour choisi, puis plein tarif ce jour-là chaque
           // mois. Sans ancre (jour choisi = aujourd'hui) : plein tarif tout de suite.
           ...(bp.anchor ? { billing_cycle_anchor: bp.anchor, proration_behavior: 'create_prorations' as const } : {}),
-          ...(MEMBERSHIP_FEE_PERCENT > 0
-            ? { application_fee_percent: MEMBERSHIP_FEE_PERCENT }
-            : {}),
           metadata: {
             plan_id: p.id, box_id: p.box_id, ...identityMetadata(identity),
             ...(invitationId ? { invitation_id: invitationId } : {}),

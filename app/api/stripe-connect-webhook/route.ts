@@ -4,6 +4,7 @@ import { createServiceClient } from '@/lib/supabase/server';
 import { isBillingDay, commitmentEndIso, type BillingPlanDeferred } from '@/lib/membershipBilling';
 import { logStripeError, releaseSchedule } from '@/lib/membership/server';
 import { must } from '@/lib/stripe/must';
+import { planRefusCode } from '@/lib/planRefus';
 
 const ROUTE = 'stripe-connect-webhook';
 
@@ -33,8 +34,6 @@ function metadataBillingDay(metadata: Record<string, string> | null | undefined)
   const day = Number(metadata?.billing_day);
   return isBillingDay(day) ? day : null;
 }
-
-const MEMBERSHIP_FEE_PERCENT = Number(process.env.MEMBERSHIP_FEE_PERCENT ?? '0');
 
 /** Réponse de box_invitation_activation_permise (codes : en-tête de la migration 20270158). */
 type Verdict = { permise: boolean; raison: string };
@@ -232,6 +231,24 @@ export async function POST(req: NextRequest) {
   }
 
   /**
+   * Plan de la box (#482, lot 5 PR 4) : la box s'est remplie entre le contrôle
+   * du checkout et le paiement. Un athlète qui a payé n'est jamais laissé sans
+   * accès : l'écriture refusée par la limite (PLAN_LIMITE) est refaite par
+   * `ecrire_adhesion_toleree`, et la base journalise le dépassement. Tout
+   * autre résultat est rendu tel quel.
+   */
+  async function tolererLimite<T extends { error: unknown }>(
+    res: T, boxId: string, userId: string, ligne: Record<string, unknown>,
+  ): Promise<T | { data: { id: string }[] | null; error: unknown }> {
+    if (planRefusCode(res.error) !== 'PLAN_LIMITE') return res;
+    const { data, error } = await supabase.rpc('ecrire_adhesion_toleree', {
+      p_box_id: boxId, p_member_id: userId, p_ligne: ligne, p_contexte: 'paiement',
+    });
+    if (!error) console.error('Adhésion payée écrite au-delà de la limite du plan de la box : dépassement journalisé par la base.');
+    return { data: data ? [{ id: data as string }] : null, error };
+  }
+
+  /**
    * Écriture de l'adhésion (payée, ou moyen de paiement enregistré pour une
    * échéance future) : box_members si le compte existe, sinon
    * pending_entitlements. Ferme ensuite l'invitation. Issue d'une
@@ -301,15 +318,15 @@ export async function POST(req: NextRequest) {
       // n'existe pas encore. Aucune ligne touchée = l'état a changé : refus.
       let written = false;
       if (verdict.raison === 'PENDING_PAYMENT' && existing?.id) {
-        const { data } = must(await supabase.from('box_members').update(patch)
+        const { data } = must(await tolererLimite(await supabase.from('box_members').update(patch)
           .eq('id', existing.id).eq('subscription_status', 'pending_payment')
-          .select('id'), 'box_members.write_membership_invitation');
+          .select('id'), m.boxId, m.userId, patch), 'box_members.write_membership_invitation');
         written = (data ?? []).length > 0;
       } else if (verdict.raison === 'NO_MEMBERSHIP_YET' && !existing?.id) {
-        const { error } = await supabase.from('box_members').insert({
+        const { error } = await tolererLimite(await supabase.from('box_members').insert({
           box_id: m.boxId, member_id: m.userId, role: 'member', ...patch,
-        });
-        if (error?.code !== '23505') must({ error }, 'box_members.insert_membership_invitation');
+        }), m.boxId, m.userId, { role: 'member', ...patch });
+        if ((error as { code?: string } | null)?.code !== '23505') must({ error }, 'box_members.insert_membership_invitation');
         written = !error;
       }
       if (!written) return refuse(`${verdict.raison}_ECRITURE_SANS_LIGNE`);
@@ -318,11 +335,11 @@ export async function POST(req: NextRequest) {
       return;
     }
 
-    must(existing?.id
+    must(await tolererLimite(existing?.id
       ? await supabase.from('box_members').update(patch).eq('id', existing.id)
       : await supabase.from('box_members').insert({
           box_id: m.boxId, member_id: m.userId, role: 'member', ...patch,
-        }), 'box_members.write_membership');
+        }), m.boxId, m.userId, existing?.id ? patch : { role: 'member', ...patch }), 'box_members.write_membership');
 
     await closeInvitation(session.metadata?.invitation_id, m.userId);
 
@@ -405,7 +422,6 @@ export async function POST(req: NextRequest) {
             default_payment_method: pmId,
             trial_end: trialEnd,
             ...(anchor ? { billing_cycle_anchor: anchor, proration_behavior: 'create_prorations' as const } : {}),
-            ...(MEMBERSHIP_FEE_PERCENT > 0 ? { application_fee_percent: MEMBERSHIP_FEE_PERCENT } : {}),
             metadata: {
               plan_id: planId, box_id: boxId, checkout_session_id: session.id,
               ...(md.user_id ? { user_id: md.user_id } : {}),
@@ -569,6 +585,8 @@ export async function POST(req: NextRequest) {
           const programmingId = session.metadata.programming_id;
           const subscriberBoxId = session.metadata.subscriber_box_id;
           const createdBy = session.metadata.created_by ?? null;
+          // Invitation « au prix de l'offre » (#461) : posée par create-programming-checkout.
+          const invitationId = session.metadata.invitation_id || null;
           if (!programmingId || !subscriberBoxId) break;
 
           // Ancre = lundi SUIVANT (Europe/Paris), comme le DEFAULT de la colonne
@@ -599,10 +617,33 @@ export async function POST(req: NextRequest) {
                 created_by: createdBy,
                 stripe_customer_id: (session.customer as string) ?? null,
                 stripe_subscription_id: (session.subscription as string) ?? null,
+                ...(invitationId ? { invitation_id: invitationId } : {}),
               },
               { onConflict: 'programming_id,subscriber_box_id' },
             );
           must({ error: subErr }, 'box_programming_subscriptions.upsert');
+
+          // L'invitation passe « acceptée », seulement si elle attend encore :
+          // un rejeu de l'événement ne réécrit rien.
+          if (invitationId) {
+            const { data: sub } = must(await supabase
+              .from('box_programming_subscriptions')
+              .select('id')
+              .eq('programming_id', programmingId)
+              .eq('subscriber_box_id', subscriberBoxId)
+              .maybeSingle(), 'box_programming_subscriptions.select_invitation');
+            must(await supabase
+              .from('box_programming_invitations')
+              .update({
+                status: 'accepted',
+                responded_at: new Date().toISOString(),
+                subscription_id: (sub as { id: string } | null)?.id ?? null,
+              })
+              .eq('id', invitationId)
+              .eq('programming_id', programmingId)
+              .eq('invited_box_id', subscriberBoxId)
+              .eq('status', 'pending'), 'box_programming_invitations.accept');
+          }
           console.log('Box programming activated');
           break;
         }
