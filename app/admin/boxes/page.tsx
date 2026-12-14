@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { Building2, Search, Users, Calendar, CheckCircle, XCircle, ChevronRight, Plus, X, MapPin } from 'lucide-react';
+import { Building2, Search, Users, Calendar, CheckCircle, XCircle, ChevronRight, Plus, X, MapPin, Mail } from 'lucide-react';
 import Link from 'next/link';
 import { FREE_TIER, formatExpiredSince, planTierClasses } from '@/lib/boxPlanTier';
 import { Sparkles, Archive, CalendarClock } from 'lucide-react';
@@ -13,8 +13,10 @@ import { Input } from '@/components/ui/input';
 import { SUB_ORANGE_SOFT, SUB_ORANGE_TEXT } from '@/components/admin/adminTokens';
 import { countOf } from '@/lib/plural';
 import { parisDate } from '@/lib/datetime';
+import { DEFAULT_PLAN, PLAN_IDS, PLANS, TRIAL_DAYS, type PlanId } from '@/lib/plans';
 
 const FIELD_LABEL = 'block text-xs font-bold text-ax-text-secondary uppercase tracking-wider mb-1.5';
+const SELECT = 'w-full rounded-ax-control border border-ax-input-border bg-ax-surface px-3 py-2.5 text-base text-ax-text sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ax-focus focus-visible:ring-offset-2 focus-visible:ring-offset-ax-surface';
 const TEXTAREA = 'w-full min-w-0 rounded-ax-control border border-ax-input-border bg-ax-surface px-3 py-2.5 text-base text-ax-text placeholder:text-ax-text-muted sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ax-focus focus-visible:ring-offset-2 focus-visible:ring-offset-ax-surface';
 
 interface BoxItem {
@@ -36,6 +38,8 @@ interface BoxItem {
   auto_programming: boolean;
   archived_at: string | null;
   archive_scheduled_at: string | null;
+  /** Gérant invité par e-mail qui n'a pas encore activé son compte. */
+  invitation_en_attente: boolean;
 }
 
 export default function AdminBoxesPage() {
@@ -71,6 +75,7 @@ export default function AdminBoxesPage() {
         auto_programming: b.auto_programming === true,
         archived_at: b.archived_at ?? null,
         archive_scheduled_at: b.archive_scheduled_at ?? null,
+        invitation_en_attente: b.invitation_en_attente === true,
       };
     });
     setBoxes(mapped);
@@ -91,25 +96,33 @@ export default function AdminBoxesPage() {
   const [newDesc, setNewDesc] = useState('');
   const [newCity, setNewCity] = useState('');
   const [newOwnerUsername, setNewOwnerUsername] = useState('');
+  const [newPlan, setNewPlan] = useState<PlanId>(DEFAULT_PLAN);
+  const [newRegime, setNewRegime] = useState<'essai' | 'offerte'>('essai');
   const [createError, setCreateError] = useState('');
 
   async function handleCreate() {
     if (!newName.trim()) { setCreateError('Le nom est requis.'); return; }
-    if (!newOwnerUsername.trim()) { setCreateError('Le username du propriétaire est requis.'); return; }
+    const proprietaire = newOwnerUsername.trim();
+    if (!proprietaire) { setCreateError('Le username ou l’e-mail du propriétaire est requis.'); return; }
     setCreating(true);
     setCreateError('');
 
-    // Find owner by username (read-only, OK with client)
-    const { data: ownerData } = await supabase
-      .from('profiles')
-      .select('id')
-      .ilike('username', newOwnerUsername.trim())
-      .single();
-
-    if (!ownerData) {
-      setCreateError(`Utilisateur "${newOwnerUsername}" introuvable.`);
-      setCreating(false);
-      return;
+    // Un e-mail : le serveur trouve le compte, ou le crée et envoie l'invitation.
+    // Un username : le compte doit exister (lecture seule, OK avec le client).
+    const parEmail = proprietaire.includes('@');
+    let ownerId: string | null = null;
+    if (!parEmail) {
+      const { data: ownerData } = await supabase
+        .from('profiles')
+        .select('id')
+        .ilike('username', proprietaire)
+        .single();
+      if (!ownerData) {
+        setCreateError(`Utilisateur "${proprietaire}" introuvable. Pour un gérant sans compte, saisis son e-mail.`);
+        setCreating(false);
+        return;
+      }
+      ownerId = ownerData.id;
     }
 
     // Generate invite code
@@ -124,19 +137,27 @@ export default function AdminBoxesPage() {
         name: newName.trim(),
         description: newDesc.trim() || null,
         city: newCity.trim() || null,
-        owner_id: ownerData.id,
+        ...(parEmail ? { owner_email: proprietaire } : { owner_id: ownerId }),
         invite_code: code,
+        plan: newPlan,
+        regime: newRegime,
       }),
     });
 
     setCreating(false);
+    const json = await res.json().catch(() => ({}));
     if (!res.ok) {
-      const err = await res.json();
-      setCreateError(err.error ?? 'Erreur lors de la création.');
+      setCreateError(json.error ?? 'Erreur lors de la création.');
       return;
     }
     setShowCreate(false);
     setNewName(''); setNewDesc(''); setNewCity(''); setNewOwnerUsername('');
+    setNewPlan(DEFAULT_PLAN); setNewRegime('essai');
+    if (json.invitation) {
+      inform(json.invitation.envoyee
+        ? { kind: 'info', title: 'Invitation envoyée', body: `La box est créée. ${proprietaire} a reçu un e-mail pour choisir son mot de passe.` }
+        : { kind: 'error', title: 'Invitation non envoyée', body: 'La box et le compte du gérant sont créés, mais l’e-mail n’est pas parti. Renvoie l’invitation depuis la fiche de la box.' });
+    }
     load();
   }
 
@@ -239,9 +260,27 @@ export default function AdminBoxesPage() {
                 <Input value={newCity} onChange={e => setNewCity(e.target.value)} placeholder="Paris" />
               </div>
               <div>
-                <label className={FIELD_LABEL}>Username du propriétaire *</label>
-                <Input value={newOwnerUsername} onChange={e => setNewOwnerUsername(e.target.value)} placeholder="nbstyle" />
+                <label htmlFor="nouveau-gerant" className={FIELD_LABEL}>Username ou e-mail du propriétaire *</label>
+                <Input id="nouveau-gerant" value={newOwnerUsername} onChange={e => setNewOwnerUsername(e.target.value)} placeholder="nbstyle ou gerant@exemple.fr" />
+                <p className="mt-1.5 text-xs text-ax-text-muted">Sans compte AthleX, saisis son e-mail : son compte est créé et il reçoit un lien pour choisir son mot de passe.</p>
               </div>
+              <div>
+                <label htmlFor="new-plan" className={FIELD_LABEL}>Plan</label>
+                <select id="new-plan" value={newPlan} onChange={e => setNewPlan(e.target.value as PlanId)} className={SELECT}>
+                  {PLAN_IDS.map(p => <option key={p} value={p}>{PLANS[p].label}</option>)}
+                </select>
+              </div>
+              <fieldset>
+                <legend className={FIELD_LABEL}>Abonnement</legend>
+                <div className="flex flex-wrap gap-4 text-sm text-ax-text">
+                  {([['essai', `Essai ${TRIAL_DAYS} jours`], ['offerte', 'Offerte']] as const).map(([v, label]) => (
+                    <label key={v} className="flex items-center gap-2 cursor-pointer">
+                      <input type="radio" name="new-regime" value={v} checked={newRegime === v} onChange={() => setNewRegime(v)} className="accent-ax-accent-text" />
+                      {label}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
               {createError && <p className="text-xs text-ax-danger">{createError}</p>}
             </div>
             <Button variant="ax-mint" onClick={handleCreate} disabled={creating} className="w-full">
@@ -344,6 +383,15 @@ export default function AdminBoxesPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   {box.expired_at && (
                     <span className={`text-[10px] ${SUB_ORANGE_TEXT}`}>{formatExpiredSince(box.expired_at)}</span>
+                  )}
+                  {box.invitation_en_attente && (
+                    <span
+                      data-testid={`invitation-${box.id}`}
+                      title="Le gérant n’a pas encore activé son compte — renvoi depuis la fiche"
+                      className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-ax-badge text-ax-warning bg-ax-warning-soft"
+                    >
+                      <Mail size={10} /> Invitation envoyée
+                    </span>
                   )}
                   {box.offered && (
                     <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-ax-badge text-ax-success bg-ax-success-soft">offert</span>

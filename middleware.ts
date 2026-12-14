@@ -26,7 +26,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL(`/login${search}`, request.url), 308);
   }
 
-  if (pathname.startsWith('/api/') || pathname.startsWith('/auth/confirm') || pathname === '/auth/destination' || pathname.startsWith('/landing') || pathname === '/athletes' || pathname === '/coachs' || pathname.startsWith('/signup') || pathname.startsWith('/reset-password') || pathname.startsWith('/update-password') || pathname.startsWith('/email-confirme') || pathname.startsWith('/rejoindre/') || pathname.startsWith('/classement') || pathname.startsWith('/privacy') || pathname === '/box' || pathname.startsWith('/box/') || pathname.startsWith('/pricing') || pathname.startsWith('/.well-known')) {
+  if (pathname.startsWith('/api/') || pathname.startsWith('/auth/confirm') || pathname === '/auth/invitation-gerant' || pathname === '/auth/destination' || pathname.startsWith('/landing') || pathname === '/athletes' || pathname === '/coachs' || pathname.startsWith('/signup') || pathname.startsWith('/reset-password') || pathname.startsWith('/update-password') || pathname.startsWith('/email-confirme') || pathname.startsWith('/rejoindre/') || pathname.startsWith('/classement') || pathname.startsWith('/privacy') || pathname === '/box' || pathname.startsWith('/box/') || pathname.startsWith('/pricing') || pathname.startsWith('/.well-known')) {
     return NextResponse.next();
   }
 

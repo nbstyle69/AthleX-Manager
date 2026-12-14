@@ -26,7 +26,8 @@ const WODS = Array.from({ length: 50 }, (_, i) => ({ id: `w-${i}`, title: `WOD $
 
 function serviceClient(tables: Record<string, any>) {
   const from = jest.fn((table: string) => tables[table] ?? makeChain());
-  return { from };
+  const auth = { admin: { getUserById: jest.fn().mockResolvedValue({ data: { user: null } }) } };
+  return { from, auth };
 }
 
 describe('GET /api/admin/boxes/[id]', () => {
