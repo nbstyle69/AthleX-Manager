@@ -432,6 +432,12 @@ export const translations = {
           invitation: "Ce lien d'invitation a expiré ou n'est plus valable. Demande à AthleX de te renvoyer une invitation.",
         },
       },
+      invitationGerant: {
+        header: 'Invitation',
+        title: 'Active ton compte gérant',
+        body: "L'équipe AthleX a créé ta box et ton compte de gérant. Choisis ton mot de passe pour y accéder.",
+        submit: 'Choisir mon mot de passe',
+      },
       confirmed: {
         header: 'E-mail confirmé',
         title: 'Ton e-mail est confirmé.',
@@ -1149,6 +1155,12 @@ export const translations = {
           invalid: 'This reset link is no longer valid.',
           invitation: 'This invitation link has expired or is no longer valid. Ask AthleX to send you a new invitation.',
         },
+      },
+      invitationGerant: {
+        header: 'Invitation',
+        title: 'Activate your manager account',
+        body: 'The AthleX team created your box and your manager account. Choose your password to access it.',
+        submit: 'Choose my password',
       },
       confirmed: {
         header: 'Email confirmed',

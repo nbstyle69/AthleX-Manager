@@ -11,11 +11,16 @@
  * au mot de passe oublié), et aucun réglage Auth n'est modifié. L'e-mail porte
  * donc un lien AthleX valable 24 h : un jeton aléatoire dont seule l'empreinte
  * SHA-256 et l'expiration sont gardées, dans `app_metadata.owner_invite` du
- * compte. Au clic, `/auth/invitation-gerant` vérifie le jeton, et c'est alors
- * seulement que le lien GoTrue est généré, puis vérifié par `/auth/confirm`.
- * Le lien reste utilisable jusqu'à son expiration ou l'activation du compte :
- * un aperçu de messagerie qui l'ouvrirait ne le grille pas. Un renvoi remplace
- * le jeton : l'ancien lien ne marche plus.
+ * compte.
+ *
+ * Aucun effet sur un GET : la page `/auth/invitation-gerant` vérifie le jeton
+ * sans rien générer ni écrire, et n'affiche qu'un bouton. C'est le POST de ce
+ * bouton (`/api/auth/invitation-gerant`) qui revérifie le jeton, génère le
+ * lien GoTrue et mène à `/auth/confirm` (vérification, session, mot de passe).
+ * Un aperçu de messagerie ou un scanner de liens (Safe Links, antivirus) qui
+ * suit le lien ne grille donc rien : rien n'est fait avant le clic sur le
+ * bouton. Le lien reste utilisable jusqu'à son expiration ou l'activation du
+ * compte. Un renvoi remplace le jeton : l'ancien lien ne marche plus.
  *
  * Une invitation est « en attente » tant que l'adresse n'est pas confirmée :
  * la vérification du lien GoTrue la confirme.
@@ -85,6 +90,19 @@ export function jetonValide(user: AuthUserLike | null | undefined, jeton: string
   const attendu = Buffer.from(invite.hash, 'hex');
   const recu = empreinte(jeton);
   return attendu.length === recu.length && timingSafeEqual(attendu, recu);
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Le compte que ce lien (`u`, `t`) a le droit d'activer, ou null. Lecture
+ * seule : rien n'est généré ni écrit.
+ */
+export async function compteInvitable(supabase: Admin, userId: string, jeton: string): Promise<(AuthUserLike & { email: string }) | null> {
+  if (!UUID.test(userId) || !jeton) return null;
+  const { data } = await supabase.auth.admin.getUserById(userId).catch(() => ({ data: { user: null } }));
+  const user = data?.user;
+  return user?.email && jetonValide(user, jeton) ? (user as AuthUserLike & { email: string }) : null;
 }
 
 export function lienInvitation(userId: string, jeton: string): string {

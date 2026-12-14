@@ -72,6 +72,10 @@ const CLASSIFICATION: Record<string, Classe> = {
   'admin/volume-caps': 'platform_admin',
   'auth/browser-session': 'auth',
   'auth/clear-session': 'auth',
+  // Bouton de la page d'invitation d'un gérant (#518) : autorisé par le jeton du
+  // lien (empreinte dans app_metadata), mène à /auth/confirm qui ouvre la session.
+  // Testé dans `__tests__/api/admin-box-invitation.test.ts`.
+  'auth/invitation-gerant': 'auth',
   'auth/set-session': 'auth',
   'auth/signup': 'auth',
   'box-export': 'owner_admin',

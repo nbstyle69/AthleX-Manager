@@ -8,11 +8,20 @@ jest.mock('@/lib/supabase/server', () => ({
   getServerUser: jest.fn(),
   createClient: jest.fn(),
 }));
+// Le shim `react` de jest.config ne porte pas createElement : la page rend des éléments.
+jest.mock('react', () => jest.requireActual('../../node_modules/react/index.js'));
+// La page rend son écran dans la mise en page publique : remplacés par des marqueurs.
+jest.mock('next/navigation', () => ({
+  redirect: jest.fn((url: string) => { throw Object.assign(new Error('NEXT_REDIRECT'), { url }); }),
+}));
+jest.mock('@/app/(auth)/layout', () => ({ __esModule: true, default: function AuthLayout() { return null; } }));
+jest.mock('../../app/auth/invitation-gerant/InvitationGerantScreen', () => ({ __esModule: true, default: function InvitationGerantScreen() { return null; } }));
 
 import { createHash } from 'crypto';
 import { POST } from '../../app/api/admin/boxes/route';
 import { POST as RENVOYER } from '../../app/api/admin/boxes/[id]/invitation/route';
-import { GET as OUVRIR } from '../../app/auth/invitation-gerant/route';
+import InvitationGerantPage from '../../app/auth/invitation-gerant/page';
+import { POST as VALIDER } from '../../app/api/auth/invitation-gerant/route';
 import { NextResponse } from 'next/server';
 import { getServerUser, createServiceClient } from '@/lib/supabase/server';
 import {
@@ -123,10 +132,27 @@ function lienEnvoye(i = 0): { url: URL; jeton: string } {
   return { url, jeton: url.searchParams.get('t')! };
 }
 
-async function ouvrir(db: ReturnType<typeof fakeDb>, query: string) {
+/** GET de la page : l'écran rendu (ses props), ou la redirection de refus. */
+async function afficher(db: ReturnType<typeof fakeDb>, query: string): Promise<{ ecran?: any; redirige?: string }> {
   mockCreateServiceClient.mockReturnValue(db.client);
-  const res: any = await OUVRIR({ url: `https://athlexapp.eu/auth/invitation-gerant${query}` } as any);
-  return new URL(res._redirect.toString());
+  const sp = Object.fromEntries(new URLSearchParams(query));
+  try {
+    const el: any = await InvitationGerantPage({ searchParams: Promise.resolve(sp) });
+    return { ecran: el.props.children.props };
+  } catch (e: any) {
+    if (e.message !== 'NEXT_REDIRECT') throw e;
+    return { redirige: e.url };
+  }
+}
+
+/** POST du bouton, avec u et t en champs de formulaire : la redirection et son statut. */
+async function valider(db: ReturnType<typeof fakeDb>, query: string) {
+  mockCreateServiceClient.mockReturnValue(db.client);
+  const form = new FormData();
+  for (const [k, v] of new URLSearchParams(query)) form.append(k, v);
+  const res: any = await VALIDER({ url: 'https://athlexapp.eu/api/auth/invitation-gerant', formData: async () => form } as any);
+  const appel = (NextResponse.redirect as jest.Mock).mock.calls.at(-1)!;
+  return { url: new URL(res._redirect.toString()), statut: appel[1] };
 }
 
 let fetchMock: jest.Mock;
@@ -258,7 +284,7 @@ describe('POST /api/admin/boxes : propriétaire par e-mail', () => {
   });
 });
 
-describe('GET /auth/invitation-gerant', () => {
+describe('lien d’invitation : page à bouton (GET) puis POST', () => {
   const REFUS = '/update-password?error=invitation';
   const chemin = (u: URL) => `${u.pathname}${u.search}`;
 
@@ -267,39 +293,66 @@ describe('GET /auth/invitation-gerant', () => {
     await creer(db, { owner_email: 'gerant@exemple.fr' });
     if (now) db.users[INVITE_ID].app_metadata.owner_invite.expires_at = now.toISOString();
     db.auth.admin.generateLink.mockClear();
+    db.auth.admin.updateUserById.mockClear();
+    db.ops.length = 0;
     return { db, ...lienEnvoye() };
   }
 
-  it('jeton valide : lien GoTrue généré au clic, redirection vers /auth/confirm', async () => {
+  it('GET, jeton valide : la page rend le bouton avec u et t, generateLink jamais appelé, rien d’écrit', async () => {
+    const { db, url, jeton } = await invite();
+    const avant = JSON.stringify(db.users);
+    const { ecran, redirige } = await afficher(db, url.search);
+    expect(redirige).toBeUndefined();
+    expect(ecran).toEqual({ userId: INVITE_ID, jeton });
+    expect(db.auth.admin.generateLink).not.toHaveBeenCalled();
+    expect(db.auth.admin.updateUserById).not.toHaveBeenCalled();
+    expect(db.ops).toEqual([]);
+    expect(JSON.stringify(db.users)).toBe(avant);
+  });
+
+  it('GET répété (scanner de liens) : toujours la page, le POST marche ensuite', async () => {
     const { db, url } = await invite();
-    const dest = await ouvrir(db, url.search);
+    await afficher(db, url.search);
+    await afficher(db, url.search);
+    expect((await afficher(db, url.search)).ecran).toBeDefined();
+    expect(db.auth.admin.generateLink).not.toHaveBeenCalled();
+    expect(chemin((await valider(db, url.search)).url)).toMatch(/^\/auth\/confirm\?/);
+  });
+
+  it('POST, jeton valide : 303 vers /auth/confirm, type invite, next /update-password', async () => {
+    const { db, url } = await invite();
+    const { url: dest, statut } = await valider(db, url.search);
+    expect(statut).toBe(303);
     expect(db.auth.admin.generateLink).toHaveBeenCalledWith({ type: 'invite', email: 'gerant@exemple.fr' });
     expect(chemin(dest)).toBe(`/auth/confirm?token_hash=gotrue-${INVITE_ID}&type=invite&next=%2Fupdate-password`);
   });
 
-  it('rien n’est consommé : un deuxième clic (aperçu de messagerie) marche encore', async () => {
-    const { db, url } = await invite();
-    await ouvrir(db, url.search);
-    expect(chemin(await ouvrir(db, url.search))).toMatch(/^\/auth\/confirm\?/);
-  });
-
-  it.each([
+  const REFUSES: [string, () => Promise<{ db: ReturnType<typeof fakeDb>; q: string }>][] = [
     ['expiré', async () => { const r = await invite(new Date(Date.now() - 1000)); return { db: r.db, q: r.url.search }; }],
     ['jeton faux', async () => { const r = await invite(); return { db: r.db, q: `?u=${INVITE_ID}&t=${'A'.repeat(43)}` }; }],
     ['compte absent', async () => { const r = await invite(); return { db: r.db, q: `?u=22222222-2222-4222-8222-222222222222&t=${r.jeton}` }; }],
     ['compte déjà activé', async () => { const r = await invite(); r.db.users[INVITE_ID].email_confirmed_at = 'y'; return { db: r.db, q: r.url.search }; }],
     ['paramètres absents', async () => ({ db: fakeDb(), q: '' })],
-  ])('%s : refus sans appel à generateLink, URL sans donnée du compte', async (_cas, prep) => {
+  ];
+
+  it.each(REFUSES)('GET, %s : redirection vers le refus, aucune donnée du compte', async (_cas, prep) => {
     const { db, q } = await prep();
-    const dest = await ouvrir(db, q);
-    expect(chemin(dest)).toBe(REFUS);
+    expect(await afficher(db, q)).toEqual({ redirige: REFUS });
     expect(db.auth.admin.generateLink).not.toHaveBeenCalled();
   });
 
-  it('lien GoTrue refusé au clic : même refus', async () => {
+  it.each(REFUSES)('POST, %s : 303 vers le refus sans appel à generateLink', async (_cas, prep) => {
+    const { db, q } = await prep();
+    const { url, statut } = await valider(db, q);
+    expect(statut).toBe(303);
+    expect(chemin(url)).toBe(REFUS);
+    expect(db.auth.admin.generateLink).not.toHaveBeenCalled();
+  });
+
+  it('POST, lien GoTrue refusé : même refus', async () => {
     const { db, url } = await invite();
     db.auth.admin.generateLink.mockResolvedValueOnce({ data: null, error: { message: 'boom' } });
-    expect(chemin(await ouvrir(db, url.search))).toBe(REFUS);
+    expect(chemin((await valider(db, url.search)).url)).toBe(REFUS);
   });
 });
 
@@ -324,8 +377,9 @@ describe('POST /api/admin/boxes/[id]/invitation', () => {
     expect(nouveau.jeton).not.toBe(ancien.jeton);
     expect(db.users[INVITE_ID].app_metadata).toEqual({ provider: 'email', owner_invite: { hash: sha(nouveau.jeton), expires_at: expect.any(String) } });
 
-    expect((await ouvrir(db, ancien.url.search)).pathname).toBe('/update-password');
-    expect((await ouvrir(db, nouveau.url.search)).pathname).toBe('/auth/confirm');
+    expect((await valider(db, ancien.url.search)).url.pathname).toBe('/update-password');
+    expect((await afficher(db, ancien.url.search)).redirige).toBe('/update-password?error=invitation');
+    expect((await valider(db, nouveau.url.search)).url.pathname).toBe('/auth/confirm');
   });
 
   it('gérant déjà venu : 409, rien envoyé, aucun jeton posé', async () => {
