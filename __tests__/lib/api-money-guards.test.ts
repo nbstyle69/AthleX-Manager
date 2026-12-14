@@ -58,6 +58,9 @@ const CLASSIFICATION: Record<string, Classe> = {
   // #482 : offrir une box. `super_admin` seul, testé dans
   // `__tests__/api/admin-box-offer.test.ts`.
   'admin/boxes/[id]/offer': 'platform_admin',
+  // Renvoyer l'invitation du gérant d'une box créée depuis /admin. Admin et
+  // super_admin, testé dans `__tests__/api/admin-box-invitation.test.ts`.
+  'admin/boxes/[id]/invitation': 'platform_admin',
   'admin/boxes/[id]/plan': 'platform_admin',
   // #501 : arrêter l'abonnement AthleX d'une box. `super_admin` seul, testé
   // dans `__tests__/api/admin-box-stop.test.ts`.

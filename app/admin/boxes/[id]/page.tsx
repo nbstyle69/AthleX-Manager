@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import AutoProgrammingBlock from '@/components/admin/AutoProgrammingBlock';
 import BoxArchiveBlock from '@/components/admin/BoxArchiveBlock';
 import BoxDiscountBlock from '@/components/admin/BoxDiscountBlock';
+import OwnerInvitationBlock from '@/components/admin/OwnerInvitationBlock';
 import { isTrack, revealFromRow, type Track } from '@/lib/autoProgramming';
 import { formatCap } from '@/lib/wodFields';
 import { FREE_TIER, formatExpiredSince, planTierClasses } from '@/lib/boxPlanTier';
@@ -347,6 +348,7 @@ export default function BoxDetailPage() {
                   </div>
                 </div>
               </div>
+              {box.invitation_en_attente === true && <OwnerInvitationBlock boxId={box.id} />}
             </Card>
 
             {/* Stats */}
