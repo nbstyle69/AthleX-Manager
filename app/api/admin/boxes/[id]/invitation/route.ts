@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServiceClient, getServerUser } from '@/lib/supabase/server';
-import { envoyerInvitation, invitationEnAttente, nouveauLien } from '@/lib/ownerInvitation';
+import { envoyerInvitation, invitationEnAttente, poserJeton } from '@/lib/ownerInvitation';
 
 /**
- * Renvoyer l'invitation du gérant d'une box (admin, super_admin) : un nouveau
- * lien, seulement tant que le gérant n'est jamais venu. L'adresse est relue
+ * Renvoyer l'invitation du gérant d'une box (admin, super_admin) : un jeton
+ * neuf, valable 24 h, qui remplace le précédent (l'ancien lien ne marche
+ * plus) ; seulement tant que le gérant n'est jamais venu. L'adresse est relue
  * chez auth, jamais prise dans la requête.
  */
 export async function POST(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -22,13 +23,13 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
   if (!box) return NextResponse.json({ error: 'Box introuvable.' }, { status: 404 });
 
   const { data } = await service.auth.admin.getUserById(box.owner_id);
-  const email = data?.user?.email;
-  if (!email || !invitationEnAttente(data.user)) {
+  const owner = data?.user;
+  if (!owner?.email || !invitationEnAttente(owner)) {
     return NextResponse.json({ error: 'Le gérant a déjà activé son compte : il n’y a pas d’invitation à renvoyer.' }, { status: 409 });
   }
 
-  const token = await nouveauLien(service as any, email);
-  const envoyee = token ? await envoyerInvitation(email, box.name, token) : false;
+  const jeton = await poserJeton(service as any, { ...owner, id: box.owner_id });
+  const envoyee = jeton ? await envoyerInvitation(owner.email, box.name, box.owner_id, jeton) : false;
   if (!envoyee) {
     return NextResponse.json({ error: 'L’e-mail d’invitation n’est pas parti. Réessaie plus tard.' }, { status: 502 });
   }

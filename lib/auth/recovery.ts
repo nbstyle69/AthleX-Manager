@@ -24,7 +24,8 @@ export function isConfirmType(value: string | null): value is ConfirmType {
  * exposé : il est en anglais, il change sans préavis, et il décrit l'état du
  * jeton plus précisément que nécessaire.
  */
-export const RECOVERY_ERRORS = ['incomplete', 'expired', 'invalid'] as const;
+// `invitation` : lien d'invitation de gérant refusé par `/auth/invitation-gerant` (#518).
+export const RECOVERY_ERRORS = ['incomplete', 'expired', 'invalid', 'invitation'] as const;
 export type RecoveryError = (typeof RECOVERY_ERRORS)[number];
 
 export function isRecoveryError(value: string | null): value is RecoveryError {

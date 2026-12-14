@@ -429,6 +429,7 @@ export const translations = {
           incomplete: 'Ce lien est incomplet ou mal recopié.',
           expired: 'Ce lien a expiré ou a déjà été utilisé.',
           invalid: "Ce lien de réinitialisation n'est plus valide.",
+          invitation: "Ce lien d'invitation a expiré ou n'est plus valable. Demande à AthleX de te renvoyer une invitation.",
         },
       },
       confirmed: {
@@ -1146,6 +1147,7 @@ export const translations = {
           incomplete: 'This link is incomplete or was not copied in full.',
           expired: 'This link has expired or has already been used.',
           invalid: 'This reset link is no longer valid.',
+          invitation: 'This invitation link has expired or is no longer valid. Ask AthleX to send you a new invitation.',
         },
       },
       confirmed: {

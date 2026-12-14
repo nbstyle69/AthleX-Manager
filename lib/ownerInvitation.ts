@@ -1,17 +1,26 @@
 /**
  * Invitation du gérant d'une box créée depuis /admin, quand il n'a pas encore
- * de compte.
+ * de compte (#518).
  *
  * Le compte est créé par `auth.admin.generateLink({ type: 'invite' })` : GoTrue
- * crée l'utilisateur (non confirmé) sans envoyer d'e-mail, et le déclencheur
- * `handle_new_user` crée son profil grâce au pseudo passé en métadonnée.
- * L'e-mail part par Resend, comme les invitations d'adhérents. Le lien passe
- * par `/auth/confirm` (vérification côté serveur du `token_hash`), puis la page
- * de mot de passe : rien de neuf dans le parcours de connexion.
+ * crée l'utilisateur (non confirmé, `invited_at` posé) sans envoyer d'e-mail, et
+ * le déclencheur `handle_new_user` crée son profil grâce au pseudo passé en
+ * métadonnée. Le profil reçoit le rôle `box_owner`, comme /api/create-box.
+ *
+ * Le lien de GoTrue vit une heure (durée des e-mails Auth du projet, commune
+ * au mot de passe oublié), et aucun réglage Auth n'est modifié. L'e-mail porte
+ * donc un lien AthleX valable 24 h : un jeton aléatoire dont seule l'empreinte
+ * SHA-256 et l'expiration sont gardées, dans `app_metadata.owner_invite` du
+ * compte. Au clic, `/auth/invitation-gerant` vérifie le jeton, et c'est alors
+ * seulement que le lien GoTrue est généré, puis vérifié par `/auth/confirm`.
+ * Le lien reste utilisable jusqu'à son expiration ou l'activation du compte :
+ * un aperçu de messagerie qui l'ouvrirait ne le grille pas. Un renvoi remplace
+ * le jeton : l'ancien lien ne marche plus.
  *
  * Une invitation est « en attente » tant que l'adresse n'est pas confirmée :
- * le premier clic sur le lien la confirme.
+ * la vérification du lien GoTrue la confirme.
  */
+import { createHash, randomBytes, timingSafeEqual } from 'crypto';
 import { SITE_URL, MAIL_FROM } from '@/lib/site-url';
 import { logResendFailure } from '@/lib/resendFailure';
 
@@ -21,13 +30,24 @@ type Admin = {
   auth: { admin: {
     generateLink: (p: any) => Promise<{ data: any; error: { message: string } | null }>;
     getUserById: (id: string) => Promise<{ data: { user: AuthUserLike | null }; error: unknown }>;
+    updateUserById: (id: string, attrs: any) => Promise<{ data: any; error: unknown }>;
     deleteUser: (id: string) => Promise<{ error: unknown }>;
   } };
 };
 
-export type AuthUserLike = { invited_at?: string | null; email_confirmed_at?: string | null };
+export type AuthUserLike = {
+  id?: string;
+  email?: string;
+  invited_at?: string | null;
+  email_confirmed_at?: string | null;
+  app_metadata?: Record<string, unknown>;
+};
+
+export type OwnerInvite = { hash: string; expires_at: string };
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const INVITE_TTL_MS = 24 * 60 * 60 * 1000;
+export const INVITATION_ROUTE = '/auth/invitation-gerant';
 
 /** Invité et jamais venu : l'adresse n'a pas été confirmée par le lien. */
 export function invitationEnAttente(user: AuthUserLike | null | undefined): boolean {
@@ -45,19 +65,57 @@ export function pseudoDepuisEmail(email: string, rand: () => number = Math.rando
   return `${base}_${rand().toString(36).slice(2, 6)}`;
 }
 
-export function lienInvitation(hashedToken: string): string {
-  const q = new URLSearchParams({ token_hash: hashedToken, type: 'invite', next: '/update-password' });
-  return `${SITE_URL}/auth/confirm?${q}`;
+const empreinte = (jeton: string) => createHash('sha256').update(jeton).digest();
+
+/** Un jeton neuf et ce qui en est gardé : l'empreinte et l'expiration, jamais le jeton. */
+export function nouveauJeton(now: Date = new Date()): { jeton: string; invite: OwnerInvite } {
+  const jeton = randomBytes(32).toString('base64url');
+  return { jeton, invite: { hash: empreinte(jeton).toString('hex'), expires_at: new Date(now.getTime() + INVITE_TTL_MS).toISOString() } };
+}
+
+/**
+ * Le jeton ouvre-t-il l'invitation de ce compte ? Compte invité jamais venu,
+ * invitation non expirée, empreinte identique (comparaison en temps constant).
+ */
+export function jetonValide(user: AuthUserLike | null | undefined, jeton: string, now: Date = new Date()): boolean {
+  if (!user || !invitationEnAttente(user)) return false;
+  const invite = user.app_metadata?.owner_invite as Partial<OwnerInvite> | undefined;
+  if (typeof invite?.hash !== 'string' || typeof invite.expires_at !== 'string') return false;
+  if (!(Date.parse(invite.expires_at) > now.getTime())) return false;
+  const attendu = Buffer.from(invite.hash, 'hex');
+  const recu = empreinte(jeton);
+  return attendu.length === recu.length && timingSafeEqual(attendu, recu);
+}
+
+export function lienInvitation(userId: string, jeton: string): string {
+  return `${SITE_URL}${INVITATION_ROUTE}?${new URLSearchParams({ u: userId, t: jeton })}`;
+}
+
+/**
+ * Pose un jeton neuf sur le compte (remplace le précédent), en gardant les
+ * autres clés d'`app_metadata`. Rend le jeton, ou null si l'écriture échoue.
+ */
+export async function poserJeton(supabase: Admin, user: AuthUserLike & { id: string }, now: Date = new Date()): Promise<string | null> {
+  const { jeton, invite } = nouveauJeton(now);
+  const { error } = await supabase.auth.admin.updateUserById(user.id, {
+    app_metadata: { ...(user.app_metadata ?? {}), owner_invite: invite },
+  });
+  if (error) {
+    console.error('owner-invitation error', JSON.stringify({ etape: 'auth.updateUserById', user_id: user.id }));
+    return null;
+  }
+  return jeton;
 }
 
 export type Proprietaire =
   | { ok: true; ownerId: string; invite: null }
-  | { ok: true; ownerId: string; invite: { hashedToken: string } }
+  | { ok: true; ownerId: string; invite: { jeton: string } }
   | { ok: false; status: number; error: string };
 
 /**
- * Le propriétaire désigné par son e-mail : le compte s'il existe, sinon un
- * compte invité créé ici. `profiles.email` suit `auth.users`.
+ * Le propriétaire désigné par son e-mail : le compte s'il existe (son rôle ne
+ * change pas), sinon un compte invité créé ici, gérant, avec son jeton.
+ * `profiles.email` suit `auth.users`.
  */
 export async function proprietaireParEmail(supabase: Admin, email: string): Promise<Proprietaire> {
   const adresse = email.trim().toLowerCase();
@@ -72,36 +130,37 @@ export async function proprietaireParEmail(supabase: Admin, email: string): Prom
     email: adresse,
     options: { data: { username: pseudoDepuisEmail(adresse) } },
   });
-  const userId: string | undefined = data?.user?.id;
-  const hashedToken: string | undefined = data?.properties?.hashed_token;
-  if (error || !userId || !hashedToken) {
+  const user: (AuthUserLike & { id: string }) | undefined = data?.user?.id ? data.user : undefined;
+  if (error || !user) {
     console.error('admin-boxes error', JSON.stringify({ etape: 'auth.generateLink', message: error?.message ?? 'réponse incomplète' }));
     return { ok: false, status: 500, error: 'Le compte du gérant n’a pas pu être créé. Rien n’a été créé : réessaie.' };
   }
+  const echec = async (etape: string, error: string) => {
+    await supabase.auth.admin.deleteUser(user.id);
+    console.error('admin-boxes error', JSON.stringify({ etape, user_id: user.id }));
+    return { ok: false as const, status: 500, error };
+  };
 
   // Le profil vient du déclencheur, dans la même transaction que l'utilisateur.
-  const { data: cree } = await supabase.from('profiles').select('id').eq('id', userId).maybeSingle();
-  if (!cree) {
-    await supabase.auth.admin.deleteUser(userId);
-    console.error('admin-boxes error', JSON.stringify({ etape: 'profiles.absent', user_id: userId }));
-    return { ok: false, status: 500, error: 'Le profil du gérant n’a pas été créé. Rien n’a été créé : réessaie.' };
-  }
-  return { ok: true, ownerId: userId, invite: { hashedToken } };
-}
+  const { data: cree } = await supabase.from('profiles').select('id').eq('id', user.id).maybeSingle();
+  if (!cree) return echec('profiles.absent', 'Le profil du gérant n’a pas été créé. Rien n’a été créé : réessaie.');
 
-/** Un nouveau lien pour un compte invité qui n'est jamais venu. */
-export async function nouveauLien(supabase: Admin, email: string): Promise<string | null> {
-  const { data, error } = await supabase.auth.admin.generateLink({ type: 'invite', email });
-  return error ? null : (data?.properties?.hashed_token ?? null);
+  // Gérant, comme /api/create-box : seulement ce compte, créé par cette requête.
+  const { error: roleErr } = await supabase.from('profiles').update({ role: 'box_owner' }).eq('id', user.id);
+  if (roleErr) return echec('profiles.role', 'Le compte du gérant n’a pas pu être préparé. Rien n’a été créé : réessaie.');
+
+  const jeton = await poserJeton(supabase, user);
+  if (!jeton) return echec('auth.owner_invite', 'L’invitation du gérant n’a pas pu être préparée. Rien n’a été créé : réessaie.');
+  return { ok: true, ownerId: user.id, invite: { jeton } };
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** Envoie l'e-mail d'invitation. Vrai si Resend l'a accepté. */
-export async function envoyerInvitation(email: string, boxName: string, hashedToken: string): Promise<boolean> {
+export async function envoyerInvitation(email: string, boxName: string, userId: string, jeton: string): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) return false;
-  const link = lienInvitation(hashedToken);
+  const link = lienInvitation(userId, jeton);
   const html = `<!DOCTYPE html><html><body style="margin:0;background:#000;font-family:Arial,Helvetica,sans-serif;color:#fff">
   <table width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;padding:32px 24px">
     <tr><td>
@@ -110,7 +169,7 @@ export async function envoyerInvitation(email: string, boxName: string, hashedTo
         L'équipe AthleX a créé ta box et ton compte de gérant. Choisis ton mot de passe pour y accéder.
       </p>
       <p style="margin:0 0 24px"><a href="${esc(link)}" style="display:inline-block;background:#fff;color:#000;font-weight:800;font-size:15px;text-decoration:none;padding:14px 22px;border-radius:12px">Choisir mon mot de passe</a></p>
-      <p style="font-size:12px;color:#777;margin:0">Ce lien est personnel et ne sert qu'une fois. S'il a expiré, demande-nous-en un nouveau.</p>
+      <p style="font-size:12px;color:#777;margin:0">Ce lien est personnel et valable 24 heures. S'il a expiré, demande-nous-en un nouveau.</p>
     </td></tr>
   </table>
 </body></html>`;

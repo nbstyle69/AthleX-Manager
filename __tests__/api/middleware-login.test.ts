@@ -86,6 +86,10 @@ describe('pas de boucle', () => {
     expect((await run('/auth/destination?next=%2Fcompte')).res._next).toBe(true);
   });
 
+  it('/auth/invitation-gerant passe sans session : le lien d’invitation d’un gérant sans compte (#518)', async () => {
+    expect((await run('/auth/invitation-gerant?u=x&t=y')).res._next).toBe(true);
+  });
+
   it('une page protégée avec une session valide passe', async () => {
     expect((await run('/compte', jwt(3600))).res._next).toBe(true);
   });

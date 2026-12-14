@@ -1,6 +1,7 @@
-// Box créée depuis /admin pour un gérant sans compte : invitation par e-mail,
-// plan et régime (essai / offerte). Routes POST /api/admin/boxes et
-// POST /api/admin/boxes/[id]/invitation ; lib/ownerInvitation.ts.
+// Box créée depuis /admin pour un gérant sans compte (#518) : invitation par
+// e-mail avec un lien AthleX valable 24 h, rôle gérant, plan et régime (essai /
+// offerte). Routes POST /api/admin/boxes, POST /api/admin/boxes/[id]/invitation,
+// GET /auth/invitation-gerant ; lib/ownerInvitation.ts.
 
 jest.mock('@/lib/supabase/server', () => ({
   createServiceClient: jest.fn(),
@@ -8,15 +9,22 @@ jest.mock('@/lib/supabase/server', () => ({
   createClient: jest.fn(),
 }));
 
+import { createHash } from 'crypto';
 import { POST } from '../../app/api/admin/boxes/route';
 import { POST as RENVOYER } from '../../app/api/admin/boxes/[id]/invitation/route';
+import { GET as OUVRIR } from '../../app/auth/invitation-gerant/route';
 import { NextResponse } from 'next/server';
 import { getServerUser, createServiceClient } from '@/lib/supabase/server';
-import { invitationEnAttente, lienInvitation, motifExact, pseudoDepuisEmail } from '@/lib/ownerInvitation';
+import {
+  INVITE_TTL_MS, invitationEnAttente, jetonValide, lienInvitation, motifExact, nouveauJeton, pseudoDepuisEmail,
+} from '@/lib/ownerInvitation';
 import { OFFER_MESSAGES } from '@/lib/boxOffer';
 
 const mockGetServerUser = getServerUser as jest.Mock;
 const mockCreateServiceClient = createServiceClient as jest.Mock;
+
+const INVITE_ID = '11111111-1111-4111-8111-111111111111';
+const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 
 type Fail = Partial<Record<string, { code: string }>>;
 
@@ -37,11 +45,12 @@ function fakeDb(opts: { role?: string; profiles?: any[]; boxes?: any[]; users?: 
     let row: any = null;
     const filters: ((r: any) => boolean)[] = [];
     q.insert = (r: any) => { op = 'insert'; row = r; return q; };
+    q.update = (r: any) => { op = 'update'; row = r; return q; };
     q.delete = () => { op = 'delete'; return q; };
     q.select = () => q;
     q.limit = () => q;
     q.eq = (c: string, v: any) => { filters.push((r) => r[c] === v); return q; };
-    // ILIKE de PostgreSQL : `_` et `%` sont des jokers, `\\` échappe le caractère suivant.
+    // ILIKE de PostgreSQL : `_` et `%` sont des jokers, `\` échappe le caractère suivant.
     q.ilike = (c: string, motif: string) => {
       const re = new RegExp('^' + motif.replace(/\\(.)|([_%])|([^\\_%])/g, (_m, esc, joker, lit) =>
         esc !== undefined ? esc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -60,6 +69,7 @@ function fakeDb(opts: { role?: string; profiles?: any[]; boxes?: any[]; users?: 
         return { data: saved, error: null };
       }
       const hit = tables[table].filter((r) => filters.every((f) => f(r)));
+      if (op === 'update') { hit.forEach((r) => Object.assign(r, row)); return { data: hit, error: null }; }
       if (op === 'delete') { tables[table] = tables[table].filter((r) => !hit.includes(r)); return { data: null, error: null }; }
       return { data: hit, error: null };
     };
@@ -71,17 +81,24 @@ function fakeDb(opts: { role?: string; profiles?: any[]; boxes?: any[]; users?: 
   const generateLink = jest.fn(async ({ email, options }: any) => {
     if (opts.linkError) return { data: null, error: { message: opts.linkError } };
     const existing = Object.entries(users).find(([, u]) => u.email === email);
-    const id = existing?.[0] ?? 'user-invite';
+    if (existing?.[1].email_confirmed_at) return { data: null, error: { message: 'A user with this email address has already been registered' } };
+    const id = existing?.[0] ?? INVITE_ID;
     if (!existing) {
-      users[id] = { email, invited_at: '2026-12-14T15:00:00Z', email_confirmed_at: null };
+      users[id] = { email, invited_at: '2026-12-14T15:00:00Z', email_confirmed_at: null, app_metadata: { provider: 'email' } };
       if (options?.data?.username) tables.profiles.push({ id, email, username: options.data.username, role: 'member' });
     }
     ops.push('auth.generateLink');
-    return { data: { user: { id }, properties: { hashed_token: `hash-${id}` } }, error: null };
+    return { data: { user: { id, ...users[id] }, properties: { hashed_token: `gotrue-${id}` } }, error: null };
   });
   const auth = { admin: {
     generateLink,
     getUserById: jest.fn(async (id: string) => ({ data: { user: users[id] ? { id, ...users[id] } : null }, error: null })),
+    updateUserById: jest.fn(async (id: string, attrs: any) => {
+      ops.push('auth.updateUserById');
+      if (fail['auth.updateUserById']) return { data: null, error: fail['auth.updateUserById'] };
+      users[id] = { ...users[id], ...attrs };
+      return { data: { user: users[id] }, error: null };
+    }),
     deleteUser: jest.fn(async (id: string) => { ops.push('auth.deleteUser'); delete users[id]; tables.profiles = tables.profiles.filter((p) => p.id !== id); return { error: null }; }),
   } };
   return { tables, users, ops, auth, client: { from, auth } };
@@ -98,6 +115,20 @@ async function creer(db: ReturnType<typeof fakeDb>, body: any) {
   return { res, body: (NextResponse.json as jest.Mock).mock.calls.at(-1)![0] };
 }
 
+/** Le lien de l'e-mail envoyé n° i (fetch Resend), et son jeton. */
+function lienEnvoye(i = 0): { url: URL; jeton: string } {
+  const html: string = JSON.parse(fetchMock.mock.calls[i][1].body).html;
+  const href = html.match(/href="([^"]+)"/)![1].replace(/&amp;/g, '&');
+  const url = new URL(href);
+  return { url, jeton: url.searchParams.get('t')! };
+}
+
+async function ouvrir(db: ReturnType<typeof fakeDb>, query: string) {
+  mockCreateServiceClient.mockReturnValue(db.client);
+  const res: any = await OUVRIR({ url: `https://athlexapp.eu/auth/invitation-gerant${query}` } as any);
+  return new URL(res._redirect.toString());
+}
+
 let fetchMock: jest.Mock;
 let errorSpy: jest.SpyInstance;
 beforeEach(() => {
@@ -110,16 +141,18 @@ beforeEach(() => {
 afterEach(() => errorSpy.mockRestore());
 
 describe('POST /api/admin/boxes : propriétaire par e-mail', () => {
-  it('e-mail sans compte : compte invité, box, essai, e-mail avec le lien /auth/confirm', async () => {
+  it('e-mail sans compte : compte invité gérant, jeton 24 h (empreinte seule), box, essai, e-mail', async () => {
     const db = fakeDb();
+    const avant = Date.now();
     const { res, body } = await creer(db, { owner_email: ' Gerant@Exemple.fr ' });
 
     expect(res._status ?? 200).toBe(200);
     expect(db.auth.admin.generateLink).toHaveBeenCalledWith({
       type: 'invite', email: 'gerant@exemple.fr', options: { data: { username: expect.stringMatching(/^gerant_[a-z0-9]{1,4}$/) } },
     });
-    expect(db.tables.boxes[0].owner_id).toBe('user-invite');
-    expect(db.tables.box_members).toEqual([{ box_id: 'box-new', member_id: 'user-invite', status: 'active' }]);
+    expect(db.tables.profiles.find((p) => p.id === INVITE_ID).role).toBe('box_owner');
+    expect(db.tables.boxes[0].owner_id).toBe(INVITE_ID);
+    expect(db.tables.box_members).toEqual([{ box_id: 'box-new', member_id: INVITE_ID, status: 'active' }]);
     expect(db.tables.box_subscriptions[0]).toMatchObject({ plan_tier: 'trial', status: 'trialing', plan: 'box' });
     expect(body.invitation).toEqual({ envoyee: true });
 
@@ -127,16 +160,31 @@ describe('POST /api/admin/boxes : propriétaire par e-mail', () => {
     expect(url).toBe('https://api.resend.com/emails');
     const mail = JSON.parse(init.body);
     expect(mail.to).toBe('gerant@exemple.fr');
-    expect(mail.html).toContain(lienInvitation('hash-user-invite').replace(/&/g, '&amp;'));
-    expect(lienInvitation('h')).toMatch(/\/auth\/confirm\?token_hash=h&type=invite&next=%2Fupdate-password$/);
+    expect(mail.html).toContain('Ce lien est personnel et valable 24 heures. S\'il a expiré, demande-nous-en un nouveau.');
+
+    // Le lien est le nôtre ; le compte ne garde que l'empreinte et l'expiration.
+    const { url: lien, jeton } = lienEnvoye();
+    expect(`${lien.origin}${lien.pathname}`).toBe('https://athlexapp.eu/auth/invitation-gerant');
+    expect(lien.searchParams.get('u')).toBe(INVITE_ID);
+    expect(jeton).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    const meta = db.users[INVITE_ID].app_metadata;
+    expect(meta).toEqual({ provider: 'email', owner_invite: { hash: sha(jeton), expires_at: expect.any(String) } });
+    expect(JSON.stringify(db.users[INVITE_ID])).not.toContain(jeton);
+    const expire = Date.parse(meta.owner_invite.expires_at);
+    expect(expire).toBeGreaterThanOrEqual(avant + INVITE_TTL_MS);
+    expect(expire).toBeLessThanOrEqual(Date.now() + INVITE_TTL_MS);
+    expect(INVITE_TTL_MS).toBe(24 * 60 * 60 * 1000);
   });
 
-  it('e-mail d’un compte existant : ce compte, aucune invitation', async () => {
-    const db = fakeDb({ profiles: [{ id: 'user-1', email: 'steeve@exemple.fr' }] });
+  it('e-mail d’un compte existant : ce compte, rôle inchangé, aucune invitation', async () => {
+    const db = fakeDb({ profiles: [{ id: 'user-1', email: 'steeve@exemple.fr', role: 'member' }] });
     const { body } = await creer(db, { owner_email: 'STEEVE@exemple.fr' });
 
     expect(db.auth.admin.generateLink).not.toHaveBeenCalled();
+    expect(db.auth.admin.updateUserById).not.toHaveBeenCalled();
     expect(db.tables.boxes[0].owner_id).toBe('user-1');
+    expect(db.tables.profiles.find((p) => p.id === 'user-1').role).toBe('member');
+    expect(db.ops).not.toContain('profiles.update');
     expect(body.invitation).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -144,7 +192,7 @@ describe('POST /api/admin/boxes : propriétaire par e-mail', () => {
   it('un `_` de l’e-mail n’est pas un joker : un autre compte ne répond pas', async () => {
     const db = fakeDb({ profiles: [{ id: 'user-x', email: 'aXb@exemple.fr' }] });
     await creer(db, { owner_email: 'a_b@exemple.fr' });
-    expect(db.tables.boxes[0].owner_id).toBe('user-invite');
+    expect(db.tables.boxes[0].owner_id).toBe(INVITE_ID);
     expect(motifExact('a_b%c\\d')).toBe('a\\_b\\%c\\\\d');
   });
 
@@ -154,8 +202,8 @@ describe('POST /api/admin/boxes : propriétaire par e-mail', () => {
 
     expect(res._status).toBe(500);
     expect(db.ops).toEqual([
-      'auth.generateLink', 'boxes.insert', 'box_members.insert', 'box_subscriptions.insert',
-      'box_members.delete', 'boxes.delete', 'auth.deleteUser',
+      'auth.generateLink', 'profiles.update', 'auth.updateUserById', 'boxes.insert', 'box_members.insert',
+      'box_subscriptions.insert', 'box_members.delete', 'boxes.delete', 'auth.deleteUser',
     ]);
     expect(db.users).toEqual({});
     expect(db.tables.boxes).toEqual([]);
@@ -166,7 +214,18 @@ describe('POST /api/admin/boxes : propriétaire par e-mail', () => {
     const db = fakeDb({ fail: { 'boxes.insert': { code: '23505' } } });
     const { res } = await creer(db, { owner_email: 'gerant@exemple.fr' });
     expect(res._status).toBe(500);
-    expect(db.ops).toEqual(['auth.generateLink', 'boxes.insert', 'auth.deleteUser']);
+    expect(db.ops.at(-1)).toBe('auth.deleteUser');
+  });
+
+  it('échec du rôle ou du jeton : compte supprimé, aucune box', async () => {
+    for (const etape of ['profiles.update', 'auth.updateUserById']) {
+      const db = fakeDb({ fail: { [etape]: { code: 'x' } } });
+      const { res } = await creer(db, { owner_email: 'gerant@exemple.fr' });
+      expect(res._status).toBe(500);
+      expect(db.ops.at(-1)).toBe('auth.deleteUser');
+      expect(db.ops).not.toContain('boxes.insert');
+      expect(db.users).toEqual({});
+    }
   });
 
   it('compte d’un username existant : jamais supprimé par la compensation', async () => {
@@ -196,6 +255,97 @@ describe('POST /api/admin/boxes : propriétaire par e-mail', () => {
     expect(res._status ?? 200).toBe(200);
     expect(db.tables.boxes).toHaveLength(1);
     expect(body.invitation).toEqual({ envoyee: false });
+  });
+});
+
+describe('GET /auth/invitation-gerant', () => {
+  const REFUS = '/update-password?error=invitation';
+  const chemin = (u: URL) => `${u.pathname}${u.search}`;
+
+  async function invite(now?: Date) {
+    const db = fakeDb();
+    await creer(db, { owner_email: 'gerant@exemple.fr' });
+    if (now) db.users[INVITE_ID].app_metadata.owner_invite.expires_at = now.toISOString();
+    db.auth.admin.generateLink.mockClear();
+    return { db, ...lienEnvoye() };
+  }
+
+  it('jeton valide : lien GoTrue généré au clic, redirection vers /auth/confirm', async () => {
+    const { db, url } = await invite();
+    const dest = await ouvrir(db, url.search);
+    expect(db.auth.admin.generateLink).toHaveBeenCalledWith({ type: 'invite', email: 'gerant@exemple.fr' });
+    expect(chemin(dest)).toBe(`/auth/confirm?token_hash=gotrue-${INVITE_ID}&type=invite&next=%2Fupdate-password`);
+  });
+
+  it('rien n’est consommé : un deuxième clic (aperçu de messagerie) marche encore', async () => {
+    const { db, url } = await invite();
+    await ouvrir(db, url.search);
+    expect(chemin(await ouvrir(db, url.search))).toMatch(/^\/auth\/confirm\?/);
+  });
+
+  it.each([
+    ['expiré', async () => { const r = await invite(new Date(Date.now() - 1000)); return { db: r.db, q: r.url.search }; }],
+    ['jeton faux', async () => { const r = await invite(); return { db: r.db, q: `?u=${INVITE_ID}&t=${'A'.repeat(43)}` }; }],
+    ['compte absent', async () => { const r = await invite(); return { db: r.db, q: `?u=22222222-2222-4222-8222-222222222222&t=${r.jeton}` }; }],
+    ['compte déjà activé', async () => { const r = await invite(); r.db.users[INVITE_ID].email_confirmed_at = 'y'; return { db: r.db, q: r.url.search }; }],
+    ['paramètres absents', async () => ({ db: fakeDb(), q: '' })],
+  ])('%s : refus sans appel à generateLink, URL sans donnée du compte', async (_cas, prep) => {
+    const { db, q } = await prep();
+    const dest = await ouvrir(db, q);
+    expect(chemin(dest)).toBe(REFUS);
+    expect(db.auth.admin.generateLink).not.toHaveBeenCalled();
+  });
+
+  it('lien GoTrue refusé au clic : même refus', async () => {
+    const { db, url } = await invite();
+    db.auth.admin.generateLink.mockResolvedValueOnce({ data: null, error: { message: 'boom' } });
+    expect(chemin(await ouvrir(db, url.search))).toBe(REFUS);
+  });
+});
+
+describe('POST /api/admin/boxes/[id]/invitation', () => {
+  async function renvoyer(db: ReturnType<typeof fakeDb>, userId: string | null = 'admin-1') {
+    mockGetServerUser.mockResolvedValue(userId ? { id: userId } : null);
+    mockCreateServiceClient.mockReturnValue(db.client);
+    const res = await RENVOYER({} as any, { params: Promise.resolve({ id: 'box-new' }) }) as any;
+    return { res, body: (NextResponse.json as jest.Mock).mock.calls.at(-1)![0] };
+  }
+
+  it('gérant jamais venu : nouveau jeton, l’ancien lien est refusé, le nouveau marche', async () => {
+    const db = fakeDb();
+    await creer(db, { owner_email: 'gerant@exemple.fr' });
+    const ancien = lienEnvoye(0);
+
+    const { res, body } = await renvoyer(db);
+    expect(res._status ?? 200).toBe(200);
+    expect(body).toEqual({ envoyee: true });
+    const nouveau = lienEnvoye(1);
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).to).toBe('gerant@exemple.fr');
+    expect(nouveau.jeton).not.toBe(ancien.jeton);
+    expect(db.users[INVITE_ID].app_metadata).toEqual({ provider: 'email', owner_invite: { hash: sha(nouveau.jeton), expires_at: expect.any(String) } });
+
+    expect((await ouvrir(db, ancien.url.search)).pathname).toBe('/update-password');
+    expect((await ouvrir(db, nouveau.url.search)).pathname).toBe('/auth/confirm');
+  });
+
+  it('gérant déjà venu : 409, rien envoyé, aucun jeton posé', async () => {
+    const db = fakeDb({ boxes: [{ id: 'box-new', name: 'Smart Box', owner_id: 'u' }], users: { u: { email: 'g@x.fr', invited_at: 'x', email_confirmed_at: 'y' } } });
+    const { res } = await renvoyer(db);
+    expect(res._status).toBe(409);
+    expect(db.auth.admin.updateUserById).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('non admin ou non connecté : 403', async () => {
+    expect((await renvoyer(fakeDb({ role: 'member' }))).res._status).toBe(403);
+    expect((await renvoyer(fakeDb(), null)).res._status).toBe(403);
+  });
+
+  it('e-mail non parti : 502', async () => {
+    const db = fakeDb();
+    await creer(db, { owner_email: 'gerant@exemple.fr' });
+    fetchMock.mockResolvedValue({ ok: false, status: 500 });
+    expect((await renvoyer(db)).res._status).toBe(502);
   });
 });
 
@@ -241,46 +391,30 @@ describe('POST /api/admin/boxes : plan et régime', () => {
   });
 });
 
-describe('POST /api/admin/boxes/[id]/invitation', () => {
-  async function renvoyer(db: ReturnType<typeof fakeDb>, userId: string | null = 'admin-1') {
-    mockGetServerUser.mockResolvedValue(userId ? { id: userId } : null);
-    mockCreateServiceClient.mockReturnValue(db.client);
-    const res = await RENVOYER({} as any, { params: Promise.resolve({ id: 'box-1' }) }) as any;
-    return { res, body: (NextResponse.json as jest.Mock).mock.calls.at(-1)![0] };
-  }
-  const BOX = { id: 'box-1', name: 'Smart Box', owner_id: 'user-invite' };
-
-  it('gérant jamais venu : nouveau lien, e-mail à l’adresse lue chez auth', async () => {
-    const db = fakeDb({ boxes: [BOX], users: { 'user-invite': { email: 'gerant@exemple.fr', invited_at: 'x', email_confirmed_at: null } } });
-    const { res, body } = await renvoyer(db);
-    expect(res._status ?? 200).toBe(200);
-    expect(body).toEqual({ envoyee: true });
-    expect(db.auth.admin.generateLink).toHaveBeenCalledWith({ type: 'invite', email: 'gerant@exemple.fr' });
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body).to).toBe('gerant@exemple.fr');
-  });
-
-  it('gérant déjà venu : 409, rien envoyé', async () => {
-    const db = fakeDb({ boxes: [BOX], users: { 'user-invite': { email: 'gerant@exemple.fr', invited_at: 'x', email_confirmed_at: 'y' } } });
-    const { res } = await renvoyer(db);
-    expect(res._status).toBe(409);
-    expect(db.auth.admin.generateLink).not.toHaveBeenCalled();
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it('non admin ou non connecté : 403', async () => {
-    const db = fakeDb({ role: 'member', boxes: [BOX] });
-    expect((await renvoyer(db)).res._status).toBe(403);
-    expect((await renvoyer(fakeDb(), null)).res._status).toBe(403);
-  });
-
-  it('e-mail non parti : 502', async () => {
-    fetchMock.mockResolvedValue({ ok: false, status: 500 });
-    const db = fakeDb({ boxes: [BOX], users: { 'user-invite': { email: 'gerant@exemple.fr', invited_at: 'x', email_confirmed_at: null } } });
-    expect((await renvoyer(db)).res._status).toBe(502);
-  });
-});
-
 describe('lib/ownerInvitation', () => {
+  const NOW = new Date('2026-12-14T12:00:00Z');
+  const compte = (jeton: string, extra: Record<string, unknown> = {}) => ({
+    invited_at: 'x', email_confirmed_at: null,
+    app_metadata: { owner_invite: nouveauJetonPour(jeton) }, ...extra,
+  });
+  const nouveauJetonPour = (jeton: string) => ({ hash: sha(jeton), expires_at: new Date(NOW.getTime() + INVITE_TTL_MS).toISOString() });
+
+  it('nouveauJeton : 32 octets en base64url, empreinte SHA-256, expiration à 24 h', () => {
+    const { jeton, invite } = nouveauJeton(NOW);
+    expect(Buffer.from(jeton, 'base64url')).toHaveLength(32);
+    expect(invite).toEqual({ hash: sha(jeton), expires_at: '2026-12-15T12:00:00.000Z' });
+  });
+
+  it('jetonValide : juste avant l’expiration oui, à l’expiration non', () => {
+    const c = compte('j');
+    expect(jetonValide(c, 'j', new Date(NOW.getTime() + INVITE_TTL_MS - 1))).toBe(true);
+    expect(jetonValide(c, 'j', new Date(NOW.getTime() + INVITE_TTL_MS))).toBe(false);
+    expect(jetonValide(c, 'k', NOW)).toBe(false);
+    expect(jetonValide(compte('j', { email_confirmed_at: 'y' }), 'j', NOW)).toBe(false);
+    expect(jetonValide({ invited_at: 'x', email_confirmed_at: null }, 'j', NOW)).toBe(false);
+    expect(jetonValide(compte('j', { app_metadata: { owner_invite: { hash: 'abc', expires_at: 'x' } } }), 'j', NOW)).toBe(false);
+  });
+
   it('invitationEnAttente : invité et adresse pas confirmée', () => {
     expect(invitationEnAttente({ invited_at: 'x', email_confirmed_at: null })).toBe(true);
     expect(invitationEnAttente({ invited_at: 'x', email_confirmed_at: 'y' })).toBe(false);
@@ -288,7 +422,8 @@ describe('lib/ownerInvitation', () => {
     expect(invitationEnAttente(null)).toBe(false);
   });
 
-  it('pseudoDepuisEmail : partie locale nettoyée, suffixe', () => {
+  it('lienInvitation et pseudoDepuisEmail', () => {
+    expect(lienInvitation('u-1', 'a_b-c')).toBe('https://athlexapp.eu/auth/invitation-gerant?u=u-1&t=a_b-c');
     expect(pseudoDepuisEmail('Jean.Dupont+box@x.fr', () => 0.5)).toBe('jeandupontbox_i');
     expect(pseudoDepuisEmail('...@x.fr', () => 0.5)).toBe('gerant_i');
   });

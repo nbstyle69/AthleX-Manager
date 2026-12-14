@@ -93,7 +93,7 @@ export async function POST(req: NextRequest) {
   }
 
   // Compte invité créé par cette requête : supprimé si la box échoue.
-  let invite: { hashedToken: string } | null = null;
+  let invite: { jeton: string } | null = null;
   if (!owner_id) {
     const p = await proprietaireParEmail(supabase as any, String(owner_email));
     if (!p.ok) return NextResponse.json({ error: p.error }, { status: p.status });
@@ -180,7 +180,7 @@ export async function POST(req: NextRequest) {
 
   // La box existe : un e-mail qui ne part pas se renvoie depuis la fiche.
   const invitation = invite
-    ? { envoyee: await envoyerInvitation(String(owner_email).trim().toLowerCase(), name, invite.hashedToken) }
+    ? { envoyee: await envoyerInvitation(String(owner_email).trim().toLowerCase(), name, ownerId, invite.jeton) }
     : null;
   return NextResponse.json({ ...data, invitation });
 }
