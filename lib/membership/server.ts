@@ -178,6 +178,15 @@ export async function loadBlockReason(service: SupabaseClient, m: MemberBilling)
   return blockReason(m, { boxClosed: !!refus, cancellationPending: !!demande.data });
 }
 
+/** Demande de résiliation anticipée en attente de ce membre dans cette box (#519, /compte). */
+export async function loadPendingCancellation(
+  service: SupabaseClient, boxId: string, memberId: string,
+): Promise<{ created_at: string } | null> {
+  const { data } = await service.from('membership_cancellation_requests').select('created_at')
+    .eq('box_id', boxId).eq('member_id', memberId).eq('status', 'pending').maybeSingle();
+  return (data as { created_at: string } | null) ?? null;
+}
+
 export function blockError(b: BlockReason) {
   return planChangeError(BLOCK_CODE[b]);
 }

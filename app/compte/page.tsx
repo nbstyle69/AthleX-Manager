@@ -9,7 +9,7 @@ import ManageSubscription from './ManageSubscription';
 import { selectMembership, type MembershipBillingRow } from '@/lib/compte/membership';
 import { parisDate } from '@/lib/datetime';
 import { readOverview, type MembershipOverview } from '@/lib/membership/overview';
-import { getConnectStripe } from '@/lib/membership/server';
+import { getConnectStripe, loadPendingCancellation } from '@/lib/membership/server';
 import { counterAccessView } from '@/lib/compte/counterAccess';
 import { perMonthSuffix } from '@/lib/monthlyPrice';
 
@@ -112,6 +112,10 @@ export default async function AccountPage() {
       console.error('compte: overview indisponible', err instanceof Error ? err.message : 'error');
     }
   }
+  // Demande de résiliation anticipée en attente (#519) : remplace le bouton par son état.
+  const cancellationRequestPending = activeSub?.status === 'active'
+    ? await loadPendingCancellation(createServiceClient(), activeSub.box_id, user.id)
+    : null;
 
   // La formule et la box se lisent à la clé de l'adhérent : `member_see_plans`
   // sert aussi une formule désactivée, et les colonnes publiques de `boxes`
@@ -230,6 +234,7 @@ export default async function AccountPage() {
               paused={!!activeSub.subscription_paused}
               pauseResumesAt={activeSub.pause_resumes_at}
               termsPdfUrl={subBox?.terms_pdf_url ?? null}
+              cancellationRequestPending={cancellationRequestPending}
               counter={counter && {
                 view: counter,
                 subscribe: activeSub.plan_id && counter.cta ? {

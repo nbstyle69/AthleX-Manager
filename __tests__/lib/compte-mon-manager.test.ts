@@ -21,7 +21,7 @@ jest.mock('next/navigation', () => ({
   redirect: (u: string) => { throw new Error(`redirect ${u}`); },
 }));
 jest.mock('@/lib/membership/overview', () => ({ readOverview: jest.fn(async () => null) }));
-jest.mock('@/lib/membership/server', () => ({ getConnectStripe: () => ({}) }));
+jest.mock('@/lib/membership/server', () => ({ getConnectStripe: () => ({}), loadPendingCancellation: async () => null }));
 jest.mock('@/lib/supabase/server', () => {
   const chain = () => {
     const c: any = {};

@@ -32,6 +32,8 @@ interface Props {
   paused: boolean;
   pauseResumesAt: string | null;
   termsPdfUrl?: string | null;
+  /** Demande de résiliation anticipée en attente de réponse de la box (#519). */
+  cancellationRequestPending?: { created_at: string } | null;
   /** Comptoir P1 : accès payé à la box et passage au paiement en ligne (fenêtre de /box/[slug]). */
   counter?: {
     view: CounterAccessView;
@@ -109,7 +111,7 @@ export function PlanChoice({
 
 export default function ManageSubscription({
   overview, pastDueSince = null, boxId, commitmentEndDate, cancelAtPeriodEnd = false, periodEnd = null,
-  paused, pauseResumesAt, termsPdfUrl = null, counter = null,
+  paused, pauseResumesAt, termsPdfUrl = null, cancellationRequestPending = null, counter = null,
 }: Props) {
   const router = useRouter();
   const [mode, setMode] = useState<null | 'change' | 'cancel' | 'request'>(null);
@@ -231,6 +233,9 @@ export default function ManageSubscription({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? 'Erreur');
       setMessage('Ta demande de résiliation a été envoyée à ta box. Tu seras notifié·e de la décision.');
+      setMode(null);
+      setLoading(false);
+      router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Erreur');
       setLoading(false);
@@ -253,7 +258,7 @@ export default function ManageSubscription({
       <Settings2 size={13} /> Changer de formule
     </button>
   );
-  const resilierButton = online && !cancelAtPeriodEnd && (
+  const resilierButton = online && !cancelAtPeriodEnd && !cancellationRequestPending && (
     <button onClick={() => setMode(engaged ? 'request' : 'cancel')} className={BTN_RED}>
       <XCircle size={13} /> {engaged ? 'Demander une résiliation' : 'Résilier'}
     </button>
@@ -306,6 +311,11 @@ export default function ManageSubscription({
           {!online && counter?.view.notice && (
             <p className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-400" data-testid="encart-fin-acces">
               <AlertTriangle size={14} className="mt-px shrink-0" /> {counter.view.notice}
+            </p>
+          )}
+          {online && !cancelAtPeriodEnd && cancellationRequestPending && (
+            <p className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-400" data-testid="resiliation-en-attente">
+              <Clock size={14} className="mt-px shrink-0" /> Demande de résiliation envoyée le {fmtDate(cancellationRequestPending.created_at)} : en attente de la réponse de ta box.
             </p>
           )}
           {!online && overview.pending_request && (
