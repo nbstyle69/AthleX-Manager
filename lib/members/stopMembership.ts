@@ -39,12 +39,14 @@ export async function sendMemberEmail(opts: {
   tag: string;
   /** Pied de l'e-mail ; par défaut « Message envoyé par {box} via AthleX. » */
   footer?: string;
+  /** En-tête `Idempotency-Key` de Resend : un même envoi rejoué ne part qu'une fois. */
+  idempotencyKey?: string;
   /** Un passage du texte rendu en lien (sa première occurrence) ; absent : texte seul. */
   lien?: { texte: string; url: string };
 }): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) return false;
-  const { to, subject, bodyText, boxName, replyTo, tag, footer, lien } = opts;
+  const { to, subject, bodyText, boxName, replyTo, tag, footer, idempotencyKey, lien } = opts;
 
   let paragraphs = bodyText
     .split('\n\n')
@@ -66,7 +68,10 @@ export async function sendMemberEmail(opts: {
   try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      headers: {
+        Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json',
+        ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
+      },
       body: JSON.stringify({
         from: MAIL_FROM, to, subject, html,
         ...(replyTo ? { reply_to: replyTo } : {}),
