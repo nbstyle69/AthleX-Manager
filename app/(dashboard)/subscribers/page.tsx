@@ -502,6 +502,8 @@ export default function SubscribersPage() {
       await load();
     } catch (e) {
       setActionError(e instanceof Error ? e.message : 'Erreur');
+      // Demande déjà traitée (409) ou autre refus : la liste suit la base.
+      await load({ silent: true });
     } finally {
       setActionBusy(null);
     }

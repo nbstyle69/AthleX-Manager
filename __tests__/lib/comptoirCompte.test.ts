@@ -195,7 +195,7 @@ jest.mock('next/navigation', () => ({
 }));
 const mockBilling = jest.fn();
 jest.mock('@/lib/membership/overview', () => ({ readOverview: jest.fn(async () => OVERVIEW) }));
-jest.mock('@/lib/membership/server', () => ({ getConnectStripe: () => ({}) }));
+jest.mock('@/lib/membership/server', () => ({ getConnectStripe: () => ({}), loadPendingCancellation: async () => null }));
 jest.mock('@/lib/supabase/server', () => {
   const chain = (data: unknown) => {
     const c: any = {};
