@@ -1,0 +1,38 @@
+{
+  "id": "base-05-e5mom",
+  "ce_que_le_cas_teste": "EMOM de 5 minutes (E5MOM X 4).",
+  "piege": null,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nvendredi\n🎯 METCON\nE5MOM X 4\n- 400m Run\n- 15 Wall Balls (6/9kg)"
+    }
+  ],
+  "expected": [
+    {
+      "time_cap_seconds": 1200,
+      "rounds": 4,
+      "emom_interval_minutes": 5,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Toutes les 5 min × 4",
+      "scheduled_date": "2027-01-08",
+      "block_name": "wod",
+      "wod_type": "emom",
+      "title": "METCON — Run & Wall Balls (E5MOM × 4)",
+      "leaderboard_enabled": false,
+      "score_type": "reps",
+      "description": [
+        "400 m Run",
+        "15 Wall Balls (9/6 kg)"
+      ]
+    }
+  ]
+}

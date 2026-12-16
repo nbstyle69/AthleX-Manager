@@ -11,7 +11,9 @@
     "lint": "next lint",
     "test": "jest",
     "check:elo-writes": "node scripts/check-no-client-elo-writes.mjs",
-    "test:watch": "jest --watch"
+    "test:watch": "jest --watch",
+    "import-eval": "tsx scripts/import-eval/run.ts",
+    "import-eval:update": "tsx scripts/import-eval/run.ts --update"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.36.3",

@@ -1,0 +1,38 @@
+{
+  "id": "base-04-e2mom",
+  "ce_que_le_cas_teste": "EMOM de 2 minutes (E2MOM X 6).",
+  "piege": null,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\njeudi\n🎯 METCON\nE2MOM X 6\n- 12 Box Jumps\n- 8 Burpees"
+    }
+  ],
+  "expected": [
+    {
+      "time_cap_seconds": 720,
+      "rounds": 6,
+      "emom_interval_minutes": 2,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Toutes les 2 min × 6",
+      "scheduled_date": "2027-01-07",
+      "block_name": "wod",
+      "wod_type": "emom",
+      "title": "METCON — Box Jumps & Burpees (E2MOM × 6)",
+      "leaderboard_enabled": false,
+      "score_type": "reps",
+      "description": [
+        "12 Box Jumps",
+        "8 Burpees"
+      ]
+    }
+  ]
+}

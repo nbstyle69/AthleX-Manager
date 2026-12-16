@@ -1,0 +1,38 @@
+{
+  "id": "base-06-tabata",
+  "ce_que_le_cas_teste": "Tabata classique 20\"/10\" sur 8 rounds.",
+  "piege": null,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nlundi\n🎯 METCON\nTABATA (8 rounds 20\" ON / 10\" OFF)\n- Air Squats"
+    }
+  ],
+  "lectures": "Le mouvement seul (« Air Squats ») serait lu sans reps, donc brut : la durée de travail tient lieu de quantité.",
+  "expected": [
+    {
+      "time_cap_seconds": 240,
+      "rounds": 8,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": 20,
+      "tabata_rest_seconds": 10,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-04",
+      "block_name": "wod",
+      "wod_type": "tabata",
+      "title": "METCON — Air Squats (Tabata)",
+      "leaderboard_enabled": false,
+      "score_type": "reps",
+      "description": [
+        "20 s Air Squats"
+      ]
+    }
+  ]
+}

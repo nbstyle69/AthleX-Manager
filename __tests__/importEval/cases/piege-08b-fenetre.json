@@ -1,0 +1,62 @@
+{
+  "id": "piege-08b-fenetre",
+  "ce_que_le_cas_teste": "Fenêtre de N minutes en deux parties.",
+  "piege": 8,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nlundi\n🎯 METCON\nDans une fenêtre de 12' :\nPartie 1 :\n- 1000m Row\nPartie 2 : AMRAP du temps restant\n- 5 Pull-ups\n- 10 Push-ups"
+    }
+  ],
+  "lectures": "AMRAP noté en tours + reps sur la partie 2, ou séance Custom sans score.",
+  "expected": [
+    {
+      "time_cap_seconds": 720,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Dans une fenêtre de 12' : 1000 m Row, puis AMRAP du temps restant",
+      "scheduled_date": "2027-01-04",
+      "block_name": "wod",
+      "wod_type": "amrap",
+      "title": "METCON — Row & Pull-ups & Push-ups",
+      "leaderboard_enabled": true,
+      "score_type": "rounds_reps",
+      "description": [
+        "1000 m Row",
+        "5 Pull-ups",
+        "10 Push-ups"
+      ]
+    }
+  ],
+  "expected_alternatif": [
+    {
+      "time_cap_seconds": 720,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Dans une fenêtre de 12' : 1000 m Row, puis AMRAP du temps restant",
+      "scheduled_date": "2027-01-04",
+      "block_name": "wod",
+      "wod_type": "custom",
+      "title": "METCON — Row & Pull-ups & Push-ups",
+      "leaderboard_enabled": false,
+      "score_type": null,
+      "description": [
+        "1000 m Row",
+        "5 Pull-ups",
+        "10 Push-ups"
+      ]
+    }
+  ]
+}

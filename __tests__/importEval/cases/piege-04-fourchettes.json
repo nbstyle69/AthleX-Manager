@@ -1,0 +1,94 @@
+{
+  "id": "piege-04-fourchettes",
+  "ce_que_le_cas_teste": "Fourchettes de charge (@75-85%, @80-90%).",
+  "piege": 4,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nlundi\n🎯 HALTERO\n- 4X2 Squat Snatch @75-85%\n🎯 SQUAT X PAG\n- 3X3 Back Squat @80-90%"
+    }
+  ],
+  "lectures": "Fourchette en charge libre, ou borne haute en %1RM avec la fourchette en notes (règle actuelle de l'import).",
+  "expected": [
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-04",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "HALTERO — Squat Snatch",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": [
+        "Squat Snatch — 4 × 2 — charge 75-85 %1RM"
+      ]
+    },
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-04",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "SQUAT X PAG — Back Squat",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": [
+        "Back Squat — 3 × 3 — charge 80-90 %1RM"
+      ]
+    }
+  ],
+  "expected_alternatif": [
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Charges : Squat Snatch 4×2 : 75-85 %",
+      "scheduled_date": "2027-01-04",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "HALTERO — Squat Snatch",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": [
+        "Squat Snatch — 4 × 2 @ 85 %1RM"
+      ]
+    },
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Charges : Back Squat 3×3 : 80-90 %",
+      "scheduled_date": "2027-01-04",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "SQUAT X PAG — Back Squat",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": [
+        "Back Squat — 3 × 3 @ 90 %1RM"
+      ]
+    }
+  ]
+}

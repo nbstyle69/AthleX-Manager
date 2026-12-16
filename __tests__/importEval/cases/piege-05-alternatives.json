@@ -1,0 +1,39 @@
+{
+  "id": "piege-05-alternatives",
+  "ce_que_le_cas_teste": "Mouvement au choix écrit « A ou B ».",
+  "piege": 5,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nmardi\n🎯 METCON\nAMRAP 12'\n- 10 Toes-to-Bar ou Hanging Knee Raises\n- 10 Push-ups\n- 200m Run"
+    }
+  ],
+  "expected": [
+    {
+      "time_cap_seconds": 720,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Au choix : 10 Toes-to-Bar ou 10 Hanging Knee Raises",
+      "scheduled_date": "2027-01-05",
+      "block_name": "wod",
+      "wod_type": "amrap",
+      "title": "METCON — Toes-to-Bar & Push-ups & Run (AMRAP 12')",
+      "leaderboard_enabled": true,
+      "score_type": "rounds_reps",
+      "description": [
+        "10 Toes-to-Bar",
+        "10 Push-ups",
+        "200 m Run"
+      ]
+    }
+  ]
+}

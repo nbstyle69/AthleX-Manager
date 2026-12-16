@@ -37,3 +37,24 @@ jobs:
         run: |
           touch next-env.d.ts
           npx tsc --noEmit --skipLibCheck
+
+  import-eval:
+    name: Import PDF — banc de mesure
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      # Cliquet de #521 : seulement le banc, pas toute la suite Jest (#460).
+      - name: Banc de l'import PDF (cliquet)
+        run: npx jest importEval

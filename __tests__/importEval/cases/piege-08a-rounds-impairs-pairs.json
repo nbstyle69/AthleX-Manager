@@ -1,0 +1,38 @@
+{
+  "id": "piege-08a-rounds-impairs-pairs",
+  "ce_que_le_cas_teste": "Rounds impairs et pairs avec des mouvements différents.",
+  "piege": 8,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nvendredi\n🎯 METCON\n6 Rounds For Time (TC 18')\nRounds impairs :\n- 12 Burpees\nRounds pairs :\n- 15 KB Swings (16/24kg)"
+    }
+  ],
+  "expected": [
+    {
+      "time_cap_seconds": 1080,
+      "rounds": 6,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Rounds impairs : 12 Burpees\nRounds pairs : 15 KB Swing",
+      "scheduled_date": "2027-01-08",
+      "block_name": "wod",
+      "wod_type": "for-time",
+      "title": "METCON — Burpees & KB Swing (6 Rounds For Time)",
+      "leaderboard_enabled": true,
+      "score_type": "time",
+      "description": [
+        "12 Burpees",
+        "15 KB Swing (24/16 kg)"
+      ]
+    }
+  ]
+}

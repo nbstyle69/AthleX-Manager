@@ -1,0 +1,75 @@
+{
+  "id": "base-10-plusieurs-blocs",
+  "ce_que_le_cas_teste": "Trois blocs le même jour : haltéro, gym, metcon.",
+  "piege": null,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nvendredi\n🎯 HALTERO\n- 5X2 Power Snatch @70%\n🎯 GYM\nEMOM 8'\n- 5 Strict HSPU\n🎯 METCON\nFor Time (TC 8')\n- 30 Double-unders\n- 15 KB Swings (16/24kg)\n- 30 Double-unders"
+    }
+  ],
+  "expected": [
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-08",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "HALTERO — Power Snatch",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": [
+        "Power Snatch — 5 × 2 @ 70 %1RM"
+      ]
+    },
+    {
+      "time_cap_seconds": 480,
+      "rounds": null,
+      "emom_interval_minutes": 1,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-08",
+      "block_name": "skill-gym",
+      "wod_type": "emom",
+      "title": "GYM — Strict Handstand Push-Ups (EMOM 8')",
+      "leaderboard_enabled": false,
+      "score_type": "reps",
+      "description": [
+        "5 Strict Handstand Push-Ups"
+      ]
+    },
+    {
+      "time_cap_seconds": 480,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-08",
+      "block_name": "wod",
+      "wod_type": "for-time",
+      "title": "METCON — Double-unders & KB Swing (For Time)",
+      "leaderboard_enabled": true,
+      "score_type": "time",
+      "description": [
+        "30 Double-unders",
+        "15 KB Swing (24/16 kg)",
+        "30 Double-unders"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "id": "piege-02a-complexe-drop",
+  "ce_que_le_cas_teste": "Complexe écrit A /DROP/ 1 A + 1 B.",
+  "piege": 2,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nmardi\n🎯 HALTERO\n- 4X1 Hang Power Clean /DROP/ 1 Hang Power Clean + 1 Front Squat @70%"
+    }
+  ],
+  "lectures": "Le mouvement lâché puis repris s'écrit deux fois, ou une fois avec 2 reps.",
+  "expected": [
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Barre lâchée (DROP) après le premier Hang Power Clean",
+      "scheduled_date": "2027-01-05",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "HALTERO — Complexe",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": [
+        "Complexe — 1 Hang Power Clean + 1 Hang Power Clean + 1 Front Squat — 4 × 1 @ 70 %1RM Hang Power Clean"
+      ]
+    }
+  ],
+  "expected_alternatif": [
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Barre lâchée (DROP) après le premier Hang Power Clean",
+      "scheduled_date": "2027-01-05",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "HALTERO — Complexe",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": [
+        "Complexe — 2 Hang Power Clean + 1 Front Squat — 4 × 1 @ 70 %1RM Hang Power Clean"
+      ]
+    }
+  ]
+}
