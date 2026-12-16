@@ -36,15 +36,16 @@ export function faultyLine(s: SessionScore, local = false): string {
     if (local) return `page ${s.page} : ligne ${bad.kind ?? 'non lue'} ${bad.verdict}`;
     return bad.rewritten ? `\`${bad.line}\` → \`${bad.rewritten}\` (${bad.verdict})` : `\`${bad.line}\` (brute)`;
   }
-  if (!s.orderOk) return 'ordre différent de celui de l\'éditeur';
-  if (s.notesLines) return `${s.notesLines} ligne(s) rangée(s) dans les notes`;
+  const at = local ? `page ${s.page} : ` : '';
+  if (!s.orderOk) return `${at}ordre différent de celui de l'éditeur`;
+  if (s.notesLines) return `${at}${s.notesLines} ligne(s) rangée(s) dans les notes`;
   const diff = s.descriptionDiff?.first;
   if (diff) return `attendu \`${diff.expected ?? '—'}\`, obtenu \`${diff.actual ?? '—'}\``;
   if (s.d) {
     const cols = D_COLUMNS.filter(c => !s.d![c]);
     if (cols.length) return `colonnes : ${cols.join(', ')}`;
   }
-  return 'score_type / text_mode absents';
+  return `${at}score_type / text_mode absents`;
 }
 
 export function indicatorsTable(ind: Indicators, withD = true): string {
