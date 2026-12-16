@@ -1,15 +1,15 @@
 {
   "indicateurs": {
     "seances": 30,
-    "pct_pretes": 0,
+    "pct_pretes": 20,
     "pct_pretes_hors_C": 20,
     "lignes": 51,
     "pct_canoniques": 68.6,
     "pct_structurees": 29.4,
     "pct_brutes": 2,
     "lignes_notes": 9,
-    "pct_score_type": 0,
-    "pct_text_mode": 0,
+    "pct_score_type": 100,
+    "pct_text_mode": 100,
     "exactitude": {
       "block_name": 100,
       "wod_type": 96.7,
@@ -20,8 +20,8 @@
       "tabata_work_seconds": 96.7,
       "tabata_rest_seconds": 96.7,
       "leaderboard_enabled": 100,
-      "score_type": 6.7,
-      "text_mode": 0,
+      "score_type": 96.7,
+      "text_mode": 100,
       "description": 33.3,
       "notes": 53.3
     },
@@ -29,5 +29,12 @@
     "inventees": 0,
     "profil_faux": 0
   },
-  "pretes": []
+  "pretes": [
+    "base-04-e2mom/1",
+    "base-07-series-pct/1",
+    "base-10-plusieurs-blocs/1",
+    "base-10-plusieurs-blocs/2",
+    "piege-10-titre-typo/1",
+    "piege-11-generic/1"
+  ]
 }
