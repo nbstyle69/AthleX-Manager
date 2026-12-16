@@ -39,7 +39,7 @@ describe('A — classifyLine', () => {
   it.each([
     ['Back Squat — 5 × 3 @ 75 %1RM', 'musculation'],
     ['Complexe — 1 Clean Pull + 1 Power Clean — 5 × 1 @ 75 %1RM Power Clean', 'complexe'],
-    ['Bar Muscle-ups — 10 × 22 % du max', 'gymnastique'],
+    ['Bar Muscle-ups — 10 × 25 % du max', 'gymnastique'],
     ['Row ~ 2 × 500 m ~ repos 2:00', 'cardio'],
     ['21 Thruster (43/30 kg)', 'mouvement'],
     ['500 m Row', 'mouvement'],

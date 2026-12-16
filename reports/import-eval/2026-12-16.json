@@ -1251,10 +1251,10 @@
           "page": 2,
           "lines": [
             {
-              "line": "Bar Muscle-ups — 10 × 22 % du max",
+              "line": "Bar Muscle-ups — 10 × 25 % du max",
               "kind": "gymnastique",
               "verdict": "canonique",
-              "rewritten": "Bar Muscle-ups — 10 × 22 % du max",
+              "rewritten": "Bar Muscle-ups — 10 × 25 % du max",
               "horsCatalogue": false
             }
           ],
@@ -1303,10 +1303,10 @@
           "page": 2,
           "lines": [
             {
-              "line": "5m HSW / (10\" Pause / 5m HSW / 10\" Pause / 5m HSW)",
+              "line": "4m HSW / (15\" Pause / 4m HSW / 15\" Pause / 4m HSW)",
               "kind": "mouvement",
               "verdict": "structurée",
-              "rewritten": "5 m HSW /",
+              "rewritten": "4 m HSW /",
               "horsCatalogue": true
             }
           ],
@@ -1335,8 +1335,8 @@
             "equal": 0,
             "total": 1,
             "first": {
-              "expected": "15 m Handstand Walk",
-              "actual": "5m HSW / (10\" Pause / 5m HSW / 10\" Pause / 5m HSW)"
+              "expected": "12 m Handstand Walk",
+              "actual": "4m HSW / (15\" Pause / 4m HSW / 15\" Pause / 4m HSW)"
             }
           },
           "ready": false,

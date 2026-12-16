@@ -1,6 +1,6 @@
 {
   "id": "piege-06-gym-pct-cap",
-  "ce_que_le_cas_teste": "Gymnastique en % du max dans un EMOM, avec plafond (CAP à 7).",
+  "ce_que_le_cas_teste": "Gymnastique en % du max dans un EMOM, avec plafond (CAP à 6).",
   "piege": 6,
   "profile": "kplus-perf",
   "week_start": "2027-01-04",
@@ -11,7 +11,7 @@
     },
     {
       "index": 2,
-      "text": "DELOAD\nmercredi\n🎯 GYM\nEMOM 10'\n- 22% BMU (CAP à 7)"
+      "text": "DELOAD\nmercredi\n🎯 GYM\nEMOM 10'\n- 25% BMU (CAP à 6)"
     }
   ],
   "expected": [
@@ -22,7 +22,7 @@
       "tabata_work_seconds": null,
       "tabata_rest_seconds": null,
       "text_mode": "lines",
-      "notes": "Plafond : 7 Bar Muscle-ups par minute",
+      "notes": "Plafond : 6 Bar Muscle-ups par minute",
       "scheduled_date": "2027-01-06",
       "block_name": "skill-gym",
       "wod_type": "emom",
@@ -30,7 +30,7 @@
       "leaderboard_enabled": false,
       "score_type": "reps",
       "description": [
-        "Bar Muscle-ups — 10 × 22 % du max"
+        "Bar Muscle-ups — 10 × 25 % du max"
       ]
     }
   ]
