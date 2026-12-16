@@ -1,0 +1,62 @@
+{
+  "id": "base-11-charges-seules",
+  "ce_que_le_cas_teste": "Lignes de charges ♂/♀ seules : rattachées au mouvement chargé qui précède s'il n'a pas de charge, sinon dans les notes telles quelles (lot 3).",
+  "piege": null,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nmardi\n🎯 METCON\nAMRAP 12'\n- 12 Deadlifts\n- ♂ 70 kg / ♀ 50 kg\n- 10 Thrusters 30/43kg\n- ♀45kg / ♂65kg\n- 9 Box Jumps"
+    },
+    {
+      "index": 3,
+      "text": "DELOAD\njeudi\n🎯 METCON\nFor Time (TC 10')\n- ♀40kg / ♂60kg\n- 21 Thrusters\n- 15 Pull-ups"
+    }
+  ],
+  "expected": [
+    {
+      "time_cap_seconds": 720,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "♀45kg / ♂65kg",
+      "scheduled_date": "2027-01-05",
+      "block_name": "wod",
+      "wod_type": "amrap",
+      "title": "METCON — Deadlift & Thruster & Box Jumps (AMRAP 12')",
+      "leaderboard_enabled": true,
+      "score_type": "rounds_reps",
+      "description": [
+        "12 Deadlift (70/50 kg)",
+        "10 Thruster (43/30 kg)",
+        "9 Box Jumps"
+      ]
+    },
+    {
+      "time_cap_seconds": 600,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "♀40kg / ♂60kg",
+      "scheduled_date": "2027-01-07",
+      "block_name": "wod",
+      "wod_type": "for-time",
+      "title": "METCON — Thruster & Pull-ups (For Time)",
+      "leaderboard_enabled": true,
+      "score_type": "time",
+      "description": [
+        "21 Thruster",
+        "15 Pull-ups"
+      ]
+    }
+  ]
+}

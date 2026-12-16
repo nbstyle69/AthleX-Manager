@@ -4,6 +4,8 @@ import type { ImportEntry, ParsedMovement, ParsedStrength } from './types';
 import { timecapToSeconds } from './text';
 import { gymPrLabel } from '@/lib/gymMovements';
 import { proposedScoreType, type ScoreType } from '@/lib/wodScoreType';
+import { isCardioMovement } from '@/lib/movements';
+import { serializeMovementRow, type MovementRow } from '@/lib/wodMovementRows';
 
 /**
  * Passage d'une entrée de preview à une ligne `box_wods`. Les mouvements sont
@@ -69,8 +71,42 @@ function chargeSuffix(m: ParsedMovement): string {
   return ` (♂ ${h} / ♀ ${f})`;
 }
 
+const KG_RE = /^(\d+(?:[.,]\d+)?)\s*kg$/i;
+const kgOf = (s: string) => parseFloat(s.replace(',', '.'));
+
+/**
+ * Le mouvement tel que l'éditeur le manipule (#521, lot 3), écrit ensuite par
+ * `serializeMovementRow`. `null` pour toute forme que l'éditeur ne sait pas
+ * écrire : note, niveau, reps non numériques (`6×1`, `8/bras`, `10-12`,
+ * `selon niveau`, `35%`, durée, km), split de quantité sans symbole
+ * (`15/12 cal`), reps ♂/♀ hors cardio, charge non numérique ou hors kg.
+ */
+export function parsedToMovementRow(m: ParsedMovement): MovementRow | null {
+  if (m.note || m.level) return null;
+  const reps = m.reps?.trim() ?? '';
+  const q = reps.match(/^(\d+)\s*(m|cal)?$/i);
+  if (reps && !q) return null;
+  const unit = (q?.[2]?.toLowerCase() ?? 'reps') as MovementRow['unit'];
+  let men = q ? parseInt(q[1], 10) : null;
+  let women: number | null = null;
+  if (m.reps_h || m.reps_f) {
+    if (!/^\d+$/.test(m.reps_h ?? '') || !/^\d+$/.test(m.reps_f ?? '')) return null;
+    if (unit === 'reps' && !isCardioMovement(m.name)) return null;
+    men = parseInt(m.reps_h as string, 10);
+    women = parseInt(m.reps_f as string, 10);
+  }
+  const h = m.charge_h?.trim() ?? '', f = m.charge_f?.trim() ?? '';
+  if ((h || f) && !(KG_RE.test(h) && KG_RE.test(f))) return null;
+  const weightKg = h ? kgOf(h) : null;
+  const weightKgWomen = f && kgOf(f) !== weightKg ? kgOf(f) : null;
+  return { reps: men, repsWomen: women, unit, name: m.name, weightKg, weightKgWomen };
+}
+
 /** Une ligne de metcon : `21 Thruster (43/30 kg)` — jamais de `@` (crédit de badges). */
 export function serializeImportMovement(m: ParsedMovement): string {
+  const row = parsedToMovementRow(m);
+  if (row) return serializeMovementRow(row);
+  // Formes que l'éditeur ne sait pas écrire : mise en forme propre à l'import, inchangée.
   const parts: string[] = [];
   const reps = m.reps?.trim() ?? '';
   const n = leadingNumber(reps);

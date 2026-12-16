@@ -4,7 +4,8 @@ import type {
   ParsedMovement, ParsedStrength, PdfPage, RawSection, SourceProfile,
 } from './types';
 import { detectFormat, timecapOf, type FormatDetection } from './formats';
-import { looksLikeMovementLine, parseMovementLine, resolveMovementName } from './movements';
+import { looksLikeMovementLine, loneSexedCharges, parseMovementLine, resolveMovementName } from './movements';
+import { isWeightedMovement } from '@/lib/movements';
 import { parseStrengthLine } from './strength';
 import { serializeImportStrength } from './serialize';
 import { gymPrLabel } from '@/lib/gymMovements';
@@ -509,6 +510,14 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
           musculation.push(s);
           continue;
         }
+      }
+      // `- ♀60kg / ♂90kg` seule : charges du mouvement chargé qui précède s'il n'en a pas, sinon notes telle quelle.
+      const lone = loneSexedCharges(line);
+      if (lone) {
+        const last = movements[movements.length - 1];
+        if (last && !last.charge_h && !last.charge_f && isWeightedMovement(last.name)) Object.assign(last, lone);
+        else paragraphs.push(line.replace(/^[-•·*]\s*/, ''));
+        continue;
       }
       const mv = parseMovementLine(line, { chargeOrder: profile.chargeOrder, synonyms: profile.synonyms, typoFixes: profile.typoFixes });
       if (mv) {
