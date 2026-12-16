@@ -2,15 +2,15 @@
   "date": "2026-12-16",
   "indicateurs": {
     "seances": 30,
-    "pct_pretes": 0,
+    "pct_pretes": 20,
     "pct_pretes_hors_C": 20,
     "lignes": 51,
     "pct_canoniques": 68.6,
     "pct_structurees": 29.4,
     "pct_brutes": 2,
     "lignes_notes": 9,
-    "pct_score_type": 0,
-    "pct_text_mode": 0,
+    "pct_score_type": 100,
+    "pct_text_mode": 100,
     "exactitude": {
       "block_name": 100,
       "wod_type": 96.7,
@@ -21,8 +21,8 @@
       "tabata_work_seconds": 96.7,
       "tabata_rest_seconds": 96.7,
       "leaderboard_enabled": 100,
-      "score_type": 6.7,
-      "text_mode": 0,
+      "score_type": 96.7,
+      "text_mode": 100,
       "description": 33.3,
       "notes": 53.3
     },
@@ -30,7 +30,14 @@
     "inventees": 0,
     "profil_faux": 0
   },
-  "pretes": [],
+  "pretes": [
+    "base-04-e2mom/1",
+    "base-07-series-pct/1",
+    "base-10-plusieurs-blocs/1",
+    "base-10-plusieurs-blocs/2",
+    "piege-10-titre-typo/1",
+    "piege-11-generic/1"
+  ],
   "cas": [
     {
       "id": "base-01-for-time-cap",
@@ -69,8 +76,8 @@
           "orderOk": true,
           "notesLines": 0,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -82,8 +89,8 @@
             "tabata_work_seconds": true,
             "tabata_rest_seconds": true,
             "leaderboard_enabled": true,
-            "score_type": false,
-            "text_mode": false,
+            "score_type": true,
+            "text_mode": true,
             "description": false,
             "notes": true
           },
@@ -138,8 +145,8 @@
           "orderOk": true,
           "notesLines": 0,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -151,8 +158,8 @@
             "tabata_work_seconds": true,
             "tabata_rest_seconds": true,
             "leaderboard_enabled": true,
-            "score_type": false,
-            "text_mode": false,
+            "score_type": true,
+            "text_mode": true,
             "description": false,
             "notes": true
           },
@@ -193,8 +200,8 @@
           "orderOk": true,
           "notesLines": 0,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -206,8 +213,8 @@
             "tabata_work_seconds": true,
             "tabata_rest_seconds": true,
             "leaderboard_enabled": true,
-            "score_type": false,
-            "text_mode": false,
+            "score_type": true,
+            "text_mode": true,
             "description": false,
             "notes": true
           },
@@ -255,8 +262,8 @@
           "orderOk": true,
           "notesLines": 0,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -268,8 +275,8 @@
             "tabata_work_seconds": true,
             "tabata_rest_seconds": true,
             "leaderboard_enabled": true,
-            "score_type": false,
-            "text_mode": false,
+            "score_type": true,
+            "text_mode": true,
             "description": true,
             "notes": true
           },
@@ -278,7 +285,7 @@
             "total": 2,
             "first": null
           },
-          "ready": false,
+          "ready": true,
           "readyButC": true
         }
       ],
@@ -314,8 +321,8 @@
           "orderOk": true,
           "notesLines": 0,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -327,8 +334,8 @@
             "tabata_work_seconds": true,
             "tabata_rest_seconds": true,
             "leaderboard_enabled": true,
-            "score_type": false,
-            "text_mode": false,
+            "score_type": true,
+            "text_mode": true,
             "description": false,
             "notes": true
           },
@@ -361,8 +368,8 @@
           "orderOk": true,
           "notesLines": 0,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -374,8 +381,8 @@
             "tabata_work_seconds": true,
             "tabata_rest_seconds": true,
             "leaderboard_enabled": true,
-            "score_type": false,
-            "text_mode": false,
+            "score_type": true,
+            "text_mode": true,
             "description": false,
             "notes": false
           },
@@ -423,8 +430,8 @@
           "orderOk": true,
           "notesLines": 0,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -436,8 +443,8 @@
             "tabata_work_seconds": true,
             "tabata_rest_seconds": true,
             "leaderboard_enabled": true,
-            "score_type": false,
-            "text_mode": false,
+            "score_type": true,
+            "text_mode": true,
             "description": true,
             "notes": true
           },
@@ -446,7 +453,7 @@
             "total": 2,
             "first": null
           },
-          "ready": false,
+          "ready": true,
           "readyButC": true
         }
       ],
@@ -489,8 +496,8 @@
           "orderOk": true,
           "notesLines": 0,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -502,8 +509,8 @@
             "tabata_work_seconds": true,
             "tabata_rest_seconds": true,
             "leaderboard_enabled": true,
-            "score_type": false,
-            "text_mode": false,
+            "score_type": true,
+            "text_mode": true,
             "description": false,
             "notes": true
           },
@@ -551,8 +558,8 @@
           "orderOk": true,
           "notesLines": 0,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -564,8 +571,8 @@
             "tabata_work_seconds": true,
             "tabata_rest_seconds": true,
             "leaderboard_enabled": true,
-            "score_type": false,
-            "text_mode": false,
+            "score_type": true,
+            "text_mode": true,
             "description": false,
             "notes": true
           },
@@ -606,8 +613,8 @@
           "orderOk": true,
           "notesLines": 0,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -619,8 +626,8 @@
             "tabata_work_seconds": true,
             "tabata_rest_seconds": true,
             "leaderboard_enabled": true,
-            "score_type": false,
-            "text_mode": false,
+            "score_type": true,
+            "text_mode": true,
             "description": true,
             "notes": true
           },
@@ -629,7 +636,7 @@
             "total": 1,
             "first": null
           },
-          "ready": false,
+          "ready": true,
           "readyButC": true
         },
         {
@@ -650,8 +657,8 @@
           "orderOk": true,
           "notesLines": 0,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -663,8 +670,8 @@
             "tabata_work_seconds": true,
             "tabata_rest_seconds": true,
             "leaderboard_enabled": true,
-            "score_type": false,
-            "text_mode": false,
+            "score_type": true,
+            "text_mode": true,
             "description": true,
             "notes": true
           },
@@ -673,7 +680,7 @@
             "total": 1,
             "first": null
           },
-          "ready": false,
+          "ready": true,
           "readyButC": true
         },
         {
@@ -708,8 +715,8 @@
           "orderOk": true,
           "notesLines": 0,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -721,8 +728,8 @@
             "tabata_work_seconds": true,
             "tabata_rest_seconds": true,
             "leaderboard_enabled": true,
-            "score_type": false,
-            "text_mode": false,
+            "score_type": true,
+            "text_mode": true,
             "description": false,
             "notes": true
           },
@@ -763,8 +770,8 @@
           "orderOk": true,
           "notesLines": 1,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -776,8 +783,8 @@
             "tabata_work_seconds": true,
             "tabata_rest_seconds": true,
             "leaderboard_enabled": true,
-            "score_type": false,
-            "text_mode": false,
+            "score_type": true,
+            "text_mode": true,
             "description": false,
             "notes": false
           },
@@ -810,8 +817,8 @@
           "orderOk": true,
           "notesLines": 1,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -823,8 +830,8 @@
             "tabata_work_seconds": true,
             "tabata_rest_seconds": true,
             "leaderboard_enabled": true,
-            "score_type": false,
-            "text_mode": false,
+            "score_type": true,
+            "text_mode": true,
             "description": false,
             "notes": false
           },
@@ -865,8 +872,8 @@
           "orderOk": true,
           "notesLines": 0,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -878,8 +885,8 @@
             "tabata_work_seconds": true,
             "tabata_rest_seconds": true,
             "leaderboard_enabled": true,
-            "score_type": false,
-            "text_mode": false,
+            "score_type": true,
+            "text_mode": true,
             "description": false,
             "notes": false
           },
@@ -920,8 +927,8 @@
           "orderOk": true,
           "notesLines": 0,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -933,8 +940,8 @@
             "tabata_work_seconds": true,
             "tabata_rest_seconds": true,
             "leaderboard_enabled": true,
-            "score_type": false,
-            "text_mode": false,
+            "score_type": true,
+            "text_mode": true,
             "description": false,
             "notes": false
           },
@@ -982,8 +989,8 @@
           "orderOk": true,
           "notesLines": 2,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -995,8 +1002,8 @@
             "tabata_work_seconds": true,
             "tabata_rest_seconds": true,
             "leaderboard_enabled": true,
-            "score_type": false,
-            "text_mode": false,
+            "score_type": true,
+            "text_mode": true,
             "description": false,
             "notes": false
           },
@@ -1044,8 +1051,8 @@
           "orderOk": true,
           "notesLines": 2,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -1057,8 +1064,8 @@
             "tabata_work_seconds": true,
             "tabata_rest_seconds": true,
             "leaderboard_enabled": true,
-            "score_type": false,
-            "text_mode": false,
+            "score_type": true,
+            "text_mode": true,
             "description": true,
             "notes": false
           },
@@ -1096,8 +1103,8 @@
           "orderOk": true,
           "notesLines": 1,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -1109,8 +1116,8 @@
             "tabata_work_seconds": true,
             "tabata_rest_seconds": true,
             "leaderboard_enabled": true,
-            "score_type": false,
-            "text_mode": false,
+            "score_type": true,
+            "text_mode": true,
             "description": true,
             "notes": true
           },
@@ -1140,8 +1147,8 @@
           "orderOk": true,
           "notesLines": 1,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -1153,8 +1160,8 @@
             "tabata_work_seconds": true,
             "tabata_rest_seconds": true,
             "leaderboard_enabled": true,
-            "score_type": false,
-            "text_mode": false,
+            "score_type": true,
+            "text_mode": true,
             "description": true,
             "notes": true
           },
@@ -1206,8 +1213,8 @@
           "orderOk": true,
           "notesLines": 0,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -1219,8 +1226,8 @@
             "tabata_work_seconds": true,
             "tabata_rest_seconds": true,
             "leaderboard_enabled": true,
-            "score_type": false,
-            "text_mode": false,
+            "score_type": true,
+            "text_mode": true,
             "description": false,
             "notes": false
           },
@@ -1261,8 +1268,8 @@
           "orderOk": true,
           "notesLines": 1,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -1274,8 +1281,8 @@
             "tabata_work_seconds": true,
             "tabata_rest_seconds": true,
             "leaderboard_enabled": true,
-            "score_type": false,
-            "text_mode": false,
+            "score_type": true,
+            "text_mode": true,
             "description": true,
             "notes": false
           },
@@ -1313,8 +1320,8 @@
           "orderOk": true,
           "notesLines": 0,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -1327,7 +1334,7 @@
             "tabata_rest_seconds": true,
             "leaderboard_enabled": true,
             "score_type": true,
-            "text_mode": false,
+            "text_mode": true,
             "description": false,
             "notes": false
           },
@@ -1375,8 +1382,8 @@
           "orderOk": true,
           "notesLines": 0,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -1388,8 +1395,8 @@
             "tabata_work_seconds": true,
             "tabata_rest_seconds": true,
             "leaderboard_enabled": true,
-            "score_type": false,
-            "text_mode": false,
+            "score_type": true,
+            "text_mode": true,
             "description": false,
             "notes": false
           },
@@ -1444,8 +1451,8 @@
           "orderOk": true,
           "notesLines": 0,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -1458,7 +1465,7 @@
             "tabata_rest_seconds": true,
             "leaderboard_enabled": true,
             "score_type": true,
-            "text_mode": false,
+            "text_mode": true,
             "description": false,
             "notes": false
           },
@@ -1499,8 +1506,8 @@
           "orderOk": true,
           "notesLines": 0,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -1513,7 +1520,7 @@
             "tabata_rest_seconds": false,
             "leaderboard_enabled": true,
             "score_type": false,
-            "text_mode": false,
+            "text_mode": true,
             "description": false,
             "notes": false
           },
@@ -1561,8 +1568,8 @@
           "orderOk": true,
           "notesLines": 0,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -1574,8 +1581,8 @@
             "tabata_work_seconds": true,
             "tabata_rest_seconds": true,
             "leaderboard_enabled": true,
-            "score_type": false,
-            "text_mode": false,
+            "score_type": true,
+            "text_mode": true,
             "description": false,
             "notes": false
           },
@@ -1615,8 +1622,8 @@
           "orderOk": true,
           "notesLines": 0,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -1628,8 +1635,8 @@
             "tabata_work_seconds": true,
             "tabata_rest_seconds": true,
             "leaderboard_enabled": true,
-            "score_type": false,
-            "text_mode": false,
+            "score_type": true,
+            "text_mode": true,
             "description": false,
             "notes": true
           },
@@ -1670,8 +1677,8 @@
           "orderOk": true,
           "notesLines": 0,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -1683,8 +1690,8 @@
             "tabata_work_seconds": true,
             "tabata_rest_seconds": true,
             "leaderboard_enabled": true,
-            "score_type": false,
-            "text_mode": false,
+            "score_type": true,
+            "text_mode": true,
             "description": true,
             "notes": true
           },
@@ -1693,7 +1700,7 @@
             "total": 1,
             "first": null
           },
-          "ready": false,
+          "ready": true,
           "readyButC": true
         }
       ],
@@ -1729,8 +1736,8 @@
           "orderOk": true,
           "notesLines": 0,
           "columns": {
-            "score_type": false,
-            "text_mode": false
+            "score_type": true,
+            "text_mode": true
           },
           "d": {
             "block_name": true,
@@ -1742,8 +1749,8 @@
             "tabata_work_seconds": true,
             "tabata_rest_seconds": true,
             "leaderboard_enabled": true,
-            "score_type": false,
-            "text_mode": false,
+            "score_type": true,
+            "text_mode": true,
             "description": true,
             "notes": true
           },
@@ -1752,7 +1759,7 @@
             "total": 2,
             "first": null
           },
-          "ready": false,
+          "ready": true,
           "readyButC": true
         }
       ],

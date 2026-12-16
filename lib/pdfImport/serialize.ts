@@ -3,6 +3,7 @@ import { serializeStrength, type StrengthEntry } from '@/lib/strengthBlock';
 import type { ImportEntry, ParsedMovement, ParsedStrength } from './types';
 import { timecapToSeconds } from './text';
 import { gymPrLabel } from '@/lib/gymMovements';
+import { proposedScoreType, type ScoreType } from '@/lib/wodScoreType';
 
 /**
  * Passage d'une entrée de preview à une ligne `box_wods`. Les mouvements sont
@@ -177,6 +178,8 @@ export interface BoxWodInsert {
   source_pdf_url: string | null;
   source_page: number;
   source_profile: string;
+  score_type: ScoreType | null;
+  text_mode: 'lines' | 'free';
 }
 
 export function entryToBoxWod(
@@ -216,6 +219,9 @@ export function entryToBoxWod(
     source_pdf_url: ctx.sourcePdfUrl,
     source_page: entry.source_page,
     source_profile: entry.source_profile,
+    // Comme l'éditeur à la création (`sharedWodColumns`) : Score proposé selon le Type final de la preview (#521, lot 2).
+    score_type: proposedScoreType(entry.type) || null,
+    text_mode: 'lines',
   };
 }
 
