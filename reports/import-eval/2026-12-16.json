@@ -1,30 +1,30 @@
 {
   "date": "2026-12-16",
   "indicateurs": {
-    "seances": 30,
-    "pct_pretes": 43.3,
-    "pct_pretes_hors_C": 43.3,
-    "lignes": 51,
-    "pct_canoniques": 96.1,
-    "pct_structurees": 2,
-    "pct_brutes": 2,
+    "seances": 32,
+    "pct_pretes": 46.9,
+    "pct_pretes_hors_C": 46.9,
+    "lignes": 56,
+    "pct_canoniques": 96.4,
+    "pct_structurees": 1.8,
+    "pct_brutes": 1.8,
     "lignes_notes": 9,
     "pct_score_type": 100,
     "pct_text_mode": 100,
     "exactitude": {
       "block_name": 100,
-      "wod_type": 96.7,
-      "title": 73.3,
+      "wod_type": 96.9,
+      "title": 75,
       "time_cap_seconds": 100,
       "rounds": 100,
       "emom_interval_minutes": 100,
-      "tabata_work_seconds": 96.7,
-      "tabata_rest_seconds": 96.7,
+      "tabata_work_seconds": 96.9,
+      "tabata_rest_seconds": 96.9,
       "leaderboard_enabled": 100,
-      "score_type": 96.7,
+      "score_type": 96.9,
       "text_mode": 100,
-      "description": 63.3,
-      "notes": 53.3
+      "description": 65.6,
+      "notes": 56.3
     },
     "manquantes": 0,
     "inventees": 0,
@@ -42,6 +42,8 @@
     "base-10-plusieurs-blocs/1",
     "base-10-plusieurs-blocs/2",
     "base-10-plusieurs-blocs/3",
+    "base-11-charges-seules/1",
+    "base-11-charges-seules/2",
     "piege-10-titre-typo/1",
     "piege-11-generic/1"
   ],
@@ -725,6 +727,123 @@
           "descriptionDiff": {
             "equal": 3,
             "total": 3,
+            "first": null
+          },
+          "ready": true,
+          "readyButC": true
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "base-11-charges-seules",
+      "piege": null,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "base-11-charges-seules/1",
+          "caseId": "base-11-charges-seules",
+          "piege": null,
+          "date": "2027-01-05",
+          "page": 2,
+          "lines": [
+            {
+              "line": "12 Deadlift (70/50 kg)",
+              "kind": "mouvement",
+              "verdict": "canonique",
+              "rewritten": "12 Deadlift (70/50 kg)",
+              "horsCatalogue": false
+            },
+            {
+              "line": "10 Thruster (43/30 kg)",
+              "kind": "mouvement",
+              "verdict": "canonique",
+              "rewritten": "10 Thruster (43/30 kg)",
+              "horsCatalogue": false
+            },
+            {
+              "line": "9 Box Jumps",
+              "kind": "mouvement",
+              "verdict": "canonique",
+              "rewritten": "9 Box Jumps",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": true,
+            "text_mode": true
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": true,
+            "text_mode": true,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 3,
+            "total": 3,
+            "first": null
+          },
+          "ready": true,
+          "readyButC": true
+        },
+        {
+          "id": "base-11-charges-seules/2",
+          "caseId": "base-11-charges-seules",
+          "piege": null,
+          "date": "2027-01-07",
+          "page": 3,
+          "lines": [
+            {
+              "line": "21 Thruster",
+              "kind": "mouvement",
+              "verdict": "canonique",
+              "rewritten": "21 Thruster",
+              "horsCatalogue": false
+            },
+            {
+              "line": "15 Pull-ups",
+              "kind": "mouvement",
+              "verdict": "canonique",
+              "rewritten": "15 Pull-ups",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": true,
+            "text_mode": true
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": true,
+            "text_mode": true,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 2,
+            "total": 2,
             "first": null
           },
           "ready": true,
