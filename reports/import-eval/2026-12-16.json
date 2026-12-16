@@ -2,11 +2,11 @@
   "date": "2026-12-16",
   "indicateurs": {
     "seances": 30,
-    "pct_pretes": 20,
-    "pct_pretes_hors_C": 20,
+    "pct_pretes": 43.3,
+    "pct_pretes_hors_C": 43.3,
     "lignes": 51,
-    "pct_canoniques": 68.6,
-    "pct_structurees": 29.4,
+    "pct_canoniques": 96.1,
+    "pct_structurees": 2,
     "pct_brutes": 2,
     "lignes_notes": 9,
     "pct_score_type": 100,
@@ -14,7 +14,7 @@
     "exactitude": {
       "block_name": 100,
       "wod_type": 96.7,
-      "title": 70,
+      "title": 73.3,
       "time_cap_seconds": 100,
       "rounds": 100,
       "emom_interval_minutes": 100,
@@ -23,7 +23,7 @@
       "leaderboard_enabled": 100,
       "score_type": 96.7,
       "text_mode": 100,
-      "description": 33.3,
+      "description": 63.3,
       "notes": 53.3
     },
     "manquantes": 0,
@@ -31,10 +31,17 @@
     "profil_faux": 0
   },
   "pretes": [
+    "base-01-for-time-cap/1",
+    "base-02-amrap/1",
+    "base-03-emom-1/1",
     "base-04-e2mom/1",
+    "base-05-e5mom/1",
     "base-07-series-pct/1",
+    "base-08-cardio-m-cal/1",
+    "base-09-charges-symboles/1",
     "base-10-plusieurs-blocs/1",
     "base-10-plusieurs-blocs/2",
+    "base-10-plusieurs-blocs/3",
     "piege-10-titre-typo/1",
     "piege-11-generic/1"
   ],
@@ -52,10 +59,10 @@
           "page": 2,
           "lines": [
             {
-              "line": "21 Thruster (30/43kg)",
+              "line": "21 Thruster (43/30 kg)",
               "kind": "mouvement",
-              "verdict": "structurée",
-              "rewritten": "21 Thruster (30/43 kg)",
+              "verdict": "canonique",
+              "rewritten": "21 Thruster (43/30 kg)",
               "horsCatalogue": false
             },
             {
@@ -91,19 +98,16 @@
             "leaderboard_enabled": true,
             "score_type": true,
             "text_mode": true,
-            "description": false,
+            "description": true,
             "notes": true
           },
           "descriptionDiff": {
-            "equal": 2,
+            "equal": 3,
             "total": 3,
-            "first": {
-              "expected": "21 Thruster (43/30 kg)",
-              "actual": "21 Thruster (30/43kg)"
-            }
+            "first": null
           },
-          "ready": false,
-          "readyButC": false
+          "ready": true,
+          "readyButC": true
         }
       ],
       "missing": []
@@ -121,10 +125,10 @@
           "page": 2,
           "lines": [
             {
-              "line": "10 Wall Balls (6/9kg)",
+              "line": "10 Wall Balls (9/6 kg)",
               "kind": "mouvement",
-              "verdict": "structurée",
-              "rewritten": "10 Wall Balls (6/9 kg)",
+              "verdict": "canonique",
+              "rewritten": "10 Wall Balls (9/6 kg)",
               "horsCatalogue": false
             },
             {
@@ -135,9 +139,9 @@
               "horsCatalogue": false
             },
             {
-              "line": "200m Run",
+              "line": "200 m Run",
               "kind": "mouvement",
-              "verdict": "structurée",
+              "verdict": "canonique",
               "rewritten": "200 m Run",
               "horsCatalogue": false
             }
@@ -160,19 +164,16 @@
             "leaderboard_enabled": true,
             "score_type": true,
             "text_mode": true,
-            "description": false,
+            "description": true,
             "notes": true
           },
           "descriptionDiff": {
-            "equal": 1,
+            "equal": 3,
             "total": 3,
-            "first": {
-              "expected": "10 Wall Balls (9/6 kg)",
-              "actual": "10 Wall Balls (6/9kg)"
-            }
+            "first": null
           },
-          "ready": false,
-          "readyButC": false
+          "ready": true,
+          "readyButC": true
         }
       ],
       "missing": []
@@ -190,10 +191,10 @@
           "page": 2,
           "lines": [
             {
-              "line": "8 Power Clean (40/60kg)",
+              "line": "8 Power Clean (60/40 kg)",
               "kind": "mouvement",
-              "verdict": "structurée",
-              "rewritten": "8 Power Clean (40/60 kg)",
+              "verdict": "canonique",
+              "rewritten": "8 Power Clean (60/40 kg)",
               "horsCatalogue": false
             }
           ],
@@ -215,19 +216,16 @@
             "leaderboard_enabled": true,
             "score_type": true,
             "text_mode": true,
-            "description": false,
+            "description": true,
             "notes": true
           },
           "descriptionDiff": {
-            "equal": 0,
+            "equal": 1,
             "total": 1,
-            "first": {
-              "expected": "8 Power Clean (60/40 kg)",
-              "actual": "8 Power Clean (40/60kg)"
-            }
+            "first": null
           },
-          "ready": false,
-          "readyButC": false
+          "ready": true,
+          "readyButC": true
         }
       ],
       "missing": []
@@ -304,17 +302,17 @@
           "page": 2,
           "lines": [
             {
-              "line": "400m Run",
+              "line": "400 m Run",
               "kind": "mouvement",
-              "verdict": "structurée",
+              "verdict": "canonique",
               "rewritten": "400 m Run",
               "horsCatalogue": false
             },
             {
-              "line": "15 Wall Balls (6/9kg)",
+              "line": "15 Wall Balls (9/6 kg)",
               "kind": "mouvement",
-              "verdict": "structurée",
-              "rewritten": "15 Wall Balls (6/9 kg)",
+              "verdict": "canonique",
+              "rewritten": "15 Wall Balls (9/6 kg)",
               "horsCatalogue": false
             }
           ],
@@ -336,19 +334,16 @@
             "leaderboard_enabled": true,
             "score_type": true,
             "text_mode": true,
-            "description": false,
+            "description": true,
             "notes": true
           },
           "descriptionDiff": {
-            "equal": 0,
+            "equal": 2,
             "total": 2,
-            "first": {
-              "expected": "400 m Run",
-              "actual": "400m Run"
-            }
+            "first": null
           },
-          "ready": false,
-          "readyButC": false
+          "ready": true,
+          "readyButC": true
         }
       ],
       "missing": []
@@ -472,16 +467,16 @@
           "page": 2,
           "lines": [
             {
-              "line": "500m Row",
+              "line": "500 m Row",
               "kind": "mouvement",
-              "verdict": "structurée",
+              "verdict": "canonique",
               "rewritten": "500 m Row",
               "horsCatalogue": false
             },
             {
-              "line": "20cal Echo Bike",
+              "line": "20 cal Echo Bike",
               "kind": "mouvement",
-              "verdict": "structurée",
+              "verdict": "canonique",
               "rewritten": "20 cal Echo Bike",
               "horsCatalogue": false
             },
@@ -511,19 +506,16 @@
             "leaderboard_enabled": true,
             "score_type": true,
             "text_mode": true,
-            "description": false,
+            "description": true,
             "notes": true
           },
           "descriptionDiff": {
-            "equal": 1,
+            "equal": 3,
             "total": 3,
-            "first": {
-              "expected": "500 m Row",
-              "actual": "500m Row"
-            }
+            "first": null
           },
-          "ready": false,
-          "readyButC": false
+          "ready": true,
+          "readyButC": true
         }
       ],
       "missing": []
@@ -541,11 +533,11 @@
           "page": 2,
           "lines": [
             {
-              "line": "60/90 kg (♂/♀)",
+              "line": "12 Deadlift (90/60 kg)",
               "kind": "mouvement",
-              "verdict": "structurée",
-              "rewritten": "60 kg",
-              "horsCatalogue": true
+              "verdict": "canonique",
+              "rewritten": "12 Deadlift (90/60 kg)",
+              "horsCatalogue": false
             },
             {
               "line": "9 Box Jumps",
@@ -564,7 +556,7 @@
           "d": {
             "block_name": true,
             "wod_type": true,
-            "title": false,
+            "title": true,
             "time_cap_seconds": true,
             "rounds": true,
             "emom_interval_minutes": true,
@@ -573,19 +565,16 @@
             "leaderboard_enabled": true,
             "score_type": true,
             "text_mode": true,
-            "description": false,
+            "description": true,
             "notes": true
           },
           "descriptionDiff": {
-            "equal": 1,
+            "equal": 2,
             "total": 2,
-            "first": {
-              "expected": "12 Deadlift (90/60 kg)",
-              "actual": "60/90 kg (♂/♀)"
-            }
+            "first": null
           },
-          "ready": false,
-          "readyButC": false
+          "ready": true,
+          "readyButC": true
         }
       ],
       "missing": []
@@ -698,10 +687,10 @@
               "horsCatalogue": false
             },
             {
-              "line": "15 KB Swing (16/24kg)",
+              "line": "15 KB Swing (24/16 kg)",
               "kind": "mouvement",
-              "verdict": "structurée",
-              "rewritten": "15 KB Swing (16/24 kg)",
+              "verdict": "canonique",
+              "rewritten": "15 KB Swing (24/16 kg)",
               "horsCatalogue": false
             },
             {
@@ -730,19 +719,16 @@
             "leaderboard_enabled": true,
             "score_type": true,
             "text_mode": true,
-            "description": false,
+            "description": true,
             "notes": true
           },
           "descriptionDiff": {
-            "equal": 2,
+            "equal": 3,
             "total": 3,
-            "first": {
-              "expected": "15 KB Swing (24/16 kg)",
-              "actual": "15 KB Swing (16/24kg)"
-            }
+            "first": null
           },
-          "ready": false,
-          "readyButC": false
+          "ready": true,
+          "readyButC": true
         }
       ],
       "missing": []
@@ -1203,9 +1189,9 @@
               "horsCatalogue": false
             },
             {
-              "line": "200m Run",
+              "line": "200 m Run",
               "kind": "mouvement",
-              "verdict": "structurée",
+              "verdict": "canonique",
               "rewritten": "200 m Run",
               "horsCatalogue": false
             }
@@ -1232,7 +1218,7 @@
             "notes": false
           },
           "descriptionDiff": {
-            "equal": 1,
+            "equal": 2,
             "total": 3,
             "first": {
               "expected": "10 Toes-to-Bar",
@@ -1372,10 +1358,10 @@
               "horsCatalogue": false
             },
             {
-              "line": "15 KB Swing (16/24kg)",
+              "line": "15 KB Swing (24/16 kg)",
               "kind": "mouvement",
-              "verdict": "structurée",
-              "rewritten": "15 KB Swing (16/24 kg)",
+              "verdict": "canonique",
+              "rewritten": "15 KB Swing (24/16 kg)",
               "horsCatalogue": false
             }
           ],
@@ -1397,16 +1383,13 @@
             "leaderboard_enabled": true,
             "score_type": true,
             "text_mode": true,
-            "description": false,
+            "description": true,
             "notes": false
           },
           "descriptionDiff": {
-            "equal": 1,
+            "equal": 2,
             "total": 2,
-            "first": {
-              "expected": "15 KB Swing (24/16 kg)",
-              "actual": "15 KB Swing (16/24kg)"
-            }
+            "first": null
           },
           "ready": false,
           "readyButC": false
@@ -1427,9 +1410,9 @@
           "page": 2,
           "lines": [
             {
-              "line": "1000m Row",
+              "line": "1000 m Row",
               "kind": "mouvement",
-              "verdict": "structurée",
+              "verdict": "canonique",
               "rewritten": "1000 m Row",
               "horsCatalogue": false
             },
@@ -1466,16 +1449,13 @@
             "leaderboard_enabled": true,
             "score_type": true,
             "text_mode": true,
-            "description": false,
+            "description": true,
             "notes": false
           },
           "descriptionDiff": {
-            "equal": 2,
+            "equal": 3,
             "total": 3,
-            "first": {
-              "expected": "1000 m Row",
-              "actual": "1000m Row"
-            }
+            "first": null
           },
           "ready": false,
           "readyButC": false
@@ -1605,10 +1585,10 @@
           "page": 2,
           "lines": [
             {
-              "line": "12 Wall Ball Shots (6/9kg)",
+              "line": "12 Wall Ball Shots (9/6 kg)",
               "kind": "mouvement",
-              "verdict": "structurée",
-              "rewritten": "12 Wall Ball Shots (6/9 kg)",
+              "verdict": "canonique",
+              "rewritten": "12 Wall Ball Shots (9/6 kg)",
               "horsCatalogue": true
             },
             {
@@ -1645,7 +1625,7 @@
             "total": 2,
             "first": {
               "expected": "12 Wall Balls (9/6 kg)",
-              "actual": "12 Wall Ball Shots (6/9kg)"
+              "actual": "12 Wall Ball Shots (9/6 kg)"
             }
           },
           "ready": false,

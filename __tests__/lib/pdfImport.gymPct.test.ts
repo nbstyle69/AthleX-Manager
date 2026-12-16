@@ -137,10 +137,10 @@ describe('variantes HSPU : chacune vers son propre libellé', () => {
 });
 
 describe('correctifs de mise en forme', () => {
-  it('l’espace avant « du max » est gardé ; « 500 m » reste collé', () => {
+  it('l’espace avant « du max » est gardé ; « 500 m » écrit par l’éditeur (lot 3 de #521)', () => {
     const mv = { name: 'Air Squat', resolved: true, charge_h: null, charge_f: null, note: null };
     expect(serializeImportMovement({ ...mv, reps: '35% du max' })).toBe('35% du max Air Squat');
-    expect(serializeImportMovement({ ...mv, name: 'Run', reps: '500 m' })).toBe('500m Run');
+    expect(serializeImportMovement({ ...mv, name: 'Run', reps: '500 m' })).toBe('500 m Run');
   });
   it('« tempo 30X1 » n’est plus doublé', () => {
     const s = parseStrengthLine("- 5X3 Back Squat @80% tempo 30X1 2' rest", opts)!;

@@ -165,6 +165,26 @@ export function assignCharges(
   return { charge_h: heavyFirst ? a : b, charge_f: heavyFirst ? b : a, ambiguous: true };
 }
 
+/** `♀60kg / ♂90kg`, `♂ 90 / ♀ 60 kg` : deux charges désignées par leur symbole. */
+const SEXED_CHARGE_RE = /([♀♂])\s*(\d+(?:[.,]\d+)?)\s*(?:kg)?\s*\/\s*([♀♂])\s*(\d+(?:[.,]\d+)?)\s*kg/i;
+
+/** Charges ♂/♀ lues sur leurs symboles (jamais sur leur position), et le reste de la ligne. */
+export function sexedCharges(line: string): { charge_h: string; charge_f: string; rest: string } | null {
+  const m = line.match(SEXED_CHARGE_RE);
+  if (!m || m.index == null || m[1] === m[3]) return null;
+  const first = `${m[2]}kg`, second = `${m[4]}kg`;
+  const rest = `${line.slice(0, m.index)} ${line.slice(m.index + m[0].length)}`.replace(/\s+/g, ' ').trim();
+  return m[1] === '♂'
+    ? { charge_h: first, charge_f: second, rest }
+    : { charge_h: second, charge_f: first, rest };
+}
+
+/** Ligne qui ne porte que des charges ♀/♂ (`- ♀60kg / ♂90kg`) : complément du mouvement précédent. */
+export function loneSexedCharges(rawLine: string): { charge_h: string; charge_f: string } | null {
+  const s = sexedCharges(normalizeQuotes(rawLine).replace(LINE_PREFIX, '').trim());
+  return s && s.rest === '' ? { charge_h: s.charge_h, charge_f: s.charge_f } : null;
+}
+
 /**
  * Analyse une ligne de mouvement selon les regex §4.2 (premier qui matche).
  * Rend `null` si la ligne n'est pas un mouvement.
@@ -178,10 +198,16 @@ export function parseMovementLine(rawLine: string, opts: MovementParseOptions): 
   let reps_h: string | null = null;
   let reps_f: string | null = null;
 
+  // `12 Deadlifts ♀60kg / ♂90kg` : charges par symbole, lues avant les reps par sexe.
+  const sexedCharge = sexedCharges(line);
+  if (sexedCharge) line = sexedCharge.rest;
+
   // ♀ 2 RMU / ♂ 3 RMU
-  const sexes = line.match(/♀\s*(\d+)\s*([^/]+?)\s*\/\s*♂\s*(\d+)\s*(.+)$/) ?? line.match(/♂\s*(\d+)\s*([^/]+?)\s*\/\s*♀\s*(\d+)\s*(.+)$/);
+  const femaleSexes = line.match(/♀\s*(\d+)\s*([^/]+?)\s*\/\s*♂\s*(\d+)\s*(.+)$/);
+  const sexes = femaleSexes ?? line.match(/♂\s*(\d+)\s*([^/]+?)\s*\/\s*♀\s*(\d+)\s*(.+)$/);
   if (sexes) {
-    const femaleFirst = line.trim().startsWith('♀');
+    // Le symbole lu décide, pas la position du premier caractère de la ligne.
+    const femaleFirst = femaleSexes != null;
     reps_f = femaleFirst ? sexes[1] : sexes[3];
     reps_h = femaleFirst ? sexes[3] : sexes[1];
     line = `${reps_h} ${sexes[4].trim()}`;
@@ -193,6 +219,8 @@ export function parseMovementLine(rawLine: string, opts: MovementParseOptions): 
   for (const n of paren.notes) {
     const rpe = normalizeRpe(n);
     if (rpe && /^RPE/i.test(n.trim())) { charge = rpe; continue; }
+    // `(6/9kg)`, `(24kg)` : une charge, pas une note (ordre du profil, comme `6/9kg` nu).
+    if (!charge && /^[\d.,]+(?:\s*\/\s*[\d.,]+)?\s*kg$/i.test(n)) { charge = n.replace(/\s+/g, ''); continue; }
     if (/^CAP\b/i.test(n)) { notes.push(n.replace(/\s+/g, ' ')); continue; }
     if (/^DU\s+RM\s+CLEAN/i.test(n)) { notes.push('⚠️ RM Clean, pas RM Front Squat'); continue; }
     if (/^RM\s+\w+/i.test(n)) { notes.push(n.replace(/\s+/g, ' ')); continue; }
@@ -286,7 +314,9 @@ export function parseMovementLine(rawLine: string, opts: MovementParseOptions): 
   const qual = name.match(EXEC_QUALIFIER_RE);
   if (qual) { name = name.replace(EXEC_QUALIFIER_RE, ' ').trim(); notes.push(qual[1]); }
 
-  const { charge_h, charge_f, ambiguous } = assignCharges(charge, opts.chargeOrder);
+  const { charge_h, charge_f, ambiguous } = sexedCharge
+    ? { charge_h: sexedCharge.charge_h, charge_f: sexedCharge.charge_f, ambiguous: false }
+    : assignCharges(charge, opts.chargeOrder);
   const res = resolveMovementName(name, opts.synonyms);
 
   return {
