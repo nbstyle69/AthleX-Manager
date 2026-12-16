@@ -2,6 +2,7 @@
  * Rapport Markdown du banc d'import PDF (#521). Pur : rend du texte.
  * `local` : vrai PDF, A/B/C seulement, jamais le texte du PDF (page + sorte de ligne).
  */
+import { countOf } from '@/lib/plural';
 import { D_COLUMNS, type CaseScore, type Indicators, type SessionScore } from './score';
 
 export const PIEGES: Record<number, string> = {
@@ -38,7 +39,7 @@ export function faultyLine(s: SessionScore, local = false): string {
   }
   const at = local ? `page ${s.page} : ` : '';
   if (!s.orderOk) return `${at}ordre différent de celui de l'éditeur`;
-  if (s.notesLines) return `${at}${s.notesLines} ligne(s) rangée(s) dans les notes`;
+  if (s.notesLines) return `${at}${countOf(s.notesLines, 'ligne rangée', 'lignes rangées')} dans les notes`;
   const diff = s.descriptionDiff?.first;
   if (diff) return `attendu \`${diff.expected ?? '—'}\`, obtenu \`${diff.actual ?? '—'}\``;
   if (s.d) {
