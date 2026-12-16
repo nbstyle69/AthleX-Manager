@@ -1,0 +1,37 @@
+{
+  "id": "piege-06-gym-pct-cap",
+  "ce_que_le_cas_teste": "Gymnastique en % du max dans un EMOM, avec plafond (CAP à 6).",
+  "piege": 6,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nmercredi\n🎯 GYM\nEMOM 10'\n- 25% BMU (CAP à 6)"
+    }
+  ],
+  "expected": [
+    {
+      "time_cap_seconds": 600,
+      "rounds": null,
+      "emom_interval_minutes": 1,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Plafond : 6 Bar Muscle-ups par minute",
+      "scheduled_date": "2027-01-06",
+      "block_name": "skill-gym",
+      "wod_type": "emom",
+      "title": "GYM — Bar Muscle-ups (EMOM 10')",
+      "leaderboard_enabled": false,
+      "score_type": "reps",
+      "description": [
+        "Bar Muscle-ups — 10 × 25 % du max"
+      ]
+    }
+  ]
+}

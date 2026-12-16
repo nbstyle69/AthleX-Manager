@@ -1,0 +1,1762 @@
+{
+  "date": "2026-12-16",
+  "indicateurs": {
+    "seances": 30,
+    "pct_pretes": 0,
+    "pct_pretes_hors_C": 20,
+    "lignes": 51,
+    "pct_canoniques": 68.6,
+    "pct_structurees": 29.4,
+    "pct_brutes": 2,
+    "lignes_notes": 9,
+    "pct_score_type": 0,
+    "pct_text_mode": 0,
+    "exactitude": {
+      "block_name": 100,
+      "wod_type": 96.7,
+      "title": 70,
+      "time_cap_seconds": 100,
+      "rounds": 100,
+      "emom_interval_minutes": 100,
+      "tabata_work_seconds": 96.7,
+      "tabata_rest_seconds": 96.7,
+      "leaderboard_enabled": 100,
+      "score_type": 6.7,
+      "text_mode": 0,
+      "description": 33.3,
+      "notes": 53.3
+    },
+    "manquantes": 0,
+    "inventees": 0,
+    "profil_faux": 0
+  },
+  "pretes": [],
+  "cas": [
+    {
+      "id": "base-01-for-time-cap",
+      "piege": null,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "base-01-for-time-cap/1",
+          "caseId": "base-01-for-time-cap",
+          "piege": null,
+          "date": "2027-01-04",
+          "page": 2,
+          "lines": [
+            {
+              "line": "21 Thruster (30/43kg)",
+              "kind": "mouvement",
+              "verdict": "structurée",
+              "rewritten": "21 Thruster (30/43 kg)",
+              "horsCatalogue": false
+            },
+            {
+              "line": "15 Pull-ups",
+              "kind": "mouvement",
+              "verdict": "canonique",
+              "rewritten": "15 Pull-ups",
+              "horsCatalogue": false
+            },
+            {
+              "line": "9 Burpees",
+              "kind": "mouvement",
+              "verdict": "canonique",
+              "rewritten": "9 Burpees",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": false,
+            "text_mode": false,
+            "description": false,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 2,
+            "total": 3,
+            "first": {
+              "expected": "21 Thruster (43/30 kg)",
+              "actual": "21 Thruster (30/43kg)"
+            }
+          },
+          "ready": false,
+          "readyButC": false
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "base-02-amrap",
+      "piege": null,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "base-02-amrap/1",
+          "caseId": "base-02-amrap",
+          "piege": null,
+          "date": "2027-01-05",
+          "page": 2,
+          "lines": [
+            {
+              "line": "10 Wall Balls (6/9kg)",
+              "kind": "mouvement",
+              "verdict": "structurée",
+              "rewritten": "10 Wall Balls (6/9 kg)",
+              "horsCatalogue": false
+            },
+            {
+              "line": "10 Box Jumps",
+              "kind": "mouvement",
+              "verdict": "canonique",
+              "rewritten": "10 Box Jumps",
+              "horsCatalogue": false
+            },
+            {
+              "line": "200m Run",
+              "kind": "mouvement",
+              "verdict": "structurée",
+              "rewritten": "200 m Run",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": false,
+            "text_mode": false,
+            "description": false,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 1,
+            "total": 3,
+            "first": {
+              "expected": "10 Wall Balls (9/6 kg)",
+              "actual": "10 Wall Balls (6/9kg)"
+            }
+          },
+          "ready": false,
+          "readyButC": false
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "base-03-emom-1",
+      "piege": null,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "base-03-emom-1/1",
+          "caseId": "base-03-emom-1",
+          "piege": null,
+          "date": "2027-01-06",
+          "page": 2,
+          "lines": [
+            {
+              "line": "8 Power Clean (40/60kg)",
+              "kind": "mouvement",
+              "verdict": "structurée",
+              "rewritten": "8 Power Clean (40/60 kg)",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": false,
+            "text_mode": false,
+            "description": false,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 0,
+            "total": 1,
+            "first": {
+              "expected": "8 Power Clean (60/40 kg)",
+              "actual": "8 Power Clean (40/60kg)"
+            }
+          },
+          "ready": false,
+          "readyButC": false
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "base-04-e2mom",
+      "piege": null,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "base-04-e2mom/1",
+          "caseId": "base-04-e2mom",
+          "piege": null,
+          "date": "2027-01-07",
+          "page": 2,
+          "lines": [
+            {
+              "line": "12 Box Jumps",
+              "kind": "mouvement",
+              "verdict": "canonique",
+              "rewritten": "12 Box Jumps",
+              "horsCatalogue": false
+            },
+            {
+              "line": "8 Burpees",
+              "kind": "mouvement",
+              "verdict": "canonique",
+              "rewritten": "8 Burpees",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": false,
+            "text_mode": false,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 2,
+            "total": 2,
+            "first": null
+          },
+          "ready": false,
+          "readyButC": true
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "base-05-e5mom",
+      "piege": null,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "base-05-e5mom/1",
+          "caseId": "base-05-e5mom",
+          "piege": null,
+          "date": "2027-01-08",
+          "page": 2,
+          "lines": [
+            {
+              "line": "400m Run",
+              "kind": "mouvement",
+              "verdict": "structurée",
+              "rewritten": "400 m Run",
+              "horsCatalogue": false
+            },
+            {
+              "line": "15 Wall Balls (6/9kg)",
+              "kind": "mouvement",
+              "verdict": "structurée",
+              "rewritten": "15 Wall Balls (6/9 kg)",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": false,
+            "text_mode": false,
+            "description": false,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 0,
+            "total": 2,
+            "first": {
+              "expected": "400 m Run",
+              "actual": "400m Run"
+            }
+          },
+          "ready": false,
+          "readyButC": false
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "base-06-tabata",
+      "piege": null,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "base-06-tabata/1",
+          "caseId": "base-06-tabata",
+          "piege": null,
+          "date": "2027-01-04",
+          "page": 2,
+          "lines": [],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": false,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": false,
+            "text_mode": false,
+            "description": false,
+            "notes": false
+          },
+          "descriptionDiff": {
+            "equal": 0,
+            "total": 1,
+            "first": {
+              "expected": "20 s Air Squats",
+              "actual": null
+            }
+          },
+          "ready": false,
+          "readyButC": false
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "base-07-series-pct",
+      "piege": null,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "base-07-series-pct/1",
+          "caseId": "base-07-series-pct",
+          "piege": null,
+          "date": "2027-01-05",
+          "page": 2,
+          "lines": [
+            {
+              "line": "Back Squat — 5 × 3 @ 75 %1RM",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Back Squat — 5 × 3 @ 75 %1RM",
+              "horsCatalogue": false
+            },
+            {
+              "line": "Back Squat — 3 × 2 @ 85 %1RM",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Back Squat — 3 × 2 @ 85 %1RM",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": false,
+            "text_mode": false,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 2,
+            "total": 2,
+            "first": null
+          },
+          "ready": false,
+          "readyButC": true
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "base-08-cardio-m-cal",
+      "piege": null,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "base-08-cardio-m-cal/1",
+          "caseId": "base-08-cardio-m-cal",
+          "piege": null,
+          "date": "2027-01-06",
+          "page": 2,
+          "lines": [
+            {
+              "line": "500m Row",
+              "kind": "mouvement",
+              "verdict": "structurée",
+              "rewritten": "500 m Row",
+              "horsCatalogue": false
+            },
+            {
+              "line": "20cal Echo Bike",
+              "kind": "mouvement",
+              "verdict": "structurée",
+              "rewritten": "20 cal Echo Bike",
+              "horsCatalogue": false
+            },
+            {
+              "line": "10 Burpees",
+              "kind": "mouvement",
+              "verdict": "canonique",
+              "rewritten": "10 Burpees",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": false,
+            "text_mode": false,
+            "description": false,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 1,
+            "total": 3,
+            "first": {
+              "expected": "500 m Row",
+              "actual": "500m Row"
+            }
+          },
+          "ready": false,
+          "readyButC": false
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "base-09-charges-symboles",
+      "piege": null,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "base-09-charges-symboles/1",
+          "caseId": "base-09-charges-symboles",
+          "piege": null,
+          "date": "2027-01-07",
+          "page": 2,
+          "lines": [
+            {
+              "line": "60/90 kg (♂/♀)",
+              "kind": "mouvement",
+              "verdict": "structurée",
+              "rewritten": "60 kg",
+              "horsCatalogue": true
+            },
+            {
+              "line": "9 Box Jumps",
+              "kind": "mouvement",
+              "verdict": "canonique",
+              "rewritten": "9 Box Jumps",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": false,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": false,
+            "text_mode": false,
+            "description": false,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 1,
+            "total": 2,
+            "first": {
+              "expected": "12 Deadlift (90/60 kg)",
+              "actual": "60/90 kg (♂/♀)"
+            }
+          },
+          "ready": false,
+          "readyButC": false
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "base-10-plusieurs-blocs",
+      "piege": null,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "base-10-plusieurs-blocs/1",
+          "caseId": "base-10-plusieurs-blocs",
+          "piege": null,
+          "date": "2027-01-08",
+          "page": 2,
+          "lines": [
+            {
+              "line": "Power Snatch — 5 × 2 @ 70 %1RM",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Power Snatch — 5 × 2 @ 70 %1RM",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": false,
+            "text_mode": false,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 1,
+            "total": 1,
+            "first": null
+          },
+          "ready": false,
+          "readyButC": true
+        },
+        {
+          "id": "base-10-plusieurs-blocs/2",
+          "caseId": "base-10-plusieurs-blocs",
+          "piege": null,
+          "date": "2027-01-08",
+          "page": 2,
+          "lines": [
+            {
+              "line": "5 Strict Handstand Push-Ups",
+              "kind": "mouvement",
+              "verdict": "canonique",
+              "rewritten": "5 Strict Handstand Push-Ups",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": false,
+            "text_mode": false,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 1,
+            "total": 1,
+            "first": null
+          },
+          "ready": false,
+          "readyButC": true
+        },
+        {
+          "id": "base-10-plusieurs-blocs/3",
+          "caseId": "base-10-plusieurs-blocs",
+          "piege": null,
+          "date": "2027-01-08",
+          "page": 2,
+          "lines": [
+            {
+              "line": "30 Double-unders",
+              "kind": "mouvement",
+              "verdict": "canonique",
+              "rewritten": "30 Double-unders",
+              "horsCatalogue": false
+            },
+            {
+              "line": "15 KB Swing (16/24kg)",
+              "kind": "mouvement",
+              "verdict": "structurée",
+              "rewritten": "15 KB Swing (16/24 kg)",
+              "horsCatalogue": false
+            },
+            {
+              "line": "30 Double-unders",
+              "kind": "mouvement",
+              "verdict": "canonique",
+              "rewritten": "30 Double-unders",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": false,
+            "text_mode": false,
+            "description": false,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 2,
+            "total": 3,
+            "first": {
+              "expected": "15 KB Swing (24/16 kg)",
+              "actual": "15 KB Swing (16/24kg)"
+            }
+          },
+          "ready": false,
+          "readyButC": false
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "piege-01-charge-relative",
+      "piege": 1,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "piege-01-charge-relative/1",
+          "caseId": "piege-01-charge-relative",
+          "piege": 1,
+          "date": "2027-01-04",
+          "page": 2,
+          "lines": [
+            {
+              "line": "Front Squat — 3 × 3 @ 80 %1RM",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Front Squat — 3 × 3 @ 80 %1RM",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 1,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": false,
+            "text_mode": false,
+            "description": false,
+            "notes": false
+          },
+          "descriptionDiff": {
+            "equal": 1,
+            "total": 2,
+            "first": {
+              "expected": "Front Squat — 2 × 3 — charge -12 %",
+              "actual": null
+            }
+          },
+          "ready": false,
+          "readyButC": false
+        },
+        {
+          "id": "piege-01-charge-relative/2",
+          "caseId": "piege-01-charge-relative",
+          "piege": 1,
+          "date": "2027-01-04",
+          "page": 2,
+          "lines": [
+            {
+              "line": "Deadlift — 3 × 2 @ 70 %1RM",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Deadlift — 3 × 2 @ 70 %1RM",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 1,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": false,
+            "text_mode": false,
+            "description": false,
+            "notes": false
+          },
+          "descriptionDiff": {
+            "equal": 1,
+            "total": 2,
+            "first": {
+              "expected": "Deadlift — 3 × 2 — charge +5/+2,5 kg",
+              "actual": null
+            }
+          },
+          "ready": false,
+          "readyButC": false
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "piege-02a-complexe-drop",
+      "piege": 2,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "piege-02a-complexe-drop/1",
+          "caseId": "piege-02a-complexe-drop",
+          "piege": 2,
+          "date": "2027-01-05",
+          "page": 2,
+          "lines": [
+            {
+              "line": "Hang Power Clean /DROP/ 1 Hang Power Clean + 1 Front Squat — 4 × 1 @ 70 %1RM",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Hang Power Clean /DROP/ 1 Hang Power Clean + 1 Front Squat — 4 × 1 @ 70 %1RM",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": false,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": false,
+            "text_mode": false,
+            "description": false,
+            "notes": false
+          },
+          "descriptionDiff": {
+            "equal": 0,
+            "total": 1,
+            "first": {
+              "expected": "Complexe — 1 Hang Power Clean + 1 Hang Power Clean + 1 Front Squat — 4 × 1 @ 70 %1RM Hang Power Clean",
+              "actual": "Hang Power Clean /DROP/ 1 Hang Power Clean + 1 Front Squat — 4 × 1 @ 70 %1RM"
+            }
+          },
+          "ready": false,
+          "readyButC": false
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "piege-02b-complexe-egal",
+      "piege": 2,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "piege-02b-complexe-egal/1",
+          "caseId": "piege-02b-complexe-egal",
+          "piege": 2,
+          "date": "2027-01-06",
+          "page": 2,
+          "lines": [
+            {
+              "line": "Complexe — 5 × 1 @ 75 %1RM",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Complexe — 5 × 1 @ 75 %1RM",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": false,
+            "text_mode": false,
+            "description": false,
+            "notes": false
+          },
+          "descriptionDiff": {
+            "equal": 0,
+            "total": 1,
+            "first": {
+              "expected": "Complexe — 1 Clean Pull + 1 Power Clean — 5 × 1 @ 75 %1RM Power Clean",
+              "actual": "Complexe — 5 × 1 @ 75 %1RM"
+            }
+          },
+          "ready": false,
+          "readyButC": false
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "piege-02c-complexe-renvoi",
+      "piege": 2,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "piege-02c-complexe-renvoi/1",
+          "caseId": "piege-02c-complexe-renvoi",
+          "piege": 2,
+          "date": "2027-01-07",
+          "page": 2,
+          "lines": [
+            {
+              "line": "Complexe* — 4 × 1 @ 65 %1RM",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Complexe* — 4 × 1 @ 65 %1RM",
+              "horsCatalogue": false
+            },
+            {
+              "line": "Complexe** — 3 × 1 @ 70 %1RM",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Complexe** — 3 × 1 @ 70 %1RM",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 2,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": false,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": false,
+            "text_mode": false,
+            "description": false,
+            "notes": false
+          },
+          "descriptionDiff": {
+            "equal": 0,
+            "total": 2,
+            "first": {
+              "expected": "Complexe — 1 Snatch High Pull + 1 Power Snatch — 4 × 1 @ 65 %1RM Power Snatch",
+              "actual": "Complexe* — 4 × 1 @ 65 %1RM"
+            }
+          },
+          "ready": false,
+          "readyButC": false
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "piege-03-pct-rm-autre",
+      "piege": 3,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "piege-03-pct-rm-autre/1",
+          "caseId": "piege-03-pct-rm-autre",
+          "piege": 3,
+          "date": "2027-01-08",
+          "page": 2,
+          "lines": [
+            {
+              "line": "Push Press — 5 × 2 @ 75 %1RM",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Push Press — 5 × 2 @ 75 %1RM",
+              "horsCatalogue": false
+            },
+            {
+              "line": "Front Rack Lunges — 3 × 8 @ 40 %1RM",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Front Rack Lunges — 3 × 8 @ 40 %1RM",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 2,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": false,
+            "text_mode": false,
+            "description": true,
+            "notes": false
+          },
+          "descriptionDiff": {
+            "equal": 2,
+            "total": 2,
+            "first": null
+          },
+          "ready": false,
+          "readyButC": false
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "piege-04-fourchettes",
+      "piege": 4,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "piege-04-fourchettes/1",
+          "caseId": "piege-04-fourchettes",
+          "piege": 4,
+          "date": "2027-01-04",
+          "page": 2,
+          "lines": [
+            {
+              "line": "Squat Snatch — 4 × 2 @ 85 %1RM",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Squat Snatch — 4 × 2 @ 85 %1RM",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 1,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": false,
+            "text_mode": false,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 1,
+            "total": 1,
+            "first": null
+          },
+          "ready": false,
+          "readyButC": false
+        },
+        {
+          "id": "piege-04-fourchettes/2",
+          "caseId": "piege-04-fourchettes",
+          "piege": 4,
+          "date": "2027-01-04",
+          "page": 2,
+          "lines": [
+            {
+              "line": "Back Squat — 3 × 3 @ 90 %1RM",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Back Squat — 3 × 3 @ 90 %1RM",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 1,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": false,
+            "text_mode": false,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 1,
+            "total": 1,
+            "first": null
+          },
+          "ready": false,
+          "readyButC": false
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "piege-05-alternatives",
+      "piege": 5,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "piege-05-alternatives/1",
+          "caseId": "piege-05-alternatives",
+          "piege": 5,
+          "date": "2027-01-05",
+          "page": 2,
+          "lines": [
+            {
+              "line": "10 Toes-to-Bar ou Hanging Knee Raises",
+              "kind": "mouvement",
+              "verdict": "canonique",
+              "rewritten": "10 Toes-to-Bar ou Hanging Knee Raises",
+              "horsCatalogue": true
+            },
+            {
+              "line": "10 Push-ups",
+              "kind": "mouvement",
+              "verdict": "canonique",
+              "rewritten": "10 Push-ups",
+              "horsCatalogue": false
+            },
+            {
+              "line": "200m Run",
+              "kind": "mouvement",
+              "verdict": "structurée",
+              "rewritten": "200 m Run",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": false,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": false,
+            "text_mode": false,
+            "description": false,
+            "notes": false
+          },
+          "descriptionDiff": {
+            "equal": 1,
+            "total": 3,
+            "first": {
+              "expected": "10 Toes-to-Bar",
+              "actual": "10 Toes-to-Bar ou Hanging Knee Raises"
+            }
+          },
+          "ready": false,
+          "readyButC": false
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "piege-06-gym-pct-cap",
+      "piege": 6,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "piege-06-gym-pct-cap/1",
+          "caseId": "piege-06-gym-pct-cap",
+          "piege": 6,
+          "date": "2027-01-06",
+          "page": 2,
+          "lines": [
+            {
+              "line": "Bar Muscle-ups — 10 × 25 % du max",
+              "kind": "gymnastique",
+              "verdict": "canonique",
+              "rewritten": "Bar Muscle-ups — 10 × 25 % du max",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 1,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": false,
+            "text_mode": false,
+            "description": true,
+            "notes": false
+          },
+          "descriptionDiff": {
+            "equal": 1,
+            "total": 1,
+            "first": null
+          },
+          "ready": false,
+          "readyButC": false
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "piege-07-sequence-pauses",
+      "piege": 7,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "piege-07-sequence-pauses/1",
+          "caseId": "piege-07-sequence-pauses",
+          "piege": 7,
+          "date": "2027-01-07",
+          "page": 2,
+          "lines": [
+            {
+              "line": "4m HSW / (15\" Pause / 4m HSW / 15\" Pause / 4m HSW)",
+              "kind": "mouvement",
+              "verdict": "structurée",
+              "rewritten": "4 m HSW /",
+              "horsCatalogue": true
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": false,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": true,
+            "text_mode": false,
+            "description": false,
+            "notes": false
+          },
+          "descriptionDiff": {
+            "equal": 0,
+            "total": 1,
+            "first": {
+              "expected": "12 m Handstand Walk",
+              "actual": "4m HSW / (15\" Pause / 4m HSW / 15\" Pause / 4m HSW)"
+            }
+          },
+          "ready": false,
+          "readyButC": false
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "piege-08a-rounds-impairs-pairs",
+      "piege": 8,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "piege-08a-rounds-impairs-pairs/1",
+          "caseId": "piege-08a-rounds-impairs-pairs",
+          "piege": 8,
+          "date": "2027-01-08",
+          "page": 2,
+          "lines": [
+            {
+              "line": "12 Burpees",
+              "kind": "mouvement",
+              "verdict": "canonique",
+              "rewritten": "12 Burpees",
+              "horsCatalogue": false
+            },
+            {
+              "line": "15 KB Swing (16/24kg)",
+              "kind": "mouvement",
+              "verdict": "structurée",
+              "rewritten": "15 KB Swing (16/24 kg)",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": false,
+            "text_mode": false,
+            "description": false,
+            "notes": false
+          },
+          "descriptionDiff": {
+            "equal": 1,
+            "total": 2,
+            "first": {
+              "expected": "15 KB Swing (24/16 kg)",
+              "actual": "15 KB Swing (16/24kg)"
+            }
+          },
+          "ready": false,
+          "readyButC": false
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "piege-08b-fenetre",
+      "piege": 8,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "piege-08b-fenetre/1",
+          "caseId": "piege-08b-fenetre",
+          "piege": 8,
+          "date": "2027-01-04",
+          "page": 2,
+          "lines": [
+            {
+              "line": "1000m Row",
+              "kind": "mouvement",
+              "verdict": "structurée",
+              "rewritten": "1000 m Row",
+              "horsCatalogue": false
+            },
+            {
+              "line": "5 Pull-ups",
+              "kind": "mouvement",
+              "verdict": "canonique",
+              "rewritten": "5 Pull-ups",
+              "horsCatalogue": false
+            },
+            {
+              "line": "10 Push-ups",
+              "kind": "mouvement",
+              "verdict": "canonique",
+              "rewritten": "10 Push-ups",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": true,
+            "text_mode": false,
+            "description": false,
+            "notes": false
+          },
+          "descriptionDiff": {
+            "equal": 2,
+            "total": 3,
+            "first": {
+              "expected": "1000 m Row",
+              "actual": "1000m Row"
+            }
+          },
+          "ready": false,
+          "readyButC": false
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "piege-08c-intervalles",
+      "piege": 8,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "piege-08c-intervalles/1",
+          "caseId": "piege-08c-intervalles",
+          "piege": 8,
+          "date": "2027-01-05",
+          "page": 2,
+          "lines": [
+            {
+              "line": "30\" ON / 10\" OFF X 40 Rounds",
+              "kind": null,
+              "verdict": "brute",
+              "rewritten": null,
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": false,
+            "title": false,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": false,
+            "tabata_rest_seconds": false,
+            "leaderboard_enabled": true,
+            "score_type": false,
+            "text_mode": false,
+            "description": false,
+            "notes": false
+          },
+          "descriptionDiff": {
+            "equal": 0,
+            "total": 4,
+            "first": {
+              "expected": "30 s Row",
+              "actual": "30\" ON / 10\" OFF X 40 Rounds"
+            }
+          },
+          "ready": false,
+          "readyButC": false
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "piege-09-hors-catalogue",
+      "piege": 9,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "piege-09-hors-catalogue/1",
+          "caseId": "piege-09-hors-catalogue",
+          "piege": 9,
+          "date": "2027-01-06",
+          "page": 2,
+          "lines": [
+            {
+              "line": "Tall Snatch — 5 × 2 @ 50 %1RM",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Tall Snatch — 5 × 2 @ 50 %1RM",
+              "horsCatalogue": false
+            },
+            {
+              "line": "Power Clean T&G — 4 × 3 @ 70 %1RM",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Power Clean T&G — 4 × 3 @ 70 %1RM",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": false,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": false,
+            "text_mode": false,
+            "description": false,
+            "notes": false
+          },
+          "descriptionDiff": {
+            "equal": 1,
+            "total": 2,
+            "first": {
+              "expected": "Power Clean — 4 × 3 @ 70 %1RM",
+              "actual": "Power Clean T&G — 4 × 3 @ 70 %1RM"
+            }
+          },
+          "ready": false,
+          "readyButC": false
+        },
+        {
+          "id": "piege-09-hors-catalogue/2",
+          "caseId": "piege-09-hors-catalogue",
+          "piege": 9,
+          "date": "2027-01-06",
+          "page": 2,
+          "lines": [
+            {
+              "line": "12 Wall Ball Shots (6/9kg)",
+              "kind": "mouvement",
+              "verdict": "structurée",
+              "rewritten": "12 Wall Ball Shots (6/9 kg)",
+              "horsCatalogue": true
+            },
+            {
+              "line": "8 Burpees Over the Bar",
+              "kind": "mouvement",
+              "verdict": "canonique",
+              "rewritten": "8 Burpees Over the Bar",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": false,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": false,
+            "text_mode": false,
+            "description": false,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 0,
+            "total": 2,
+            "first": {
+              "expected": "12 Wall Balls (9/6 kg)",
+              "actual": "12 Wall Ball Shots (6/9kg)"
+            }
+          },
+          "ready": false,
+          "readyButC": false
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "piege-10-titre-typo",
+      "piege": 10,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "piege-10-titre-typo/1",
+          "caseId": "piege-10-titre-typo",
+          "piege": 10,
+          "date": "2027-01-07",
+          "page": 2,
+          "lines": [
+            {
+              "line": "Power Clean — 5 × 2 @ 72 %1RM",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Power Clean — 5 × 2 @ 72 %1RM",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": false,
+            "text_mode": false,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 1,
+            "total": 1,
+            "first": null
+          },
+          "ready": false,
+          "readyButC": true
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "piege-11-generic",
+      "piege": 11,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "piege-11-generic/1",
+          "caseId": "piege-11-generic",
+          "piege": 11,
+          "date": "2027-01-04",
+          "page": 2,
+          "lines": [
+            {
+              "line": "30 Burpees",
+              "kind": "mouvement",
+              "verdict": "canonique",
+              "rewritten": "30 Burpees",
+              "horsCatalogue": false
+            },
+            {
+              "line": "20 Box Jumps",
+              "kind": "mouvement",
+              "verdict": "canonique",
+              "rewritten": "20 Box Jumps",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": false,
+            "text_mode": false
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": false,
+            "text_mode": false,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 2,
+            "total": 2,
+            "first": null
+          },
+          "ready": false,
+          "readyButC": true
+        }
+      ],
+      "missing": []
+    }
+  ]
+}

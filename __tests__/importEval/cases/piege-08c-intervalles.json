@@ -1,0 +1,40 @@
+{
+  "id": "piege-08c-intervalles",
+  "ce_que_le_cas_teste": "Intervalles 30\" / 10\" OFF X 40 Rounds avec INT 1 à 5.",
+  "piege": 8,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nmardi\n🎯 METCON\n30\" ON / 10\" OFF X 40 Rounds\nINT 1 : Row\nINT 2 : Burpees\nINT 3 : KB Swings (16/24kg)\nINT 4 : Air Squats\nINT 5 : Rest"
+    }
+  ],
+  "expected": [
+    {
+      "time_cap_seconds": 1600,
+      "rounds": 40,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": 30,
+      "tabata_rest_seconds": 10,
+      "text_mode": "lines",
+      "notes": "Intervalles 1 à 5 en rotation ; INT 5 : repos",
+      "scheduled_date": "2027-01-05",
+      "block_name": "wod",
+      "wod_type": "tabata",
+      "title": "METCON — Intervalles 30\" / 10\" × 40",
+      "leaderboard_enabled": false,
+      "score_type": "reps",
+      "description": [
+        "30 s Row",
+        "30 s Burpees",
+        "30 s KB Swing (24/16 kg)",
+        "30 s Air Squats"
+      ]
+    }
+  ]
+}

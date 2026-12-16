@@ -1,0 +1,51 @@
+{
+  "id": "piege-11-generic",
+  "ce_que_le_cas_teste": "Source inconnue : le chemin generic avec un découpage IA écrit à la main.",
+  "piege": 11,
+  "profile": "generic",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "Box Démo — programmation\nSemaine type"
+    },
+    {
+      "index": 2,
+      "text": "Lundi\nEchauffement\n2 tours : 10 air squats, 10 push-ups\nWOD\nFor Time (TC 10')\n- 30 Burpees\n- 20 Box Jumps"
+    }
+  ],
+  "llm_days": [
+    {
+      "day": 0,
+      "pageIndex": 2,
+      "lines": [
+        "## WOD ||wod",
+        "For Time (TC 10')",
+        "- 30 Burpees",
+        "- 20 Box Jumps"
+      ]
+    }
+  ],
+  "lectures": "Seul le chemin est vérifié (profil generic, découpage fourni) ; la qualité de l'IA est hors banc.",
+  "expected": [
+    {
+      "time_cap_seconds": 600,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-04",
+      "block_name": "wod",
+      "wod_type": "for-time",
+      "title": "WOD — Burpees & Box Jumps (For Time)",
+      "leaderboard_enabled": true,
+      "score_type": "time",
+      "description": [
+        "30 Burpees",
+        "20 Box Jumps"
+      ]
+    }
+  ]
+}

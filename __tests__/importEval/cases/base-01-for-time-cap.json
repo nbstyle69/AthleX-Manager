@@ -1,0 +1,39 @@
+{
+  "id": "base-01-for-time-cap",
+  "ce_que_le_cas_teste": "For Time avec time cap et charges F/H.",
+  "piege": null,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nlundi\n🎯 METCON\nFor Time (TC 12')\n- 21 Thrusters (30/43kg)\n- 15 Pull-ups\n- 9 Burpees"
+    }
+  ],
+  "expected": [
+    {
+      "time_cap_seconds": 720,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-04",
+      "block_name": "wod",
+      "wod_type": "for-time",
+      "title": "METCON — Thruster & Pull-ups & Burpees (For Time)",
+      "leaderboard_enabled": true,
+      "score_type": "time",
+      "description": [
+        "21 Thruster (43/30 kg)",
+        "15 Pull-ups",
+        "9 Burpees"
+      ]
+    }
+  ]
+}

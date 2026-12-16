@@ -1,0 +1,37 @@
+{
+  "id": "piege-10-titre-typo",
+  "ce_que_le_cas_teste": "Titre de section mal orthographié (HATLERO).",
+  "piege": 10,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\njeudi\n🎯 HATLERO\n- 5X2 Power Clean @72%"
+    }
+  ],
+  "expected": [
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-07",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "HALTERO — Power Clean",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": [
+        "Power Clean — 5 × 2 @ 72 %1RM"
+      ]
+    }
+  ]
+}

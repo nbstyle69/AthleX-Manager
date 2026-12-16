@@ -1,0 +1,60 @@
+{
+  "id": "piege-07-sequence-pauses",
+  "ce_que_le_cas_teste": "Séquence avec pauses dans une même ligne (4m HSW / 15\" Pause / 4m HSW).",
+  "piege": 7,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\njeudi\n🎯 GYM\n3 Rounds\n- 4m HSW / 15\" Pause / 4m HSW / 15\" Pause / 4m HSW\n2' REST"
+    }
+  ],
+  "lectures": "Une ligne de 12 m (pauses en notes), ou trois lignes de 4 m.",
+  "expected": [
+    {
+      "time_cap_seconds": null,
+      "rounds": 3,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "En 3 × 4 m, 15\" de pause entre chaque segment\n\nRepos : 2'",
+      "scheduled_date": "2027-01-07",
+      "block_name": "skill-gym",
+      "wod_type": "custom",
+      "title": "GYM — Handstand Walk",
+      "leaderboard_enabled": false,
+      "score_type": null,
+      "description": [
+        "12 m Handstand Walk"
+      ]
+    }
+  ],
+  "expected_alternatif": [
+    {
+      "time_cap_seconds": null,
+      "rounds": 3,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "15\" de pause entre chaque segment\n\nRepos : 2'",
+      "scheduled_date": "2027-01-07",
+      "block_name": "skill-gym",
+      "wod_type": "custom",
+      "title": "GYM — Handstand Walk",
+      "leaderboard_enabled": false,
+      "score_type": null,
+      "description": [
+        "4 m Handstand Walk",
+        "4 m Handstand Walk",
+        "4 m Handstand Walk"
+      ]
+    }
+  ]
+}

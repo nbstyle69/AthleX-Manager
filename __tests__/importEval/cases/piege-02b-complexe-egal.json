@@ -1,0 +1,37 @@
+{
+  "id": "piege-02b-complexe-egal",
+  "ce_que_le_cas_teste": "Complexe défini par « Complexe = 1 A + 1 B ».",
+  "piege": 2,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nmercredi\n🎯 HALTERO\nComplexe = 1 Clean Pull + 1 Power Clean\n- 5X1 Complexe @75%"
+    }
+  ],
+  "expected": [
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-06",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "HALTERO — Complexe",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": [
+        "Complexe — 1 Clean Pull + 1 Power Clean — 5 × 1 @ 75 %1RM Power Clean"
+      ]
+    }
+  ]
+}
