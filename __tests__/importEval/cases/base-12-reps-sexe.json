@@ -33,7 +33,8 @@
         "3 Ring Muscle-ups",
         "10 Toes-to-Bar",
         "15/12 cal Row"
-      ]
+      ],
+      "a_verifier": false
     }
   ]
 }

@@ -162,8 +162,15 @@ describe('Séance prête sans Modifier', () => {
     ['notes', () => scoreSession('cas/1', c, entry([strength({ sets: null })]), row(), expected())],
     ['sens', () => scoreSession('cas/1', c, entry(), row({ title: 'Autre' }), expected())],
     ['inventée', () => scoreSession('cas/+1', c, entry(), row(), null)],
+    ['signalement attendu absent', () => scoreSession('cas/1', c, entry(), row(), expected({ a_verifier: true }))],
+    ['signalement inattendu', () => scoreSession('cas/1', c, { ...entry(), warnings: ['charge-order-ambiguous'] }, row(), expected({ a_verifier: false }))],
   ])('ne l\'est plus avec une faute de %s', (_, run) => {
     expect(run()).toMatchObject({ ready: false, readyButC: false });
+  });
+  it('signalement « à vérifier » attendu et présent : prête ; absent de l’attendu : non contrôlé', () => {
+    const flagged = { ...entry(), warnings: ['charge-order-ambiguous' as const] };
+    expect(scoreSession('cas/1', c, flagged, row(), expected({ a_verifier: true }))).toMatchObject({ ready: true });
+    expect(scoreSession('cas/1', c, flagged, row(), expected())).toMatchObject({ ready: true });
   });
   it('sans score_type ni text_mode : pas prête, mais prête hors C', () => {
     expect(scoreSession('cas/1', c, entry(), row({ score_type: undefined }), expected({ score_type: undefined as never })))
