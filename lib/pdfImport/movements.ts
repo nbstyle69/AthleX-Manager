@@ -2,6 +2,7 @@ import { getMovementCatalog, type CatalogMovement } from '@/lib/movementCatalog'
 import GLOBAL_SYNONYMS from './movement-synonyms.json';
 import type { ChargeOrder, ParsedMovement } from './types';
 import { applyTypoFixes, normKey, normalizeQuotes, stripAccents } from './text';
+import { gymPrLabel } from '@/lib/gymMovements';
 
 /**
  * Lignes de mouvement (§4) et résolution vers le catalogue officiel (§4.4).
@@ -286,9 +287,11 @@ export function parseMovementLine(rawLine: string, opts: MovementParseOptions): 
     reps = line.slice(0, line.length - m[5].length).replace(/\s*à\s*/, '-').replace(/\s+/g, ' ').trim();
     name = m[5];
   }
-  // pct% name  (`25% T2B`)
-  else if ((m = line.match(/^(\d+)\s*%\s+(.+)$/))) {
+  // pct% name  (`25% T2B`) ; fourchette `20-25% RMU` seulement en gymnastique (% du max, lot 7 de #521)
+  else if ((m = line.match(/^(\d+(?:\s*(?:-|à)\s*\d+)?)\s*%\s+(.+)$/))
+    && (/^\d+$/.test(m[1]) || gymPrLabel(resolveMovementName(m[2], opts.synonyms).name) != null)) {
     name = m[2];
+    m[1] = m[1].replace(/\s*(?:-|à)\s*/, '-');
     const maxIdx = notes.findIndex(n => /s[ée]rie\s+max/i.test(n));
     if (maxIdx >= 0) {
       const nameWords = new Set(name.toLowerCase().split(/\s+/));

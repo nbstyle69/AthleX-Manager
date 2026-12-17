@@ -253,16 +253,17 @@ function gymSets(minuteNote: string | null, header: number | null, format: Forma
 function gymPercentStrength(m: ParsedMovement, sets: number | null): ParsedStrength | null {
   if (!gymPrLabel(m.name)) return null;
   // `35% du max UBK` : le qualificatif de la série max (`UBK`) reste en note.
-  const pct = m.reps?.match(/^(\d+(?:[.,]\d+)?)\s*%(?:\s*du max\b\s*(.*))?$/i);
+  // `20-25%` : borne haute, la fourchette en tête de `charge_note` (écrite en charge libre, lot 7).
+  const pct = m.reps?.match(/^(\d+(?:[.,]\d+)?)(?:-(\d+(?:[.,]\d+)?))?\s*%(?:\s*du max\b\s*(.*))?$/i);
   if (!pct) return null;
   const charge = m.charge_h ?? m.charge_f;
-  const notes = [pct[2] ? `max ${pct[2]}` : null, m.note, charge ? `charge ${charge}` : null].filter(Boolean);
+  const notes = [pct[2] ? `${pct[1]}-${pct[2]}%` : null, pct[3] ? `max ${pct[3]}` : null, m.note, charge ? `charge ${charge}` : null].filter(Boolean);
   return {
     exercise: m.name,
     resolved: m.resolved,
     sets: charge ? null : sets,
     reps: null,
-    percent: parseFloat(pct[1].replace(',', '.')),
+    percent: parseFloat((pct[2] ?? pct[1]).replace(',', '.')),
     rpe: null,
     charge_note: notes.length ? notes.join(' · ') : null,
     tempo: null,
