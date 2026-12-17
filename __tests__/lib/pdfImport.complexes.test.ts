@@ -41,11 +41,15 @@ describe('complexe en ligne', () => {
     expect(write('- 5X1 1 Clean Pull + 1 Power Clean @70-75%')!.complexNotes)
       .toEqual(['Complexe : 70-75 % (mouvement de référence non précisé)']);
   });
-  it('référence hors du complexe → sans charge, référence telle qu’écrite en note', () => {
+  it('référence hors du complexe → charge libre « N % du RM <Nom> », ni note (lot 6, décision 3)', () => {
     expect(write('- 4X1 1 Power Clean + 1 Push Jerk @70% (RM C&J)')).toMatchObject({
-      lines: ['Complexe — 1 Power Clean + 1 Push Jerk — 4 × 1'],
-      complexNotes: ['Complexe : 70 % RM C&J (mouvement de référence hors du complexe)'],
+      lines: ['Complexe — 1 Power Clean + 1 Push Jerk — 4 × 1 — charge 70 % du RM Clean & Jerk'],
+      complexNotes: [],
     });
+    expect(write('- 4X1 1 Power Clean + 1 Push Jerk @70% Clean & Jerk')!.lines)
+      .toEqual(['Complexe — 1 Power Clean + 1 Push Jerk — 4 × 1 — charge 70 % du RM Clean & Jerk']);
+    expect(write('- 4X1 1 Power Clean + 1 Push Jerk @70% (RM Presse Démo)')!.lines)
+      .toEqual(['Complexe — 1 Power Clean + 1 Push Jerk — 4 × 1 — charge 70 % du RM Presse Démo']);
   });
   it('sans charge, et charge en kg', () => {
     expect(write('- 3X2 1 Deadlift + 1 Power Clean')!.lines).toEqual(['Complexe — 1 Deadlift + 1 Power Clean — 3 × 2']);
@@ -97,9 +101,9 @@ describe('définitions et renvois', () => {
 });
 
 describe('signalement « à vérifier »', () => {
-  it('% nu ou référence hors du complexe → complex-reference-missing', () => {
+  it('% nu → complex-reference-missing ; référence hors du complexe → plus de badge (lot 6)', () => {
     expect(haltero('- 5X1 1 Clean Pull + 1 Power Clean @75%').warnings).toContain('complex-reference-missing');
-    expect(haltero('- 5X1 1 Power Clean + 1 Push Jerk @75% (RM C&J)').warnings).toContain('complex-reference-missing');
+    expect(haltero('- 5X1 1 Power Clean + 1 Push Jerk @75% (RM C&J)').warnings).not.toContain('complex-reference-missing');
   });
   it('référence dans le complexe, ou sans charge → aucun signalement', () => {
     expect(haltero('- 5X1 1 Clean Pull + 1 Power Clean @75% (RM Power Clean)').warnings).not.toContain('complex-reference-missing');

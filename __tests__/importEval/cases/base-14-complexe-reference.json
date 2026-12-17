@@ -1,6 +1,6 @@
 {
   "id": "base-14-complexe-reference",
-  "ce_que_le_cas_teste": "Complexe dont le % nomme un de ses mouvements (charge structurée), et complexe dont le % nomme un mouvement hors du complexe (sans charge, référence en notes, carte à vérifier) (lot 5).",
+  "ce_que_le_cas_teste": "Complexe dont le % nomme un de ses mouvements (charge structurée), et complexe dont le % nomme un mouvement hors du complexe (charge libre « 70 % du RM … », ni note ni badge, lot 6).",
   "piege": null,
   "profile": "kplus-perf",
   "week_start": "2027-01-04",
@@ -45,7 +45,7 @@
       "tabata_work_seconds": null,
       "tabata_rest_seconds": null,
       "text_mode": "lines",
-      "notes": "Complexe : 70 % RM Clean & Jerk (mouvement de référence hors du complexe)",
+      "notes": null,
       "scheduled_date": "2027-01-07",
       "block_name": "skill-haltero",
       "wod_type": "strength",
@@ -53,9 +53,9 @@
       "leaderboard_enabled": false,
       "score_type": "weight",
       "description": [
-        "Complexe — 1 Power Clean + 1 Push Jerk — 4 × 1"
+        "Complexe — 1 Power Clean + 1 Push Jerk — 4 × 1 — charge 70 % du RM Clean & Jerk"
       ],
-      "a_verifier": true
+      "a_verifier": false
     }
   ]
 }
