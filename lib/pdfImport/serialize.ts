@@ -171,6 +171,7 @@ function complexEntry(s: ParsedStrength, c: NonNullable<ParsedStrength['complex'
     unit: pct != null ? '%1RM' : 'kg',
     restSec: restToSeconds(s.rest),
     tempo: s.tempo,
+    ...(c.loadNote ? { loadNote: c.loadNote } : {}),
     complex: { movements: c.movements, refName: pct != null ? c.refName : null },
   };
 }
@@ -180,12 +181,19 @@ export function complexLoadNote(c: NonNullable<ParsedStrength['complex']>): stri
   return `Complexe : ${c.unrefLoad} (mouvement de référence ${c.refOutside ? 'hors du complexe' : 'non précisé'})`;
 }
 
+/** Charge libre d'un % du RM d'un autre mouvement : `75 % du RM Clean & Jerk` (lot 6 de #521). */
+export function rmLoadNote(s: Pick<ParsedStrength, 'rm_ref' | 'rm_pct'>): string | null {
+  return s.rm_ref && s.rm_pct ? `${s.rm_pct} % du RM ${s.rm_ref}` : null;
+}
+
 function describeStrength(s: ParsedStrength): string {
   const bits: string[] = [];
   if (s.sets != null && s.reps != null) bits.push(`${s.sets}×${s.reps}`);
   else if (s.reps != null) bits.push(`${s.reps}`);
   bits.push(s.exercise);
   if (s.percent != null) bits.push(gymPrLabel(s.exercise) ? `${s.percent} % du max` : `@ ${s.percent} %`);
+  const rm = rmLoadNote(s);
+  if (rm) bits.push(`@ ${rm}`);
   if (s.rpe) bits.push(`RPE ${s.rpe}`);
   if (s.charge_note) bits.push(`(${s.charge_note})`);
   if (s.tempo) bits.push(`tempo ${s.tempo}`);
@@ -214,6 +222,19 @@ export function serializeImportStrength(items: ParsedStrength[]): StrengthSerial
     const gym = gymPrLabel(s.exercise) != null;
     const range = s.charge_note?.match(/(\d+)-(\d+)%/);
     const setsNote = !!s.charge_note && /^\d+ à \d+ séries$/.test(s.charge_note);
+    // % du RM d'un autre mouvement : charge libre de l'éditeur, jamais de %1RM ni de kg calculé.
+    const rm = rmLoadNote(s);
+    if (rm && s.sets != null && s.reps != null && s.exercise && !s.rpe) {
+      const line = serializeStrength({
+        name: s.exercise, sets: s.sets, reps: s.reps, load: null, unit: '%1RM',
+        restSec: restToSeconds(s.rest), tempo: s.tempo, loadNote: rm,
+      });
+      if (line) {
+        out.lines.push(line);
+        if (s.charge_note && !setsNote) out.chargeNotes.push(`${s.exercise} : ${s.charge_note}`);
+        continue;
+      }
+    }
     const pctOfMax = gym && s.reps == null && s.percent != null ? s.percent : null;
     const structurable = s.sets != null && (s.reps != null || pctOfMax != null) && s.exercise
       && (pctOfMax != null || !!s.rpe || s.percent != null || range != null || !s.charge_note || setsNote);

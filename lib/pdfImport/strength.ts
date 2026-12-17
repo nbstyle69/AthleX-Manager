@@ -54,6 +54,7 @@ export function parseStrengthLine(rawLine: string, opts: StrengthParseOptions): 
 
   const notes: string[] = [];
   let rpe: string | null = null;
+  let rmRef: string | null = null;
 
   // Parenthèses
   line = line.replace(/\(([^)]*)\)/g, (_, inner: string) => {
@@ -62,6 +63,9 @@ export function parseStrengthLine(rawLine: string, opts: StrengthParseOptions): 
     if (r) { rpe = r[1].replace(/\s+/g, ''); return ' '; }
     if (/^DU\s+RM\s+CLEAN/i.test(t)) { notes.push('⚠️ RM Clean'); return ' '; }
     if (/^\+\s*lourd/i.test(t)) { notes.push(t.replace(/^\+\s*/, '+ ')); return ' '; }
+    // `(RM C&J)` : la référence du % (lot 6 de #521).
+    const rm = t.match(/^(?:du\s+)?RM\s+(.+)$/i);
+    if (rm && !rmRef) { rmRef = rm[1].trim(); return ' '; }
     if (t) notes.push(t);
     return ' ';
   }).replace(/\s+/g, ' ').trim();
@@ -75,6 +79,9 @@ export function parseStrengthLine(rawLine: string, opts: StrengthParseOptions): 
   let loadRaw: string | null = null;
   const at = line.match(/\s*@\s*(.+)$/);
   if (at) { loadRaw = at[1].trim(); line = line.slice(0, at.index).trim(); }
+  // `@80% RM Back Squat`, `@80% du RM Back Squat`
+  const atRm = loadRaw?.match(/^(\d+(?:[.,]\d+)?(?:\s*(?:-|à)\s*\d+(?:[.,]\d+)?)?)\s*%\s*(?:du\s+)?RM\s+(.+)$/i);
+  if (atRm && !rmRef) { loadRaw = `${atRm[1]}%`; rmRef = atRm[2].trim(); }
   const rpeSuffix = line.match(/\s+RPE\s*(\d+(?:[.,]\d+)?(?:\s*[/-]\s*\d+)?)$/i);
   if (rpeSuffix) { rpe = rpeSuffix[1].replace(/\s+/g, ''); line = line.slice(0, rpeSuffix.index).trim(); }
 
@@ -108,20 +115,36 @@ export function parseStrengthLine(rawLine: string, opts: StrengthParseOptions): 
 
   const load = interpretLoad(loadRaw);
   if (load.rpe) rpe = load.rpe;
-  if (load.note) notes.unshift(load.note);
+  const res = exercise ? resolveMovementName(exercise, opts.synonyms) : { name: '', resolved: false };
+
+  // % du RM d'un autre mouvement : charge libre, jamais un %1RM du mouvement lui-même.
+  // Le mouvement lui-même (`Back Squat @75% (RM Back Squat)`) garde sa charge structurée.
+  let rm: { rm_ref: string; rm_pct: string } | null = null;
+  let percent = load.percent;
+  const range = load.note?.match(/^(\d+)-(\d+)%$/);
+  if (rmRef) {
+    // Résolu par le catalogue et les synonymes du profil ; sinon tel qu'écrit.
+    const resolvedRef = resolveMovementName(rmRef, opts.synonyms);
+    const ref = resolvedRef.resolved ? resolvedRef.name : rmRef;
+    const pct = percent != null ? String(percent) : range ? `${range[1]}-${range[2]}` : null;
+    if (ref.toLowerCase() === res.name.toLowerCase()) { /* décision 2 : rien de plus */ }
+    else if (pct) { rm = { rm_ref: ref, rm_pct: pct }; percent = null; }
+    else notes.push(`RM ${rmRef}`);
+  }
+  if (load.note && !(rm && range)) notes.unshift(load.note);
 
   const chargeNote = notes.length ? Array.from(new Set(notes)).join(' ') : null;
-  const res = exercise ? resolveMovementName(exercise, opts.synonyms) : { name: '', resolved: false };
 
   return {
     exercise: res.name,
     resolved: res.resolved,
     sets,
     reps,
-    percent: load.percent,
+    percent,
     rpe,
     charge_note: chargeNote,
     tempo: tempoRes.tempo,
     rest: restRes.restNote,
+    ...(rm ?? {}),
   };
 }

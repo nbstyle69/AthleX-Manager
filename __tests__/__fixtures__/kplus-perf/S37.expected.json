@@ -754,11 +754,13 @@
           "resolved": true,
           "sets": 5,
           "reps": 2,
-          "percent": 70,
+          "percent": null,
           "rpe": null,
-          "charge_note": "RM Snatch départ du rack",
+          "charge_note": "départ du rack",
           "tempo": null,
-          "rest": null
+          "rest": null,
+          "rm_ref": "Squat Snatch",
+          "rm_pct": "70"
         },
         {
           "exercise": "Tirage bras d'arrache",
@@ -767,9 +769,11 @@
           "reps": 6,
           "percent": null,
           "rpe": null,
-          "charge_note": "25-30% High hang Snatch No hip RM SNATCH",
+          "charge_note": "High hang Snatch No hip",
           "tempo": null,
-          "rest": null
+          "rest": null,
+          "rm_ref": "Squat Snatch",
+          "rm_pct": "25-30"
         },
         {
           "exercise": "Tall Clean",

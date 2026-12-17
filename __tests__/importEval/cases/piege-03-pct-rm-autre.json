@@ -14,7 +14,6 @@
       "text": "DELOAD\nvendredi\n🎯 HALTERO\n- 5X2 Push Press @75% (RM C&J)\n- 3X8 Front Rack Lunges @40% (RM Front)"
     }
   ],
-  "lectures": "Charge libre qui nomme le RM de référence, ou %1RM du mouvement avec la référence en notes.",
   "expected": [
     {
       "time_cap_seconds": null,
@@ -31,29 +30,8 @@
       "leaderboard_enabled": false,
       "score_type": "weight",
       "description": [
-        "Push Press — 5 × 2 — charge 75 % RM Clean & Jerk",
-        "Front Rack Lunges — 3 × 8 — charge 40 % RM Front Squat"
-      ]
-    }
-  ],
-  "expected_alternatif": [
-    {
-      "time_cap_seconds": null,
-      "rounds": null,
-      "emom_interval_minutes": null,
-      "tabata_work_seconds": null,
-      "tabata_rest_seconds": null,
-      "text_mode": "lines",
-      "notes": "Push Press : 75 % du RM Clean & Jerk\nFront Rack Lunges : 40 % du RM Front Squat",
-      "scheduled_date": "2027-01-08",
-      "block_name": "skill-haltero",
-      "wod_type": "strength",
-      "title": "HALTERO — Push Press & Front Rack Lunges",
-      "leaderboard_enabled": false,
-      "score_type": "weight",
-      "description": [
-        "Push Press — 5 × 2 @ 75 %1RM",
-        "Front Rack Lunges — 3 × 8 @ 40 %1RM"
+        "Push Press — 5 × 2 — charge 75 % du RM Clean & Jerk",
+        "Front Rack Lunges — 3 × 8 — charge 40 % du RM Front"
       ]
     }
   ]

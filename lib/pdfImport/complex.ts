@@ -58,8 +58,16 @@ export function buildComplex(
   let pctText: string | null = percent != null ? `${percent} %` : null;
   let refRaw: string | null = null;
   let loadKg: number | null = null;
+  /** La référence vient d'un « RM X » : elle nomme toujours un mouvement, même hors catalogue. */
+  let refIsRm = false;
   const cn = st.charge_note?.trim() || null;
-  if (percent != null) refRaw = cn;
+  if (st.rm_ref && st.rm_pct) {
+    // `@70% (RM X)` (lot 6) : le parseur de force a lu la référence ; `X` déjà résolu.
+    pctText = `${st.rm_pct} %`;
+    refRaw = st.rm_ref;
+    refIsRm = true;
+    if (/^\d+(?:[.,]\d+)?$/.test(st.rm_pct)) percent = parseFloat(st.rm_pct.replace(',', '.'));
+  } else if (percent != null) refRaw = cn;
   else if (cn) {
     const kg = cn.match(/^(\d+(?:[.,]\d+)?)\s*kg$/i);
     const pct = cn.match(/^(\d+(?:[.,]\d+)?(?:\s*-\s*\d+(?:[.,]\d+)?)?)\s*%\s*(.*)$/);
@@ -72,13 +80,16 @@ export function buildComplex(
   }
   let refName: string | null = null;
   let refOutside = false;
+  let loadNote: string | null = null;
   if (refRaw) {
-    const wanted = resolveMovementName(stripRm(refRaw), opts.synonyms).name.toLowerCase();
-    const hit = movements.find(m => m.name.toLowerCase() === wanted);
+    const res = resolveMovementName(stripRm(refRaw), opts.synonyms);
+    const hit = movements.find(m => m.name.toLowerCase() === res.name.toLowerCase());
     if (hit && percent != null && !/-/.test(pctText ?? '')) refName = hit.name;
+    // Décision 3 (lot 6) : un mouvement nommé hors du complexe → charge libre, ni note ni badge.
+    else if (!hit && (refIsRm || res.resolved)) loadNote = `${pctText} du RM ${res.resolved ? res.name : stripRm(refRaw)}`;
     else refOutside = !hit;
   }
-  const unrefLoad = refName || !pctText ? null : refRaw ? `${pctText} ${refRaw.replace(/^\((.*)\)$/, '$1')}` : pctText;
+  const unrefLoad = refName || loadNote || !pctText ? null : refRaw ? `${pctText} ${refRaw.replace(/^\((.*)\)$/, '$1')}` : pctText;
   return {
     exercise: COMPLEX_NAME,
     resolved: true,
@@ -89,7 +100,7 @@ export function buildComplex(
     charge_note: null,
     tempo: st.tempo,
     rest: st.rest,
-    complex: { movements, refName, loadKg, unrefLoad, refOutside, note },
+    complex: { movements, refName, loadKg, unrefLoad, refOutside, note, ...(loadNote ? { loadNote } : {}) },
   };
 }
 

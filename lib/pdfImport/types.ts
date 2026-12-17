@@ -80,6 +80,13 @@ export interface ParsedStrength {
   rest: string | null;
   /** Complexe (lot 5 de #521) : `exercise` vaut « Complexe », `sets` × `reps` ceux du complexe entier. */
   complex?: ParsedComplex;
+  /**
+   * % du RM d'un AUTRE mouvement (`@75% (RM C&J)`, lot 6 de #521) : nom de la
+   * référence (catalogue, sinon tel qu'écrit) ; `percent` reste alors `null`.
+   */
+  rm_ref?: string;
+  /** Le % tel qu'écrit, fourchette comprise : `75`, `70-75`. */
+  rm_pct?: string;
 }
 
 export interface ParsedComplex {
@@ -92,6 +99,8 @@ export interface ParsedComplex {
   unrefLoad: string | null;
   /** La référence écrite nomme un mouvement hors du complexe. */
   refOutside: boolean;
+  /** Charge libre de l'éditeur : `70 % du RM Clean & Jerk` (référence hors du complexe, lot 6). */
+  loadNote?: string;
   /** Consigne d'exécution (`Barre lâchée (DROP) après le premier Hang Power Clean`). */
   note: string | null;
 }

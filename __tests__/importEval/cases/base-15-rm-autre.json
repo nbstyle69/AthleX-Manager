@@ -1,0 +1,41 @@
+{
+  "id": "base-15-rm-autre",
+  "ce_que_le_cas_teste": "% du RM d'un autre mouvement en charge libre « N % du RM <Nom> » (lot 6) : référence résolue, fourchette, mouvement lui-même (charge structurée), référence non résolue gardée telle qu'écrite.",
+  "piege": null,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nmardi\n🎯 HALTERO\n- 5X2 Push Press @75% (RM C&J)\n- 4X3 Front Rack Lunges @70-75% (RM Front Squat)\n- 5X3 Back Squat @80% (RM Back Squat)\n- 3X5 Strict Press @60% (RM Presse Démo)"
+    }
+  ],
+  "expected": [
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-05",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "HALTERO — Push Press & Front Rack Lunges & Back Squat",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": [
+        "Push Press — 5 × 2 — charge 75 % du RM Clean & Jerk",
+        "Front Rack Lunges — 4 × 3 — charge 70-75 % du RM Front Squat",
+        "Back Squat — 5 × 3 @ 80 %1RM",
+        "Strict Press — 3 × 5 — charge 60 % du RM Presse Démo"
+      ],
+      "a_verifier": false
+    }
+  ]
+}
