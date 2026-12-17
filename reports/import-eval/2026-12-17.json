@@ -1,31 +1,31 @@
 {
   "date": "2026-12-17",
   "indicateurs": {
-    "seances": 37,
-    "pct_pretes": 56.8,
-    "pct_pretes_hors_C": 56.8,
-    "lignes": 68,
-    "pct_canoniques": 97.1,
-    "pct_structurees": 1.5,
-    "pct_brutes": 1.5,
-    "lignes_notes": 9,
+    "seances": 40,
+    "pct_pretes": 62.5,
+    "pct_pretes_hors_C": 62.5,
+    "lignes": 72,
+    "pct_canoniques": 97.2,
+    "pct_structurees": 1.4,
+    "pct_brutes": 1.4,
+    "lignes_notes": 8,
     "pct_score_type": 100,
     "pct_text_mode": 100,
     "pct_a_verifier": 100,
     "exactitude": {
       "block_name": 100,
-      "wod_type": 97.3,
-      "title": 83.8,
+      "wod_type": 97.5,
+      "title": 85,
       "time_cap_seconds": 100,
       "rounds": 100,
       "emom_interval_minutes": 100,
-      "tabata_work_seconds": 97.3,
-      "tabata_rest_seconds": 97.3,
+      "tabata_work_seconds": 97.5,
+      "tabata_rest_seconds": 97.5,
       "leaderboard_enabled": 100,
-      "score_type": 97.3,
+      "score_type": 97.5,
       "text_mode": 100,
-      "description": 78.4,
-      "notes": 73
+      "description": 80,
+      "notes": 75
     },
     "manquantes": 0,
     "inventees": 0,
@@ -50,7 +50,11 @@
     "base-14-complexe-reference/1",
     "base-14-complexe-reference/2",
     "base-15-rm-autre/1",
+    "base-16-fourchettes/1",
+    "base-16-fourchettes/2",
     "piege-03-pct-rm-autre/1",
+    "piege-04-fourchettes/1",
+    "piege-04-fourchettes/2",
     "piege-10-titre-typo/1",
     "piege-11-generic/1"
   ],
@@ -1180,6 +1184,156 @@
       "missing": []
     },
     {
+      "id": "base-16-fourchettes",
+      "piege": null,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "base-16-fourchettes/1",
+          "caseId": "base-16-fourchettes",
+          "piege": null,
+          "date": "2027-01-05",
+          "page": 2,
+          "lines": [
+            {
+              "line": "Back Squat — 5 × 3 @ 85 %1RM — charge 75-85 %",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Back Squat — 5 × 3 @ 85 %1RM — charge 75-85 %",
+              "horsCatalogue": false
+            },
+            {
+              "line": "Front Squat — 4 × 3 @ 90 %1RM — charge 80-90 %",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Front Squat — 4 × 3 @ 90 %1RM — charge 80-90 %",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": true,
+            "text_mode": true
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": true,
+            "text_mode": true,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 2,
+            "total": 2,
+            "first": null
+          },
+          "ready": true,
+          "readyButC": true,
+          "flag": true
+        },
+        {
+          "id": "base-16-fourchettes/2",
+          "caseId": "base-16-fourchettes",
+          "piege": null,
+          "date": "2027-01-07",
+          "page": 3,
+          "lines": [
+            {
+              "line": "Ring Muscle-ups — 6 × 25 % du max — charge 20-25 % du max",
+              "kind": "gymnastique",
+              "verdict": "canonique",
+              "rewritten": "Ring Muscle-ups — 6 × 25 % du max — charge 20-25 % du max",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": true,
+            "text_mode": true
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": true,
+            "text_mode": true,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 1,
+            "total": 1,
+            "first": null
+          },
+          "ready": true,
+          "readyButC": true,
+          "flag": true
+        },
+        {
+          "id": "base-16-fourchettes/3",
+          "caseId": "base-16-fourchettes",
+          "piege": null,
+          "date": "2027-01-08",
+          "page": 4,
+          "lines": [
+            {
+              "line": "Power Clean — 4 × 2 @ 80 %1RM — charge RPE 8",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Power Clean — 4 × 2 @ 80 %1RM — charge RPE 8",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 1,
+          "columns": {
+            "score_type": true,
+            "text_mode": true
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": true,
+            "text_mode": true,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 1,
+            "total": 1,
+            "first": null
+          },
+          "ready": false,
+          "readyButC": false,
+          "flag": true
+        }
+      ],
+      "missing": []
+    },
+    {
       "id": "piege-01-charge-relative",
       "piege": 1,
       "profileOk": true,
@@ -1522,15 +1676,15 @@
           "page": 2,
           "lines": [
             {
-              "line": "Squat Snatch — 4 × 2 @ 85 %1RM",
+              "line": "Squat Snatch — 4 × 2 @ 85 %1RM — charge 75-85 %",
               "kind": "musculation",
               "verdict": "canonique",
-              "rewritten": "Squat Snatch — 4 × 2 @ 85 %1RM",
+              "rewritten": "Squat Snatch — 4 × 2 @ 85 %1RM — charge 75-85 %",
               "horsCatalogue": false
             }
           ],
           "orderOk": true,
-          "notesLines": 1,
+          "notesLines": 0,
           "columns": {
             "score_type": true,
             "text_mode": true
@@ -1555,8 +1709,8 @@
             "total": 1,
             "first": null
           },
-          "ready": false,
-          "readyButC": false,
+          "ready": true,
+          "readyButC": true,
           "flag": null
         },
         {
@@ -1567,15 +1721,15 @@
           "page": 2,
           "lines": [
             {
-              "line": "Back Squat — 3 × 3 @ 90 %1RM",
+              "line": "Back Squat — 3 × 3 @ 90 %1RM — charge 80-90 %",
               "kind": "musculation",
               "verdict": "canonique",
-              "rewritten": "Back Squat — 3 × 3 @ 90 %1RM",
+              "rewritten": "Back Squat — 3 × 3 @ 90 %1RM — charge 80-90 %",
               "horsCatalogue": false
             }
           ],
           "orderOk": true,
-          "notesLines": 1,
+          "notesLines": 0,
           "columns": {
             "score_type": true,
             "text_mode": true
@@ -1600,8 +1754,8 @@
             "total": 1,
             "first": null
           },
-          "ready": false,
-          "readyButC": false,
+          "ready": true,
+          "readyButC": true,
           "flag": null
         }
       ],

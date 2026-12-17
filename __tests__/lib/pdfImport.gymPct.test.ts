@@ -96,10 +96,10 @@ describe('gymnastique « NxM @ P % » (section de force) : les reps écrites gag
     expect(out.gymNotes).toEqual(['Toes-to-Bar : 35 % du max']);
     expect(out.chargeNotes).toEqual([]);
   });
-  it('fourchette → ligne sans charge, fourchette en % du max dans les notes', () => {
+  it('fourchette → reps gardées, fourchette en charge libre « % du max », plus dans les notes (lot 7)', () => {
     const out = serializeImportStrength([parseStrengthLine('- 3X8 RMU @30-40%', opts)!]);
-    expect(out.lines).toEqual(['Ring Muscle-ups — 3 × 8']);
-    expect(out.gymNotes).toEqual(['Ring Muscle-ups : 30-40 % du max']);
+    expect(out.lines).toEqual(['Ring Muscle-ups — 3 × 8 — charge 30-40 % du max']);
+    expect(out.gymNotes).toEqual([]);
   });
   it('les notes du WOD portent « <Mvt> : P % du max »', () => {
     const entry = { ...gymDay("BMU (technique)\nEMOM 7' :\n- 20% BMU")[0], musculation: [parseStrengthLine('- 6X5 Toes-to-Bar @35%', opts)!] };

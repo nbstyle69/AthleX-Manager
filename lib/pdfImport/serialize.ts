@@ -14,7 +14,11 @@ import { serializeMovementRow, type MovementRow } from '@/lib/wodMovementRows';
  * la musculation « nom d'abord » via `serializeStrength` — jamais modifié ici.
  *
  * Règles arrêtées (réponse reco, décision C) :
- * - fourchette `85-90%` → charge structurée = borne haute, fourchette en notes ;
+ * - fourchette `85-90%` → charge structurée = borne haute, et la fourchette en
+ *   charge libre sur la même ligne (`Back Squat — 5 × 3 @ 90 %1RM — charge 85-90 %`,
+ *   lot 7 de #521) ; en gymnastique `Mvt — S × 25 % du max — charge 20-25 % du max`.
+ *   Une ligne qui porte déjà une charge libre (RPE…) ou d'autres notes avec sa
+ *   fourchette garde l'ancien chemin : borne haute, fourchette en notes ;
  * - RM du jour / charge relative → pas de ligne structurée, ligne complète en
  *   notes sous `Musculation (non structurée) :`, carte orange ;
  * - RPE (décision de Nab, option A) : `Mvt — S × R — charge RPE N`, la
@@ -236,6 +240,10 @@ export function serializeImportStrength(items: ParsedStrength[]): StrengthSerial
       }
     }
     const pctOfMax = gym && s.reps == null && s.percent != null ? s.percent : null;
+    // Fourchette seule (sans RPE ni autre note) : charge libre sur la ligne, plus de ligne de notes (lot 7).
+    const rangeNote = range && !s.rpe && s.charge_note!.replace(range[0], '').replace(/[\s·]+/g, '') === ''
+      ? `${range[1]}-${range[2]} %${gym ? ' du max' : ''}`
+      : null;
     const structurable = s.sets != null && (s.reps != null || pctOfMax != null) && s.exercise
       && (pctOfMax != null || !!s.rpe || s.percent != null || range != null || !s.charge_note || setsNote);
     if (!structurable) { out.unstructured.push(describeStrength(s)); continue; }
@@ -249,10 +257,12 @@ export function serializeImportStrength(items: ParsedStrength[]): StrengthSerial
       tempo: s.tempo,
       ...(pctOfMax != null ? { pctOfMax } : {}),
       ...(!gym && s.rpe ? { loadNote: `RPE ${s.rpe}` } : {}),
+      ...(rangeNote ? { loadNote: rangeNote } : {}),
     };
     const line = serializeStrength(entry);
     if (!line) { out.unstructured.push(describeStrength(s)); continue; }
     out.lines.push(line);
+    if (rangeNote) continue;
     if (gym) {
       if (pctOfMax == null && s.percent != null) out.gymNotes.push(`${s.exercise} : ${s.percent} % du max`);
       if (s.rpe) out.gymNotes.push(`${s.exercise} : RPE ${s.rpe}`);
