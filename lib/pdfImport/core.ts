@@ -7,7 +7,7 @@ import { detectFormat, timecapOf, type FormatDetection } from './formats';
 import { looksLikeMovementLine, loneSexedCharges, parseMovementLine, resolveMovementName } from './movements';
 import { isWeightedMovement } from '@/lib/movements';
 import { parseStrengthLine } from './strength';
-import { serializeImportStrength } from './serialize';
+import { serializeImportStrength, splitFemaleReps } from './serialize';
 import { gymPrLabel } from '@/lib/gymMovements';
 import { applyTypoFixes, normKey, normalizeQuotes, removeArtefacts, secondsToTimecap, stripEmojis, toLines } from './text';
 
@@ -395,6 +395,7 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
   const options: string[] = [];
   const paragraphs: string[] = [];
   let chargeAmbiguous = false;
+  const femaleReps: string[] = [];
   let lastExercise = '';
   let subTitle = draft.subTitle ?? '';
 
@@ -521,7 +522,12 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
       }
       const mv = parseMovementLine(line, { chargeOrder: profile.chargeOrder, synonyms: profile.synonyms, typoFixes: profile.typoFixes });
       if (mv) {
-        if (mv.chargeAmbiguous) chargeAmbiguous = true;
+        if (mv.chargeAmbiguous || mv.quantityAmbiguous) chargeAmbiguous = true;
+        const split = splitFemaleReps(mv.movement);
+        if (split) {
+          mv.movement = split.movement;
+          if (split.note) femaleReps.push(split.note);
+        }
         if (minuteNote) mv.movement.note = mv.movement.note ? `${minuteNote} · ${mv.movement.note}` : minuteNote;
         const gym = gymPercentStrength(mv.movement, gymSets(minuteNote, setsHeader, format, workLines));
         if (gym) { musculation.push(gym); continue; }
@@ -562,6 +568,8 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
   if (warmup.length) notes.push(formatWarmup(warmup));
   if (levelLines.length && profile.levelMarkers) notes.push(formatLevelLines(levelLines, profile.levelMarkers));
   if (format.rests.length) notes.push(`Repos : ${format.rests.join(', ')}`);
+  // Une note par mouvement concerné, recalculée à chaque analyse (jamais cumulée).
+  if (femaleReps.length) notes.push(uniq(femaleReps).join('\n'));
   if (paragraphs.length) notes.push(uniq(paragraphs).join('\n'));
   if (options.length) notes.push(uniq(options).join('\n'));
   if (block === null) notes.push(`Section « ${normalizeSectionTitle(section.title)} » : block non reconnu, à choisir.`);

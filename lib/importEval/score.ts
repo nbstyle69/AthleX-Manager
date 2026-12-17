@@ -38,6 +38,11 @@ export interface ExpectedWod {
   /** Lignes exactes que l'éditeur écrirait, dans son ordre. */
   description: string[];
   notes: string | null;
+  /**
+   * Carte signalée « à vérifier » dans la preview (ordre H/F ambigu). Facultatif :
+   * absent, le signalement n'est pas contrôlé (lot 4 de #521).
+   */
+  a_verifier?: boolean;
 }
 
 export interface EvalCase {
@@ -240,12 +245,13 @@ export function scoreSession(
   const cOk = columns.score_type && columns.text_mode;
   const dOk = !!d && Object.values(d).every(Boolean);
   const dButC = !!d && D_COLUMNS.every(k => d[k] || k === 'score_type' || k === 'text_mode');
+  const flagOk = exp?.a_verifier === undefined || exp.a_verifier === entry.warnings.includes('charge-order-ambiguous');
   return {
     id, caseId: c.id, piege: c.piege, date: row.scheduled_date, page: row.source_page,
     lines, orderOk, notesLines: notesLines(entry), columns, d,
     descriptionDiff: exp ? compareDescription(exp.description, descriptionLines(row.description)) : null,
-    ready: aOk && bOk && cOk && dOk,
-    readyButC: aOk && bOk && dButC,
+    ready: aOk && bOk && cOk && dOk && flagOk,
+    readyButC: aOk && bOk && dButC && flagOk,
   };
 }
 
