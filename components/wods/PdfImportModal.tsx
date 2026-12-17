@@ -61,6 +61,7 @@ const WARNING_LABEL: Record<ImportWarning, string> = {
   'level-scale-missing': 'Barème manquant',
   'enum-fallback': 'Format → Custom',
   'charge-order-ambiguous': 'Ordre H/F ambigu',
+  'complex-reference-missing': '% du complexe sans mouvement de référence',
   'strength-unstructured': 'Muscu non structurée',
   'generic-profile': 'Source générique',
 };

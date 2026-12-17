@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { serializeStrength, type StrengthEntry } from '@/lib/strengthBlock';
+import { COMPLEX_NAME, serializeStrength, type StrengthEntry } from '@/lib/strengthBlock';
 import type { ImportEntry, ParsedMovement, ParsedStrength } from './types';
 import { timecapToSeconds } from './text';
 import { gymPrLabel } from '@/lib/gymMovements';
@@ -150,6 +150,34 @@ export interface StrengthSerialization {
   unstructured: string[];
   /** Gymnastique : % du max et consignes (`Toes-to-Bar : 35 % du max`), une ligne chacune. */
   gymNotes: string[];
+  /** Complexe dont la charge ne nomme aucun de ses mouvements : `Complexe : 70 % (mouvement de référence non précisé)`. */
+  complexNotes: string[];
+  /** Consignes d'exécution d'un complexe (DROP), hors charges. */
+  complexInfo: string[];
+}
+
+/**
+ * Complexe écrit par l'éditeur (lot 5 de #521) : charge structurée seulement
+ * quand elle nomme un mouvement du complexe (ou en kg) ; sinon le complexe sans
+ * charge, et la charge telle qu'écrite dans les notes.
+ */
+function complexEntry(s: ParsedStrength, c: NonNullable<ParsedStrength['complex']>): StrengthEntry {
+  const pct = c.refName != null && s.percent != null ? s.percent : null;
+  return {
+    name: COMPLEX_NAME,
+    sets: s.sets ?? 1,
+    reps: s.reps ?? 1,
+    load: pct ?? c.loadKg,
+    unit: pct != null ? '%1RM' : 'kg',
+    restSec: restToSeconds(s.rest),
+    tempo: s.tempo,
+    complex: { movements: c.movements, refName: pct != null ? c.refName : null },
+  };
+}
+
+export function complexLoadNote(c: NonNullable<ParsedStrength['complex']>): string | null {
+  if (!c.unrefLoad) return null;
+  return `Complexe : ${c.unrefLoad} (mouvement de référence ${c.refOutside ? 'hors du complexe' : 'non précisé'})`;
 }
 
 function describeStrength(s: ParsedStrength): string {
@@ -174,8 +202,15 @@ function restToSeconds(rest: string | null): number | null {
 }
 
 export function serializeImportStrength(items: ParsedStrength[]): StrengthSerialization {
-  const out: StrengthSerialization = { lines: [], chargeNotes: [], unstructured: [], gymNotes: [] };
+  const out: StrengthSerialization = { lines: [], chargeNotes: [], unstructured: [], gymNotes: [], complexNotes: [], complexInfo: [] };
   for (const s of items) {
+    if (s.complex) {
+      out.lines.push(serializeStrength(complexEntry(s, s.complex)));
+      const note = complexLoadNote(s.complex);
+      if (note) out.complexNotes.push(note);
+      if (s.complex.note) out.complexInfo.push(s.complex.note);
+      continue;
+    }
     const gym = gymPrLabel(s.exercise) != null;
     const range = s.charge_note?.match(/(\d+)-(\d+)%/);
     const setsNote = !!s.charge_note && /^\d+ à \d+ séries$/.test(s.charge_note);
@@ -247,6 +282,7 @@ export function entryToBoxWod(
   if (entry.notes_coach.trim()) notes.push(entry.notes_coach.trim());
   if (strength.chargeNotes.length) notes.push(`Charges : ${strength.chargeNotes.join(' ; ')}`);
   if (strength.gymNotes.length) notes.push(strength.gymNotes.join('\n'));
+  if (strength.complexInfo.length || strength.complexNotes.length) notes.push([...strength.complexInfo, ...strength.complexNotes].join('\n'));
   if (strength.unstructured.length) notes.push(`Musculation (non structurée) :\n${strength.unstructured.map(l => `- ${l}`).join('\n')}`);
 
   return {

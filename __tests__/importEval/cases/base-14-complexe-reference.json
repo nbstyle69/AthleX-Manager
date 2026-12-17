@@ -1,0 +1,61 @@
+{
+  "id": "base-14-complexe-reference",
+  "ce_que_le_cas_teste": "Complexe dont le % nomme un de ses mouvements (charge structurée), et complexe dont le % nomme un mouvement hors du complexe (sans charge, référence en notes, carte à vérifier) (lot 5).",
+  "piege": null,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nmardi\n🎯 HALTERO\n- 5X1 1 Clean Pull + 1 Power Clean @70% (RM Power Clean)"
+    },
+    {
+      "index": 3,
+      "text": "DELOAD\njeudi\n🎯 HALTERO\n- 4X1 1 Power Clean + 1 Push Jerk @70% (RM Clean & Jerk)"
+    }
+  ],
+  "expected": [
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-05",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "HALTERO — Complexe",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": [
+        "Complexe — 1 Clean Pull + 1 Power Clean — 5 × 1 @ 70 %1RM Power Clean"
+      ],
+      "a_verifier": false
+    },
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Complexe : 70 % RM Clean & Jerk (mouvement de référence hors du complexe)",
+      "scheduled_date": "2027-01-07",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "HALTERO — Complexe",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": [
+        "Complexe — 1 Power Clean + 1 Push Jerk — 4 × 1"
+      ],
+      "a_verifier": true
+    }
+  ]
+}

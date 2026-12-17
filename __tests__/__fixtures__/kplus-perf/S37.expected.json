@@ -350,48 +350,40 @@
       "movements": [],
       "musculation": [
         {
-          "exercise": "Power Clean",
+          "exercise": "Complexe",
           "resolved": true,
           "sets": 1,
           "reps": 1,
           "percent": 50,
           "rpe": null,
-          "charge_note": "complexe · RM JERK",
+          "charge_note": null,
           "tempo": null,
-          "rest": null
-        },
-        {
-          "exercise": "Push Press",
-          "resolved": true,
-          "sets": 1,
-          "reps": 1,
-          "percent": 50,
-          "rpe": null,
-          "charge_note": "complexe · RM JERK",
-          "tempo": null,
-          "rest": null
-        },
-        {
-          "exercise": "Power Jerk",
-          "resolved": true,
-          "sets": 1,
-          "reps": 1,
-          "percent": 50,
-          "rpe": null,
-          "charge_note": "complexe · RM JERK",
-          "tempo": null,
-          "rest": null
-        },
-        {
-          "exercise": "Split Jerk",
-          "resolved": true,
-          "sets": 1,
-          "reps": 1,
-          "percent": 50,
-          "rpe": null,
-          "charge_note": "complexe · RM JERK",
-          "tempo": null,
-          "rest": null
+          "rest": null,
+          "complex": {
+            "movements": [
+              {
+                "reps": 1,
+                "name": "Power Clean"
+              },
+              {
+                "reps": 1,
+                "name": "Push Press"
+              },
+              {
+                "reps": 1,
+                "name": "Power Jerk"
+              },
+              {
+                "reps": 1,
+                "name": "Split Jerk"
+              }
+            ],
+            "refName": "Split Jerk",
+            "loadKg": null,
+            "unrefLoad": null,
+            "refOutside": false,
+            "note": null
+          }
         }
       ],
       "timecap": "06:00",

@@ -7,6 +7,7 @@ import { detectFormat, timecapOf, type FormatDetection } from './formats';
 import { looksLikeMovementLine, loneSexedCharges, parseMovementLine, resolveMovementName } from './movements';
 import { isWeightedMovement } from '@/lib/movements';
 import { parseStrengthLine } from './strength';
+import { buildComplex, complexDefinitions, COMPLEX_USE_RE, parseInlineComplex } from './complex';
 import { serializeImportStrength, splitFemaleReps } from './serialize';
 import { gymPrLabel } from '@/lib/gymMovements';
 import { applyTypoFixes, normKey, normalizeQuotes, removeArtefacts, secondsToTimecap, stripEmojis, toLines } from './text';
@@ -422,11 +423,22 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
     });
   }
 
+  // Complexes (lot 5) : `Complexe = …`, renvois `*` / `**` rattachés à leur usage `S×R Complexe*`.
+  const complexOpts = { synonyms: profile.synonyms, typoFixes: profile.typoFixes, defaultSets: format.rounds ?? 1 };
+  const usedMarks = new Set(allLines.flatMap((l, i) => {
+    const u = i === rmIdx ? null : normalizeQuotes(l).match(COMPLEX_USE_RE);
+    return u ? [u[3]] : [];
+  }));
+  const complexDefs = new Map([...complexDefinitions(allLines, profile.synonyms)]
+    .filter(([mark, d]) => usedMarks.has(mark) && d.idx !== rmIdx && d.idx !== footIdx));
+  const defLines = new Set([...complexDefs.values()].map(d => d.idx));
+  let complexRefMissing = false;
+
   const explicitLevel = section.levelLines ?? [];
   const workLines = lines.filter(l => looksLikeMovementLine(l) && !SETS_HEADER_RE.test(l) && !REST_LINE_RE.test(normalizeQuotes(l))).length;
   let setsHeader: number | null = null;
   for (const [idx, raw] of allLines.entries()) {
-    if (idx === rmIdx || idx === footIdx) continue;
+    if (idx === rmIdx || idx === footIdx || defLines.has(idx)) continue;
     let line = normalizeQuotes(raw).trim();
     if (!line) continue;
     const header = line.match(SETS_HEADER_RE);
@@ -443,6 +455,17 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
     // Complexe `1 Power Clean + 1 Push Press + 1 Power Jerk @50% (RM JERK)` : une ligne force
     // par mouvement, `(complexe)` sur chacune ; une seule ligne non structurée si la charge
     // n'est pas représentable en %1RM.
+    const use = line.match(COMPLEX_USE_RE);
+    const def = use ? complexDefs.get(use[3]) : undefined;
+    const cx = use && def
+      ? buildComplex(def.moves, parseInt(use[1], 10), parseInt(use[2], 10), use[4].trim(), null, complexOpts)
+      : parseInlineComplex(line, complexOpts);
+    if (cx) {
+      musculation.push(cx);
+      if (cx.complex?.unrefLoad) complexRefMissing = true;
+      continue;
+    }
+    // Formes que l'éditeur ne sait pas écrire (RPE, charge libre) : ancien chemin.
     const complex = splitComplexLine(line);
     if (complex) {
       const parts = complex.parts.map(p => parseStrengthLine(`${p}${complex.tail}`, { synonyms: profile.synonyms, typoFixes: profile.typoFixes, defaultSets: format.rounds ?? 1 }));
@@ -548,6 +571,7 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
   if (movements.some(m => !m.resolved) || musculation.some(m => !m.resolved)) warnings.add('movement-unresolved');
   if (movements.some(m => m.reps === 'selon niveau') && levelLines.length === 0) warnings.add('level-scale-missing');
   if (chargeAmbiguous) warnings.add('charge-order-ambiguous');
+  if (complexRefMissing) warnings.add('complex-reference-missing');
   if (serializeImportStrength(musculation).unstructured.length > 0) warnings.add('strength-unstructured');
   if (profile.slug === 'generic') warnings.add('generic-profile');
   if (/\b(TC|time\s*cap|cap\s+à)\b/i.test(bodyText) && format.timecapSec == null) warnings.add('timecap-unparsed');

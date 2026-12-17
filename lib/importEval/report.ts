@@ -65,6 +65,7 @@ export function indicatorsTable(ind: Indicators, withD = true): string {
     ['text_mode = lines', p(ind.pct_text_mode)],
   );
   if (withD) {
+    rows.push(['Signalement « à vérifier » conforme (a_verifier)', p(ind.pct_a_verifier)]);
     rows.push(['Séances manquantes', String(ind.manquantes)], ['Séances inventées', String(ind.inventees)],
       ['Cas au mauvais profil', String(ind.profil_faux)]);
     for (const c of D_COLUMNS) rows.push([`Exactitude ${c}`, p(ind.exactitude[c])]);

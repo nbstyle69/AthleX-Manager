@@ -1,30 +1,31 @@
 {
   "date": "2026-12-17",
   "indicateurs": {
-    "seances": 34,
+    "seances": 36,
     "pct_pretes": 50,
     "pct_pretes_hors_C": 50,
-    "lignes": 62,
-    "pct_canoniques": 96.8,
+    "lignes": 64,
+    "pct_canoniques": 96.9,
     "pct_structurees": 1.6,
     "pct_brutes": 1.6,
-    "lignes_notes": 9,
+    "lignes_notes": 12,
     "pct_score_type": 100,
     "pct_text_mode": 100,
+    "pct_a_verifier": 100,
     "exactitude": {
       "block_name": 100,
-      "wod_type": 97.1,
-      "title": 76.5,
+      "wod_type": 97.2,
+      "title": 83.3,
       "time_cap_seconds": 100,
       "rounds": 100,
       "emom_interval_minutes": 100,
-      "tabata_work_seconds": 97.1,
-      "tabata_rest_seconds": 97.1,
+      "tabata_work_seconds": 97.2,
+      "tabata_rest_seconds": 97.2,
       "leaderboard_enabled": 100,
-      "score_type": 97.1,
+      "score_type": 97.2,
       "text_mode": 100,
-      "description": 67.6,
-      "notes": 58.8
+      "description": 77.8,
+      "notes": 69.4
     },
     "manquantes": 0,
     "inventees": 0,
@@ -46,6 +47,7 @@
     "base-11-charges-seules/2",
     "base-12-reps-sexe/1",
     "base-13-quantites-sans-symbole/1",
+    "base-14-complexe-reference/1",
     "piege-10-titre-typo/1",
     "piege-11-generic/1"
   ],
@@ -111,7 +113,8 @@
             "first": null
           },
           "ready": true,
-          "readyButC": true
+          "readyButC": true,
+          "flag": null
         }
       ],
       "missing": []
@@ -177,7 +180,8 @@
             "first": null
           },
           "ready": true,
-          "readyButC": true
+          "readyButC": true,
+          "flag": null
         }
       ],
       "missing": []
@@ -229,7 +233,8 @@
             "first": null
           },
           "ready": true,
-          "readyButC": true
+          "readyButC": true,
+          "flag": null
         }
       ],
       "missing": []
@@ -288,7 +293,8 @@
             "first": null
           },
           "ready": true,
-          "readyButC": true
+          "readyButC": true,
+          "flag": null
         }
       ],
       "missing": []
@@ -347,7 +353,8 @@
             "first": null
           },
           "ready": true,
-          "readyButC": true
+          "readyButC": true,
+          "flag": null
         }
       ],
       "missing": []
@@ -394,7 +401,8 @@
             }
           },
           "ready": false,
-          "readyButC": false
+          "readyButC": false,
+          "flag": null
         }
       ],
       "missing": []
@@ -453,7 +461,8 @@
             "first": null
           },
           "ready": true,
-          "readyButC": true
+          "readyButC": true,
+          "flag": null
         }
       ],
       "missing": []
@@ -519,7 +528,8 @@
             "first": null
           },
           "ready": true,
-          "readyButC": true
+          "readyButC": true,
+          "flag": null
         }
       ],
       "missing": []
@@ -578,7 +588,8 @@
             "first": null
           },
           "ready": true,
-          "readyButC": true
+          "readyButC": true,
+          "flag": null
         }
       ],
       "missing": []
@@ -630,7 +641,8 @@
             "first": null
           },
           "ready": true,
-          "readyButC": true
+          "readyButC": true,
+          "flag": null
         },
         {
           "id": "base-10-plusieurs-blocs/2",
@@ -674,7 +686,8 @@
             "first": null
           },
           "ready": true,
-          "readyButC": true
+          "readyButC": true,
+          "flag": null
         },
         {
           "id": "base-10-plusieurs-blocs/3",
@@ -732,7 +745,8 @@
             "first": null
           },
           "ready": true,
-          "readyButC": true
+          "readyButC": true,
+          "flag": null
         }
       ],
       "missing": []
@@ -798,7 +812,8 @@
             "first": null
           },
           "ready": true,
-          "readyButC": true
+          "readyButC": true,
+          "flag": null
         },
         {
           "id": "base-11-charges-seules/2",
@@ -849,7 +864,8 @@
             "first": null
           },
           "ready": true,
-          "readyButC": true
+          "readyButC": true,
+          "flag": null
         }
       ],
       "missing": []
@@ -915,7 +931,8 @@
             "first": null
           },
           "ready": true,
-          "readyButC": true
+          "readyButC": true,
+          "flag": true
         }
       ],
       "missing": []
@@ -981,7 +998,106 @@
             "first": null
           },
           "ready": true,
-          "readyButC": true
+          "readyButC": true,
+          "flag": true
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "base-14-complexe-reference",
+      "piege": null,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "base-14-complexe-reference/1",
+          "caseId": "base-14-complexe-reference",
+          "piege": null,
+          "date": "2027-01-05",
+          "page": 2,
+          "lines": [
+            {
+              "line": "Complexe — 1 Clean Pull + 1 Power Clean — 5 × 1 @ 70 %1RM Power Clean",
+              "kind": "complexe",
+              "verdict": "canonique",
+              "rewritten": "Complexe — 1 Clean Pull + 1 Power Clean — 5 × 1 @ 70 %1RM Power Clean",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": true,
+            "text_mode": true
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": true,
+            "text_mode": true,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 1,
+            "total": 1,
+            "first": null
+          },
+          "ready": true,
+          "readyButC": true,
+          "flag": true
+        },
+        {
+          "id": "base-14-complexe-reference/2",
+          "caseId": "base-14-complexe-reference",
+          "piege": null,
+          "date": "2027-01-07",
+          "page": 3,
+          "lines": [
+            {
+              "line": "Complexe — 1 Power Clean + 1 Push Jerk — 4 × 1",
+              "kind": "complexe",
+              "verdict": "canonique",
+              "rewritten": "Complexe — 1 Power Clean + 1 Push Jerk — 4 × 1",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 1,
+          "columns": {
+            "score_type": true,
+            "text_mode": true
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": true,
+            "text_mode": true,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 1,
+            "total": 1,
+            "first": null
+          },
+          "ready": false,
+          "readyButC": false,
+          "flag": true
         }
       ],
       "missing": []
@@ -1036,7 +1152,8 @@
             }
           },
           "ready": false,
-          "readyButC": false
+          "readyButC": false,
+          "flag": null
         },
         {
           "id": "piege-01-charge-relative/2",
@@ -1083,7 +1200,8 @@
             }
           },
           "ready": false,
-          "readyButC": false
+          "readyButC": false,
+          "flag": null
         }
       ],
       "missing": []
@@ -1101,15 +1219,15 @@
           "page": 2,
           "lines": [
             {
-              "line": "Hang Power Clean /DROP/ 1 Hang Power Clean + 1 Front Squat — 4 × 1 @ 70 %1RM",
-              "kind": "musculation",
+              "line": "Complexe — 1 Hang Power Clean + 1 Hang Power Clean + 1 Front Squat — 4 × 1",
+              "kind": "complexe",
               "verdict": "canonique",
-              "rewritten": "Hang Power Clean /DROP/ 1 Hang Power Clean + 1 Front Squat — 4 × 1 @ 70 %1RM",
+              "rewritten": "Complexe — 1 Hang Power Clean + 1 Hang Power Clean + 1 Front Squat — 4 × 1",
               "horsCatalogue": false
             }
           ],
           "orderOk": true,
-          "notesLines": 0,
+          "notesLines": 1,
           "columns": {
             "score_type": true,
             "text_mode": true
@@ -1117,7 +1235,7 @@
           "d": {
             "block_name": true,
             "wod_type": true,
-            "title": false,
+            "title": true,
             "time_cap_seconds": true,
             "rounds": true,
             "emom_interval_minutes": true,
@@ -1126,19 +1244,17 @@
             "leaderboard_enabled": true,
             "score_type": true,
             "text_mode": true,
-            "description": false,
-            "notes": false
+            "description": true,
+            "notes": true
           },
           "descriptionDiff": {
-            "equal": 0,
+            "equal": 1,
             "total": 1,
-            "first": {
-              "expected": "Complexe — 1 Hang Power Clean + 1 Hang Power Clean + 1 Front Squat — 4 × 1 @ 70 %1RM Hang Power Clean",
-              "actual": "Hang Power Clean /DROP/ 1 Hang Power Clean + 1 Front Squat — 4 × 1 @ 70 %1RM"
-            }
+            "first": null
           },
           "ready": false,
-          "readyButC": false
+          "readyButC": false,
+          "flag": true
         }
       ],
       "missing": []
@@ -1156,15 +1272,15 @@
           "page": 2,
           "lines": [
             {
-              "line": "Complexe — 5 × 1 @ 75 %1RM",
-              "kind": "musculation",
+              "line": "Complexe — 1 Clean Pull + 1 Power Clean — 5 × 1",
+              "kind": "complexe",
               "verdict": "canonique",
-              "rewritten": "Complexe — 5 × 1 @ 75 %1RM",
+              "rewritten": "Complexe — 1 Clean Pull + 1 Power Clean — 5 × 1",
               "horsCatalogue": false
             }
           ],
           "orderOk": true,
-          "notesLines": 0,
+          "notesLines": 1,
           "columns": {
             "score_type": true,
             "text_mode": true
@@ -1181,19 +1297,17 @@
             "leaderboard_enabled": true,
             "score_type": true,
             "text_mode": true,
-            "description": false,
-            "notes": false
+            "description": true,
+            "notes": true
           },
           "descriptionDiff": {
-            "equal": 0,
+            "equal": 1,
             "total": 1,
-            "first": {
-              "expected": "Complexe — 1 Clean Pull + 1 Power Clean — 5 × 1 @ 75 %1RM Power Clean",
-              "actual": "Complexe — 5 × 1 @ 75 %1RM"
-            }
+            "first": null
           },
           "ready": false,
-          "readyButC": false
+          "readyButC": false,
+          "flag": true
         }
       ],
       "missing": []
@@ -1211,17 +1325,17 @@
           "page": 2,
           "lines": [
             {
-              "line": "Complexe* — 4 × 1 @ 65 %1RM",
-              "kind": "musculation",
+              "line": "Complexe — 1 Snatch High Pull + 1 Power Snatch — 4 × 1",
+              "kind": "complexe",
               "verdict": "canonique",
-              "rewritten": "Complexe* — 4 × 1 @ 65 %1RM",
+              "rewritten": "Complexe — 1 Snatch High Pull + 1 Power Snatch — 4 × 1",
               "horsCatalogue": false
             },
             {
-              "line": "Complexe** — 3 × 1 @ 70 %1RM",
-              "kind": "musculation",
+              "line": "Complexe — 1 Power Snatch + 1 Overhead Squat — 3 × 1",
+              "kind": "complexe",
               "verdict": "canonique",
-              "rewritten": "Complexe** — 3 × 1 @ 70 %1RM",
+              "rewritten": "Complexe — 1 Power Snatch + 1 Overhead Squat — 3 × 1",
               "horsCatalogue": false
             }
           ],
@@ -1234,7 +1348,7 @@
           "d": {
             "block_name": true,
             "wod_type": true,
-            "title": false,
+            "title": true,
             "time_cap_seconds": true,
             "rounds": true,
             "emom_interval_minutes": true,
@@ -1243,19 +1357,17 @@
             "leaderboard_enabled": true,
             "score_type": true,
             "text_mode": true,
-            "description": false,
-            "notes": false
+            "description": true,
+            "notes": true
           },
           "descriptionDiff": {
-            "equal": 0,
+            "equal": 2,
             "total": 2,
-            "first": {
-              "expected": "Complexe — 1 Snatch High Pull + 1 Power Snatch — 4 × 1 @ 65 %1RM Power Snatch",
-              "actual": "Complexe* — 4 × 1 @ 65 %1RM"
-            }
+            "first": null
           },
           "ready": false,
-          "readyButC": false
+          "readyButC": false,
+          "flag": true
         }
       ],
       "missing": []
@@ -1314,7 +1426,8 @@
             "first": null
           },
           "ready": false,
-          "readyButC": false
+          "readyButC": false,
+          "flag": null
         }
       ],
       "missing": []
@@ -1366,7 +1479,8 @@
             "first": null
           },
           "ready": false,
-          "readyButC": false
+          "readyButC": false,
+          "flag": null
         },
         {
           "id": "piege-04-fourchettes/2",
@@ -1410,7 +1524,8 @@
             "first": null
           },
           "ready": false,
-          "readyButC": false
+          "readyButC": false,
+          "flag": null
         }
       ],
       "missing": []
@@ -1479,7 +1594,8 @@
             }
           },
           "ready": false,
-          "readyButC": false
+          "readyButC": false,
+          "flag": null
         }
       ],
       "missing": []
@@ -1531,7 +1647,8 @@
             "first": null
           },
           "ready": false,
-          "readyButC": false
+          "readyButC": false,
+          "flag": null
         }
       ],
       "missing": []
@@ -1586,7 +1703,8 @@
             }
           },
           "ready": false,
-          "readyButC": false
+          "readyButC": false,
+          "flag": null
         }
       ],
       "missing": []
@@ -1645,7 +1763,8 @@
             "first": null
           },
           "ready": false,
-          "readyButC": false
+          "readyButC": false,
+          "flag": null
         }
       ],
       "missing": []
@@ -1711,7 +1830,8 @@
             "first": null
           },
           "ready": false,
-          "readyButC": false
+          "readyButC": false,
+          "flag": null
         }
       ],
       "missing": []
@@ -1766,7 +1886,8 @@
             }
           },
           "ready": false,
-          "readyButC": false
+          "readyButC": false,
+          "flag": null
         }
       ],
       "missing": []
@@ -1828,7 +1949,8 @@
             }
           },
           "ready": false,
-          "readyButC": false
+          "readyButC": false,
+          "flag": null
         },
         {
           "id": "piege-09-hors-catalogue/2",
@@ -1882,7 +2004,8 @@
             }
           },
           "ready": false,
-          "readyButC": false
+          "readyButC": false,
+          "flag": null
         }
       ],
       "missing": []
@@ -1934,7 +2057,8 @@
             "first": null
           },
           "ready": true,
-          "readyButC": true
+          "readyButC": true,
+          "flag": null
         }
       ],
       "missing": []
@@ -1993,7 +2117,8 @@
             "first": null
           },
           "ready": true,
-          "readyButC": true
+          "readyButC": true,
+          "flag": null
         }
       ],
       "missing": []

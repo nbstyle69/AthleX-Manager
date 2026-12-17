@@ -23,7 +23,7 @@
       "tabata_work_seconds": null,
       "tabata_rest_seconds": null,
       "text_mode": "lines",
-      "notes": "Barre lâchée (DROP) après le premier Hang Power Clean",
+      "notes": "Barre lâchée (DROP) après le premier Hang Power Clean\nComplexe : 70 % (mouvement de référence non précisé)",
       "scheduled_date": "2027-01-05",
       "block_name": "skill-haltero",
       "wod_type": "strength",
@@ -31,8 +31,9 @@
       "leaderboard_enabled": false,
       "score_type": "weight",
       "description": [
-        "Complexe — 1 Hang Power Clean + 1 Hang Power Clean + 1 Front Squat — 4 × 1 @ 70 %1RM Hang Power Clean"
-      ]
+        "Complexe — 1 Hang Power Clean + 1 Hang Power Clean + 1 Front Squat — 4 × 1"
+      ],
+      "a_verifier": true
     }
   ],
   "expected_alternatif": [
@@ -43,7 +44,7 @@
       "tabata_work_seconds": null,
       "tabata_rest_seconds": null,
       "text_mode": "lines",
-      "notes": "Barre lâchée (DROP) après le premier Hang Power Clean",
+      "notes": "Barre lâchée (DROP) après le premier Hang Power Clean\nComplexe : 70 % (mouvement de référence non précisé)",
       "scheduled_date": "2027-01-05",
       "block_name": "skill-haltero",
       "wod_type": "strength",
@@ -51,8 +52,9 @@
       "leaderboard_enabled": false,
       "score_type": "weight",
       "description": [
-        "Complexe — 2 Hang Power Clean + 1 Front Squat — 4 × 1 @ 70 %1RM Hang Power Clean"
-      ]
+        "Complexe — 2 Hang Power Clean + 1 Front Squat — 4 × 1"
+      ],
+      "a_verifier": true
     }
   ]
 }
