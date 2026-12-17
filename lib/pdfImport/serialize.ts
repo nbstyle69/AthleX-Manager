@@ -5,6 +5,7 @@ import { timecapToSeconds } from './text';
 import { gymPrLabel } from '@/lib/gymMovements';
 import { proposedScoreType, type ScoreType } from '@/lib/wodScoreType';
 import { isCardioMovement } from '@/lib/movements';
+import { countOf } from '@/lib/plural';
 import { serializeMovementRow, type MovementRow } from '@/lib/wodMovementRows';
 
 /**
@@ -100,6 +101,20 @@ export function parsedToMovementRow(m: ParsedMovement): MovementRow | null {
   const weightKg = h ? kgOf(h) : null;
   const weightKgWomen = f && kgOf(f) !== weightKg ? kgOf(f) : null;
   return { reps: men, repsWomen: women, unit, name: m.name, weightKg, weightKgWomen };
+}
+
+/**
+ * Reps ♀ d'un mouvement hors cardio (`♀ 2 RMU / ♂ 3 RMU`) : l'éditeur n'en a
+ * pas le champ. La ligne garde les reps ♂ et la note coach porte les reps ♀
+ * (« Ring Muscle-ups : ♀ 2 reps », lot 4 de #521). Rend le mouvement à
+ * écrire et la note, `null` quand il n'y a rien à séparer.
+ */
+export function splitFemaleReps(m: ParsedMovement): { movement: ParsedMovement; note: string | null } | null {
+  if (!m.reps_h || !m.reps_f || !/^\d+$/.test(m.reps_h) || !/^\d+$/.test(m.reps_f)) return null;
+  if (m.reps?.trim() !== m.reps_h || isCardioMovement(m.name)) return null;
+  const women = parseInt(m.reps_f, 10);
+  const note = m.reps_f === m.reps_h ? null : `${m.name} : ♀ ${countOf(women, 'rep', 'reps')}`;
+  return { movement: { ...m, reps: m.reps_h, reps_h: null, reps_f: null }, note };
 }
 
 /** Une ligne de metcon : `21 Thruster (43/30 kg)` — jamais de `@` (crédit de badges). */

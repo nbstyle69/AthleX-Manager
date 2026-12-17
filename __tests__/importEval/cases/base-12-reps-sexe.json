@@ -1,0 +1,39 @@
+{
+  "id": "base-12-reps-sexe",
+  "ce_que_le_cas_teste": "Reps ♀/♂ par symbole : hors cardio, la ligne garde les reps ♂ et la note porte les reps ♀ ; un cardio reste en quantités ♂/♀ sans note (lot 4).",
+  "piege": null,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nmardi\n🎯 METCON\nAMRAP 12'\n- ♀ 2 RMU / ♂ 3 RMU\n- ♂ 10 / ♀ 8 Toes to Bar\n- ♀ 12 / ♂ 15 cal Row"
+    }
+  ],
+  "expected": [
+    {
+      "time_cap_seconds": 720,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Ring Muscle-ups : ♀ 2 reps\nToes-to-Bar : ♀ 8 reps",
+      "scheduled_date": "2027-01-05",
+      "block_name": "wod",
+      "wod_type": "amrap",
+      "title": "METCON — Ring Muscle-ups & Toes-to-Bar & Row (AMRAP 12')",
+      "leaderboard_enabled": true,
+      "score_type": "rounds_reps",
+      "description": [
+        "3 Ring Muscle-ups",
+        "10 Toes-to-Bar",
+        "15/12 cal Row"
+      ]
+    }
+  ]
+}

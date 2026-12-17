@@ -24,6 +24,8 @@ export interface MovementParse {
   movement: ParsedMovement;
   /** `chargeOrder = unknown` et deux charges → la plus lourde = H, à vérifier. */
   chargeAmbiguous: boolean;
+  /** `15/12 cal Row` sans symbole : la plus grande quantité = H, à vérifier (lot 4 de #521). */
+  quantityAmbiguous: boolean;
 }
 
 let indexedFrom: CatalogMovement[] | null = null;
@@ -197,6 +199,7 @@ export function parseMovementLine(rawLine: string, opts: MovementParseOptions): 
   let charge: string | null = null;
   let reps_h: string | null = null;
   let reps_f: string | null = null;
+  let quantityAmbiguous = false;
 
   // `12 Deadlifts ♀60kg / ♂90kg` : charges par symbole, lues avant les reps par sexe.
   const sexedCharge = sexedCharges(line);
@@ -266,6 +269,17 @@ export function parseMovementLine(rawLine: string, opts: MovementParseOptions): 
     name = m[4];
   }
   // reps(/side)(unit) name  (`8/bras Tirage`, `8/8 Single leg`, `20-30"/côté Plank`, `500m Ski`, `40 Cal Row`)
+  else if ((m = line.match(/^(\d+(?:\s*(?:-|à)\s*\d+)?)\s*(m|km|cal|"|')?\s*(?:\/\s*(c[oô]t[ée]|bras|jambe|\d+))?\s*(m|km|cal|"|')?\s+(.+)$/i))
+    && /^\d+$/.test(m[1]) && /^\d+$/.test(m[3] ?? '') && /^(?:m|cal)$/i.test(m[2] ?? m[4] ?? '')) {
+    // `15/12 cal Row`, `400/500 m Run` sans symbole : la plus grande quantité à ♂,
+    // la plus petite à ♀ ; signalée à vérifier si elles diffèrent (lot 4 de #521).
+    const unit = (m[2] ?? m[4] as string).toLowerCase();
+    const a = parseInt(m[1], 10), b = parseInt(m[3] as string, 10);
+    const hi = Math.max(a, b), lo = Math.min(a, b);
+    reps = `${hi} ${unit}`;
+    name = m[5];
+    if (hi !== lo) { reps_h = String(hi); reps_f = String(lo); quantityAmbiguous = true; }
+  }
   else if ((m = line.match(/^(\d+(?:\s*(?:-|à)\s*\d+)?)\s*(m|km|cal|"|')?\s*(?:\/\s*(c[oô]t[ée]|bras|jambe|\d+))?\s*(m|km|cal|"|')?\s+(.+)$/i))) {
     // On garde la forme lue (`8/bras`, `20-30"/côté`, `12m`, `40 Cal`) : elle est
     // relue telle quelle par le coach en preview.
@@ -331,5 +345,6 @@ export function parseMovementLine(rawLine: string, opts: MovementParseOptions): 
       note: notes.length ? Array.from(new Set(notes)).join(' · ') : null,
     },
     chargeAmbiguous: ambiguous,
+    quantityAmbiguous,
   };
 }
