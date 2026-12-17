@@ -120,12 +120,14 @@ E2MOM X5
 - 15 à 25' Mobilité
 ` }];
 
-  it('complexe A + B + C → une ligne force par mouvement, (complexe), aucun nom composé résolu', () => {
+  it('complexe A + B + C → un complexe de l’éditeur ; RM JERK hors du complexe → sans charge, note, signalé (lot 5)', () => {
     const r = parseDocument(pages, kplusPerf, '2026-09-07');
     const skill = r.entries.find(e => e.title.includes('JERK SKILL'))!;
     expect(skill.movements).toEqual([]);
-    expect(skill.musculation.map(s => s.exercise)).toEqual(['Power Clean', 'Push Press', 'Power Jerk']);
-    expect(skill.musculation.every(s => s.percent === 50 && s.charge_note === 'complexe · RM JERK')).toBe(true);
+    expect(serializeImportStrength(skill.musculation).lines).toEqual(['Complexe — 1 Power Clean + 1 Push Press + 1 Power Jerk — 1 × 1']);
+    expect(serializeImportStrength(skill.musculation).complexNotes)
+      .toEqual(['Complexe : 50 % RM JERK (mouvement de référence hors du complexe)']);
+    expect(skill.warnings).toContain('complex-reference-missing');
     expect(r.unresolved_movements.some(n => n.includes('+'))).toBe(false);
   });
   it('1 RM sur le complexe* → musculation non structurée avec le renvoi, renvoi absent des notes', () => {

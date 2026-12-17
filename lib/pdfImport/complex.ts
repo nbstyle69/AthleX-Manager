@@ -1,0 +1,137 @@
+import { COMPLEX_NAME } from '@/lib/strengthBlock';
+import { resolveMovementName } from './movements';
+import { parseStrengthLine } from './strength';
+import { normalizeQuotes } from './text';
+import type { ParsedStrength } from './types';
+
+/**
+ * Complexes du PDF lus pour l'éditeur (lot 5 de nbstyle69/AthleX-Manager#521) :
+ * une seule ligne `Complexe — 1 A + 1 B — S × R [@ N %1RM A]`, écrite ensuite
+ * par `serializeStrength`. Le mouvement de référence d'un % n'est jamais choisi
+ * par le code : seulement celui que la charge nomme, s'il fait partie du
+ * complexe. Sinon le complexe part sans charge, la charge telle qu'écrite en
+ * notes, carte signalée (`complex-reference-missing`).
+ * Toute forme non reconnue rend `null` : l'appelant garde l'ancien chemin.
+ */
+
+export interface ComplexOptions {
+  synonyms: Record<string, string>;
+  typoFixes: Record<string, string>;
+  /** Séries d'un complexe écrit sans `S×R` (rounds du format). */
+  defaultSets: number | null;
+}
+
+export type ComplexMoves = { reps: number; name: string }[];
+
+/** `1 Clean Pull + 1 Power Clean` → mouvements résolus ; `null` si une part n'a pas ses reps. */
+export function complexMoves(text: string, synonyms: Record<string, string>): ComplexMoves | null {
+  const parts = text.split(/\s*\+\s*/).map(p => p.trim()).filter(Boolean);
+  if (parts.length < 2) return null;
+  const out: ComplexMoves = [];
+  for (const p of parts) {
+    const m = p.match(/^(\d+)\s+(\p{L}.*)$/u);
+    if (!m || parseInt(m[1], 10) < 1) return null;
+    out.push({ reps: parseInt(m[1], 10), name: resolveMovementName(m[2].trim(), synonyms).name });
+  }
+  return out;
+}
+
+/** Tête (mouvements) et fin (charge, repos, tempo) d'une ligne de complexe. */
+function cutTail(body: string): [string, string] {
+  const cut = body.search(/\s*(?:@|\(|RPE\s*\d)/i);
+  return cut >= 0 ? [body.slice(0, cut).trim(), body.slice(cut).trim()] : [body.trim(), ''];
+}
+
+const stripRm = (s: string) => s.replace(/^\((.*)\)$/, '$1').replace(/^(?:du\s+)?RM\s+/i, '').trim();
+
+/**
+ * Le complexe `movements`, `sets` × `reps`, avec la fin de ligne `tail`
+ * (`@70%`, `@75% (RM Power Clean)`, `@60kg`, repos, tempo). `null` pour une
+ * charge que l'éditeur ne sait pas écrire (RPE, charge libre).
+ */
+export function buildComplex(
+  movements: ComplexMoves, sets: number, reps: number, tail: string, note: string | null, opts: ComplexOptions,
+): ParsedStrength | null {
+  const st = parseStrengthLine(`- ${sets}X${reps} ${COMPLEX_NAME} ${tail}`, { ...opts, defaultSets: null });
+  if (!st || st.rpe) return null;
+  let percent = st.percent;
+  let pctText: string | null = percent != null ? `${percent} %` : null;
+  let refRaw: string | null = null;
+  let loadKg: number | null = null;
+  const cn = st.charge_note?.trim() || null;
+  if (percent != null) refRaw = cn;
+  else if (cn) {
+    const kg = cn.match(/^(\d+(?:[.,]\d+)?)\s*kg$/i);
+    const pct = cn.match(/^(\d+(?:[.,]\d+)?(?:\s*-\s*\d+(?:[.,]\d+)?)?)\s*%\s*(.*)$/);
+    if (kg) loadKg = parseFloat(kg[1].replace(',', '.'));
+    else if (pct) {
+      pctText = `${pct[1].replace(/\s+/g, '')} %`;
+      refRaw = pct[2].trim() || null;
+      if (/^\d+(?:[.,]\d+)?$/.test(pct[1])) percent = parseFloat(pct[1].replace(',', '.'));
+    } else return null;
+  }
+  let refName: string | null = null;
+  let refOutside = false;
+  if (refRaw) {
+    const wanted = resolveMovementName(stripRm(refRaw), opts.synonyms).name.toLowerCase();
+    const hit = movements.find(m => m.name.toLowerCase() === wanted);
+    if (hit && percent != null && !/-/.test(pctText ?? '')) refName = hit.name;
+    else refOutside = !hit;
+  }
+  const unrefLoad = refName || !pctText ? null : refRaw ? `${pctText} ${refRaw.replace(/^\((.*)\)$/, '$1')}` : pctText;
+  return {
+    exercise: COMPLEX_NAME,
+    resolved: true,
+    sets,
+    reps,
+    percent: refName ? percent : null,
+    rpe: null,
+    charge_note: null,
+    tempo: st.tempo,
+    rest: st.rest,
+    complex: { movements, refName, loadKg, unrefLoad, refOutside, note },
+  };
+}
+
+/**
+ * Complexe écrit en ligne : `[S×R] 1 A + 1 B [@…]`, ou `S×R A /DROP/ 1 A + 1 B`
+ * (le premier mouvement lâché puis repris : écrit deux fois, DROP en note).
+ */
+export function parseInlineComplex(raw: string, opts: ComplexOptions): ParsedStrength | null {
+  // `*` n'est pas une puce ici : c'est la marque d'un renvoi (`*1 A + 1 B`).
+  const body = normalizeQuotes(raw).replace(/^\s*[-•·]\s*/, '').trim();
+  const sr = body.match(/^(\d+)\s*[xX×]\s*(\d+)\s+(.+)$/);
+  const sets = sr ? parseInt(sr[1], 10) : opts.defaultSets ?? 1;
+  const reps = sr ? parseInt(sr[2], 10) : 1;
+  const [head, tail] = cutTail(sr ? sr[3] : body);
+  const drop = head.match(/^(\p{L}[^/]*?)\s*\/\s*DROP\s*\/\s*(.+)$/iu);
+  const first = drop ? resolveMovementName(drop[1].trim(), opts.synonyms).name : null;
+  const rest = complexMoves(drop ? drop[2] : head, opts.synonyms);
+  if (!rest) return null;
+  const movements = first ? [{ reps: 1, name: first }, ...rest] : rest;
+  const note = first
+    ? `Barre lâchée (DROP) après le ${rest.some(m => m.name === first) ? 'premier ' : ''}${first}`
+    : null;
+  return buildComplex(movements, sets, reps, tail, note, opts);
+}
+
+/** `- 5X1 Complexe** @70%` : séries × reps, marque du renvoi (`''`, `*`, `**`), fin de ligne. */
+export const COMPLEX_USE_RE = /^\s*[-•·]?\s*(\d+)\s*[xX×]\s*(\d+)\s+Complexe\s*(\**)\s*(.*)$/i;
+
+/**
+ * Définitions de complexe d'une séance : `Complexe = 1 A + 1 B` (marque `''`),
+ * `Complexe* : …`, ou renvoi `*1 A + 1 B` / `**1 A + 1 B` en bas de section.
+ * Rend, par marque, les mouvements et l'indice de la ligne.
+ */
+export function complexDefinitions(lines: string[], synonyms: Record<string, string>): Map<string, { moves: ComplexMoves; idx: number }> {
+  const defs = new Map<string, { moves: ComplexMoves; idx: number }>();
+  lines.forEach((raw, idx) => {
+    const line = normalizeQuotes(raw).trim();
+    const m = line.match(/^[-•·]?\s*Complexe\s*(\**)\s*[=:]\s*(.+)$/i) ?? line.match(/^(\*+)\s*(\d+\s+\p{L}.*)$/u);
+    if (!m) return;
+    const [head, tail] = cutTail(m[2]);
+    const moves = tail ? null : complexMoves(head, synonyms);
+    if (moves && !defs.has(m[1])) defs.set(m[1], { moves, idx });
+  });
+  return defs;
+}

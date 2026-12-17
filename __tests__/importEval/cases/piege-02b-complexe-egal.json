@@ -22,7 +22,7 @@
       "tabata_work_seconds": null,
       "tabata_rest_seconds": null,
       "text_mode": "lines",
-      "notes": null,
+      "notes": "Complexe : 75 % (mouvement de référence non précisé)",
       "scheduled_date": "2027-01-06",
       "block_name": "skill-haltero",
       "wod_type": "strength",
@@ -30,8 +30,9 @@
       "leaderboard_enabled": false,
       "score_type": "weight",
       "description": [
-        "Complexe — 1 Clean Pull + 1 Power Clean — 5 × 1 @ 75 %1RM Power Clean"
-      ]
+        "Complexe — 1 Clean Pull + 1 Power Clean — 5 × 1"
+      ],
+      "a_verifier": true
     }
   ]
 }

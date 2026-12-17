@@ -172,6 +172,11 @@ describe('Séance prête sans Modifier', () => {
     expect(scoreSession('cas/1', c, flagged, row(), expected({ a_verifier: true }))).toMatchObject({ ready: true });
     expect(scoreSession('cas/1', c, flagged, row(), expected())).toMatchObject({ ready: true });
   });
+  it('a_verifier reconnaît tout motif « à vérifier » : complexe sans référence compris (lot 5)', () => {
+    const cx = { ...entry(), warnings: ['complex-reference-missing' as const] };
+    expect(scoreSession('cas/1', c, cx, row(), expected({ a_verifier: true }))).toMatchObject({ ready: true });
+    expect(scoreSession('cas/1', c, cx, row(), expected({ a_verifier: false }))).toMatchObject({ ready: false });
+  });
   it('sans score_type ni text_mode : pas prête, mais prête hors C', () => {
     expect(scoreSession('cas/1', c, entry(), row({ score_type: undefined }), expected({ score_type: undefined as never })))
       .toMatchObject({ ready: false, readyButC: true });
