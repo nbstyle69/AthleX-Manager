@@ -248,7 +248,7 @@ export const lostKind = (t: string): LostKind => (/^\d+$/.test(t) ? 'nombre' : t
 export interface LostLine { line: number; missing: string[] }
 
 /** Même mot écrit autrement par la sortie (`2' REST` → « Repos : 2' »). */
-const EQUIVALENT: Record<string, string> = { rest: 'repos', serie: 'max' };
+const EQUIVALENT: Record<string, string> = { rest: 'repos', serie: 'max', each: 'entre', impaires: 'impairs', paires: 'pairs' };
 
 type ConservedRow = Pick<ImportedRow, 'title' | 'description' | 'notes' | 'time_cap_seconds' | 'rounds'
   | 'emom_interval_minutes' | 'tabata_work_seconds' | 'tabata_rest_seconds'>;
@@ -298,8 +298,8 @@ export function lostText(entry: ImportEntry, row: ConservedRow): LostLine[] {
   const synonyms = profileBySlug(entry.source_profile)?.synonyms ?? {};
   const lost: LostLine[] = [];
   (entry.source_lines ?? []).forEach((raw, i) => {
-    // `2) SNATCH PULL` : le numéro de sous-bloc est une marque de mise en forme.
-    const toks = conservationTokens(raw.replace(/^\s*[-•·*]?\s*\d{1,2}\s*[).]\s+/, ''));
+    // `2) SNATCH PULL`, `INT 3 : Row` : numéro de sous-bloc ou d'intervalle, marque de mise en forme.
+    const toks = conservationTokens(raw.replace(/^\s*[-•·*]?\s*(?:\d{1,2}\s*[).]|INT\s*\d{1,2}\s*:)\s+/i, ''));
     const kept = toks.map(t => !meaningful(t) || take(out, t));
     for (let a = 0; a < toks.length; a++) {
       for (let b = Math.min(toks.length, a + 4); b > a; b--) {

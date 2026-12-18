@@ -51,17 +51,19 @@ function fmtMin(sec: number): string {
   return s === 0 ? `${m} min` : `${m}'${String(s).padStart(2, '0')}`;
 }
 
-const REST_RE = /(\d+)(?:'(\d{2})?|")\s*(?:de\s+)?(?:rest|repos)(?:\s+(?:each|entre|between)\s+(rounds?|s[ée]ries?|sets?))?/gi;
+const REST_RE = /(?:(\d+(?:'\d{2}|'|"))\s*(?:à|-)\s*)?(\d+)(?:'(\d{2})?|")\s*(?:de\s+)?(?:rest|repos)(?:\s+(?:each|entre|between)\s+(rounds?|s[ée]ries?|sets?))?/gi;
 
 export function extractRests(text: string): string[] {
   const out: string[] = [];
   for (const m of text.matchAll(REST_RE)) {
-    const dur = m[0].match(/^\d+(?:'(?:\d{2})?|")/)?.[0] ?? m[1];
-    const scope = m[3]?.toLowerCase();
+    const low = m[1];
+    const dur = m[0].slice(m[0].indexOf(m[2], low ? low.length : 0)).match(/^\d+(?:'(?:\d{2})?|")/)?.[0] ?? m[2];
+    const scope = m[4]?.toLowerCase();
+    // Fourchette `1' à 2' Rest Each Rounds` : les deux bornes (lot 9, décision 4).
     const where = scope
-      ? (scope.startsWith('round') ? 'entre rounds' : 'entre séries')
+      ? (scope.startsWith('round') ? (low ? 'entre les rounds' : 'entre rounds') : (low ? 'entre les séries' : 'entre séries'))
       : '';
-    out.push(`${dur}${where ? ` ${where}` : ''}`);
+    out.push(`${low ? `${low} à ` : ''}${dur}${where ? ` ${where}` : ''}`);
   }
   return Array.from(new Set(out));
 }
