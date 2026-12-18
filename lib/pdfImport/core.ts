@@ -8,7 +8,8 @@ import { looksLikeMovementLine, loneSexedCharges, parseMovementLine, resolveMove
 import { isWeightedMovement } from '@/lib/movements';
 import { parseStrengthLine } from './strength';
 import { buildComplex, complexDefinitions, COMPLEX_USE_RE, parseInlineComplex } from './complex';
-import { serializeImportStrength, splitFemaleReps } from './serialize';
+import { parsedToMovementRow, serializeImportStrength, splitFemaleReps } from './serialize';
+import { detectComposite, oddEvenNote, rotationNote } from './composite';
 import { gymPrLabel } from '@/lib/gymMovements';
 import { applyTypoFixes, normKey, normalizeQuotes, removeArtefacts, secondsToTimecap, stripEmojis, toLines } from './text';
 
@@ -385,7 +386,28 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
   const lines = mergeWrappedLines(draft.lines);
   const bodyText = [draft.subTitle ?? '', ...lines].join('\n');
   const format = detectFormat(bodyText);
+  // Formats composés (lot 9) : la structure lue ligne par ligne remplace le format du texte.
+  const composite = detectComposite([...mergeWrappedLines(draft.sharedLines), ...lines]);
+  if (composite?.kind === 'window') {
+    Object.assign(format, {
+      type: 'custom', matched: true, scored: false, timecapSec: composite.windowSec, rounds: null,
+      emomIntervalMin: null, tabataWorkSec: null, tabataRestSec: null, intervalNote: null, rests: [], warnings: [],
+    });
+  } else if (composite?.kind === 'oddeven') {
+    format.rounds = composite.rounds;
+    if (composite.roundSec != null) {
+      Object.assign(format, { type: 'custom', matched: true, scored: false, timecapSec: composite.rounds * composite.roundSec, warnings: [] });
+    }
+  } else if (composite?.kind === 'intervals') {
+    Object.assign(format, {
+      type: 'tabata', matched: true, scored: false, rounds: composite.rounds,
+      tabataWorkSec: composite.workSec, tabataRestSec: composite.restSec,
+      timecapSec: composite.rounds * (composite.workSec + composite.restSec), intervalNote: null, warnings: [],
+    });
+  }
   format.warnings.forEach(w => warnings.add(w));
+  /** Éléments d'une ligne INT que l'éditeur ne porte pas (lbs, CAP…) : « <Mvt> : … » (règle 2 du lot 8). */
+  const intervalNotes: string[] = [];
 
   const temporal = format.matched && format.type != null && format.type !== 'strength';
   const strengthMode = isStrengthEntry(block, section.title, lines, temporal);
@@ -441,7 +463,11 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
   let setsHeader: number | null = null;
   for (const [idx, raw] of allLines.entries()) {
     if (idx === rmIdx || idx === footIdx || defLines.has(idx)) continue;
-    let line = normalizeQuotes(raw).trim();
+    if (composite?.structural.has(idx)) continue;
+    const int = composite?.kind === 'intervals' ? composite.ints.find(i => i.idx === idx) : undefined;
+    // `INT 1 : Row` : un intervalle par mouvement, sans quantité (lue `1`, puis retirée).
+    const intNoQty = !!int && !/^\d/.test(int.text);
+    let line = int ? `- ${intNoQty ? '1 ' : ''}${int.text}` : normalizeQuotes(raw).trim();
     if (!line) continue;
     const header = line.match(SETS_HEADER_RE);
     if (header) setsHeader = parseInt(header[1], 10);
@@ -564,6 +590,21 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
         if (minuteNote) mv.movement.note = mv.movement.note ? `${minuteNote} · ${mv.movement.note}` : minuteNote;
         const gym = gymPercentStrength(mv.movement, gymSets(minuteNote, setsHeader, format, workLines));
         if (gym) { musculation.push(gym); continue; }
+        // La quantité d'un intervalle est sa durée de travail : `30 s Row` (forme de l'éditeur).
+        if (intNoQty && composite?.kind === 'intervals') {
+          // `INT 1 : Cal Row` : l'unité écrite ne tient pas avec la durée sur la ligne → notes.
+          const unitHead = int!.text.match(/^(cal|m)\b/i);
+          if (unitHead) intervalNotes.push(`${mv.movement.name} : ${unitHead[1]}`);
+          mv.movement = { ...mv.movement, reps: `${composite.workSec} s` };
+        }
+        if (int && !parsedToMovementRow(mv.movement)) {
+          // Ligne INT : ce que l'éditeur ne porte pas part en notes, jamais converti (lbs restent des lbs).
+          const m = mv.movement;
+          const h = m.charge_h, f = m.charge_f;
+          if (h || f) intervalNotes.push(`${m.name} : ${h === f || !f ? h : !h ? f : `♂ ${h} / ♀ ${f}`}`);
+          if (m.note) intervalNotes.push(`${m.name} : ${m.note}`);
+          mv.movement = { ...m, charge_h: null, charge_f: null, note: null };
+        }
         movements.push(mv.movement);
         continue;
       }
@@ -575,7 +616,7 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
   }
 
   const empty = movements.length === 0 && musculation.length === 0 && paragraphs.length === 0
-    && advice.length === 0 && warmup.length === 0 && options.length === 0 && !draft.subTitle;
+    && advice.length === 0 && warmup.length === 0 && options.length === 0 && !draft.subTitle && !composite;
   if (empty) return null;
 
   if (movements.some(m => !m.resolved) || musculation.some(m => !m.resolved)) warnings.add('movement-unresolved');
@@ -597,6 +638,9 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
   const notes: string[] = [];
   if (draft.alternativeWith) notes.push(`Au choix avec ${normalizeSectionTitle(draft.alternativeWith)}`);
   if (section.preamble?.length && order === 1) notes.push(mergeWrappedLines(section.preamble).join('\n'));
+  if (composite?.kind === 'window') notes.push(composite.notes.map(n => n.text).join('\n'));
+  if (composite?.kind === 'oddeven') notes.push(composite.groups.map(g => oddEvenNote(g.label, g.idx.map(i => allLines[i]))).join('\n'));
+  if (composite?.kind === 'intervals') notes.push([...rotationNote(composite.ints), ...uniq(intervalNotes)].join('\n'));
   if (advice.length) notes.push(uniq(advice).join('\n'));
   if (format.intervalNote) notes.push(format.intervalNote);
   if (warmup.length) notes.push(formatWarmup(warmup));

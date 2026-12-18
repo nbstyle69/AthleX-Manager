@@ -1,0 +1,137 @@
+{
+  "id": "base-18-formats-composes",
+  "ce_que_le_cas_teste": "Formats composés (lot 9) : fenêtre en deux parties avec repos, fenêtre de course en deux durées, rounds impairs / pairs, intervalles à 4 INT dont un en lbs, fourchette de repos. Valeurs fictives.",
+  "piege": null,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nlundi\n🎯 METCON\nDans une fenêtre de 20' :\nAMRAP 6' :\n- 10 Wall Balls (6/9kg)\n- 8 Burpees\n3' REST\n5 Rounds de 1' ON / 20\" OFF :\n- 12 Cal Row\n- 6 Thrusters (30/43kg)"
+    },
+    {
+      "index": 3,
+      "text": "DELOAD\nmardi\n🎯 RUN\nDans une fenêtre de 18' :\n10' lent\n8' rapide"
+    },
+    {
+      "index": 4,
+      "text": "DELOAD\nmercredi\n🎯 METCON\n8 Rounds de 2' ON :\nRounds impairs :\nAMRAP 2'\n- 8 Hang Power Clean @40/60kg\n- 10 Box Jumps\nRounds pairs :\nAMRAP :\n- 12 Cal Bike\nATTENTION : garder le même rythme sur chaque round"
+    },
+    {
+      "index": 5,
+      "text": "DELOAD\njeudi\n🎯 METCON\n40\" ON / 20\" OFF X 24 Rounds :\nINT 1 : Cal Row\nINT 2 : Dumbbell Snatch (50/35 lbs)\nINT 3 : Air Squats\nINT 4 : Bike (CAP à 12)"
+    },
+    {
+      "index": 6,
+      "text": "DELOAD\nvendredi\n🎯 METCON\n5 Rounds For Time\n- 10 Burpees\n- 15 Air Squats\n1' à 2' Rest Each Rounds"
+    }
+  ],
+  "expected": [
+    {
+      "time_cap_seconds": 1200,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Dans une fenêtre de 20'\nPartie 1 : AMRAP 6'\nRepos 3'\nPartie 2 : 5 Rounds de 1' ON / 20\" OFF",
+      "scheduled_date": "2027-01-04",
+      "block_name": "wod",
+      "wod_type": "custom",
+      "title": "METCON — Wall Balls & Burpees & Row (AMRAP 6')",
+      "leaderboard_enabled": false,
+      "score_type": null,
+      "description": [
+        "10 Wall Balls (9/6 kg)",
+        "8 Burpees",
+        "12 cal Row",
+        "6 Thruster (43/30 kg)"
+      ],
+      "a_verifier": false
+    },
+    {
+      "time_cap_seconds": 1080,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Dans une fenêtre de 18'\n10' lent\n8' rapide",
+      "scheduled_date": "2027-01-05",
+      "block_name": "post-wod",
+      "wod_type": "custom",
+      "title": "RUN",
+      "leaderboard_enabled": false,
+      "score_type": null,
+      "description": [],
+      "a_verifier": false
+    },
+    {
+      "time_cap_seconds": 960,
+      "rounds": 8,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Rounds impairs : AMRAP 2' · 8 Hang Power Clean @40/60kg · 10 Box Jumps\nRounds pairs : AMRAP · 12 Cal Bike\n\nATTENTION : garder le même rythme sur chaque round",
+      "scheduled_date": "2027-01-06",
+      "block_name": "wod",
+      "wod_type": "custom",
+      "title": "METCON — Hang Power Clean & Box Jumps & Bike Erg (AMRAP 2')",
+      "leaderboard_enabled": false,
+      "score_type": null,
+      "description": [
+        "8 Hang Power Clean (60/40 kg)",
+        "10 Box Jumps",
+        "12 cal Bike Erg"
+      ],
+      "a_verifier": false
+    },
+    {
+      "time_cap_seconds": 1440,
+      "rounds": 24,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": 40,
+      "tabata_rest_seconds": 20,
+      "text_mode": "lines",
+      "notes": "Rotation : INT 1 à INT 4, un intervalle par mouvement\nRow : Cal\nDumbbell Snatch : 50/35 lbs\nBike Erg : CAP à 12",
+      "scheduled_date": "2027-01-07",
+      "block_name": "wod",
+      "wod_type": "tabata",
+      "title": "METCON — Row & Dumbbell Snatch & Air Squats",
+      "leaderboard_enabled": false,
+      "score_type": "reps",
+      "description": [
+        "40 s Row",
+        "40 s Dumbbell Snatch",
+        "40 s Air Squats",
+        "40 s Bike Erg"
+      ],
+      "a_verifier": false
+    },
+    {
+      "time_cap_seconds": null,
+      "rounds": 5,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Repos : 1' à 2' entre les rounds",
+      "scheduled_date": "2027-01-08",
+      "block_name": "wod",
+      "wod_type": "for-time",
+      "title": "METCON — Burpees & Air Squats (5 Rounds For Time)",
+      "leaderboard_enabled": true,
+      "score_type": "time",
+      "description": [
+        "10 Burpees",
+        "15 Air Squats"
+      ],
+      "a_verifier": false
+    }
+  ]
+}

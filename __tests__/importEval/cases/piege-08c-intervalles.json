@@ -22,11 +22,11 @@
       "tabata_work_seconds": 30,
       "tabata_rest_seconds": 10,
       "text_mode": "lines",
-      "notes": "Intervalles 1 à 5 en rotation ; INT 5 : repos",
+      "notes": "Rotation : INT 1 à INT 5, un intervalle par mouvement\nINT 5 : repos",
       "scheduled_date": "2027-01-05",
       "block_name": "wod",
       "wod_type": "tabata",
-      "title": "METCON — Intervalles 30\" / 10\" × 40",
+      "title": "METCON — Row & Burpees & KB Swing",
       "leaderboard_enabled": false,
       "score_type": "reps",
       "description": [

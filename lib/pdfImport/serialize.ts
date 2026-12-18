@@ -90,7 +90,8 @@ const kgOf = (s: string) => parseFloat(s.replace(',', '.'));
 export function parsedToMovementRow(m: ParsedMovement): MovementRow | null {
   if (m.note || m.level) return null;
   const reps = m.reps?.trim() ?? '';
-  const q = reps.match(/^(\d+)\s*(m|cal)?$/i);
+  // `30 s` : durée d'un intervalle (lot 9), unité `s` de l'éditeur ; `30"` écrit tel quel reste hors du lot.
+  const q = reps.match(/^(\d+)\s*(m|cal|s)?$/i);
   if (reps && !q) return null;
   const unit = (q?.[2]?.toLowerCase() ?? 'reps') as MovementRow['unit'];
   let men = q ? parseInt(q[1], 10) : null;
