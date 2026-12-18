@@ -14,7 +14,6 @@
       "text": "DELOAD\nlundi\n🎯 FRONT SQUAT\n- 3X3 Front Squat @80%\n- 2X3 Front Squat @-12%\n🎯 DEADLIFT X PAG\n- 3X2 Deadlift @70%\n- 3X2 Deadlift @+2,5/5kg"
     }
   ],
-  "lectures": "« @-12% » : charge libre telle qu'écrite, ou 68 %1RM (80 − 12). « @+2,5/5kg » reste une charge libre dans les deux lectures.",
   "expected": [
     {
       "time_cap_seconds": null,
@@ -32,7 +31,7 @@
       "score_type": "weight",
       "description": [
         "Front Squat — 3 × 3 @ 80 %1RM",
-        "Front Squat — 2 × 3 — charge -12 %"
+        "Front Squat — 2 × 3 — charge −12 % de la charge précédente"
       ]
     },
     {
@@ -51,47 +50,7 @@
       "score_type": "weight",
       "description": [
         "Deadlift — 3 × 2 @ 70 %1RM",
-        "Deadlift — 3 × 2 — charge +5/+2,5 kg"
-      ]
-    }
-  ],
-  "expected_alternatif": [
-    {
-      "time_cap_seconds": null,
-      "rounds": null,
-      "emom_interval_minutes": null,
-      "tabata_work_seconds": null,
-      "tabata_rest_seconds": null,
-      "text_mode": "lines",
-      "notes": null,
-      "scheduled_date": "2027-01-04",
-      "block_name": "skill-haltero",
-      "wod_type": "strength",
-      "title": "FRONT SQUAT — Front Squat",
-      "leaderboard_enabled": false,
-      "score_type": "weight",
-      "description": [
-        "Front Squat — 3 × 3 @ 80 %1RM",
-        "Front Squat — 2 × 3 @ 68 %1RM"
-      ]
-    },
-    {
-      "time_cap_seconds": null,
-      "rounds": null,
-      "emom_interval_minutes": null,
-      "tabata_work_seconds": null,
-      "tabata_rest_seconds": null,
-      "text_mode": "lines",
-      "notes": null,
-      "scheduled_date": "2027-01-04",
-      "block_name": "skill-haltero",
-      "wod_type": "strength",
-      "title": "DEADLIFT X PAG — Deadlift",
-      "leaderboard_enabled": false,
-      "score_type": "weight",
-      "description": [
-        "Deadlift — 3 × 2 @ 70 %1RM",
-        "Deadlift — 3 × 2 — charge +5/+2,5 kg"
+        "Deadlift — 3 × 2 — charge +2,5/5 kg par série"
       ]
     }
   ]

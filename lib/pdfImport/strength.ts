@@ -32,6 +32,25 @@ function parseRest(s: string): { rest: string; restNote: string | null } {
 }
 
 /** Interprète la charge après `@` : pourcentage numérique, RPE, ou note. */
+/** Signe lisible : `-` → `−` (moins typographique), `+` inchangé. */
+const sign = (s: string) => (s === '+' ? '+' : '−');
+const REL_KG = /^([+\-−])\s*(\d+(?:[.,]\d+)?)(?:\s*\/\s*(\d+(?:[.,]\d+)?))?\s*kg(?:\s+(?:par|[àa]\s+chaque)\s+s[ée]ries?)?$/i;
+
+/**
+ * Charge relative à la série précédente (lot 11 de #521), mise en forme lisible et
+ * jamais calculée : `-12%` → `−12 % de la charge précédente`, `+2,5/5kg` →
+ * `+2,5/5 kg par série` (valeurs dans l'ordre écrit), `+5kg par série` →
+ * `+5 kg par série`. `null` pour toute autre forme (comportement actuel).
+ */
+export function relativeLoad(raw: string): string | null {
+  const c = raw.replace(/^de\s+/i, '').trim();
+  const pct = c.match(/^([+\-−])\s*(\d+(?:[.,]\d+)?)\s*%(?:\s+de\s+la\s+charge\s+(?:utilis[ée]e|pr[ée]c[ée]dente))?$/i);
+  if (pct) return `${sign(pct[1])}${pct[2]} % de la charge précédente`;
+  const kg = c.match(REL_KG);
+  if (kg) return `${sign(kg[1])}${kg[2]}${kg[3] ? `/${kg[3]}` : ''} kg par série`;
+  return null;
+}
+
 export function interpretLoad(raw: string | null): { percent: number | null; rpe: string | null; note: string | null } {
   if (!raw) return { percent: null, rpe: null, note: null };
   const c = raw.replace(/^de\s+/i, '').trim();
@@ -75,6 +94,11 @@ export function parseStrengthLine(rawLine: string, opts: StrengthParseOptions): 
   const restRes = parseRest(line);
   line = restRes.rest;
 
+  // `+5kg par série`, `+2,5 kg à chaque série` sans @ : charge relative, pas une partie du nom (lot 11).
+  let relLoad: string | null = null;
+  const relTail = line.match(/\s+([+\-−]\s*\d+(?:[.,]\d+)?(?:\s*\/\s*\d+(?:[.,]\d+)?)?\s*kg\s+(?:par|[àa]\s+chaque)\s+s[ée]ries?)\s*$/i);
+  if (relTail) { relLoad = relativeLoad(relTail[1]); line = line.slice(0, relTail.index).trim(); }
+
   // Charge après @
   let loadRaw: string | null = null;
   const at = line.match(/\s*@\s*(.+)$/);
@@ -82,6 +106,13 @@ export function parseStrengthLine(rawLine: string, opts: StrengthParseOptions): 
   // `@75-80% RPE 8`, `@80% RPE 7` : le RPE collé après la charge est un RPE (lot 8 de #521).
   const rpeInLoad = loadRaw?.match(/^(.+?)\s+RPE\s*(\d+(?:[.,]\d+)?(?:\s*[/-]\s*\d+)?)$/i);
   if (rpeInLoad) { rpe = rpeInLoad[2].replace(/\s+/g, ''); loadRaw = rpeInLoad[1].trim(); }
+  // Charge relative après le @, seule (`@-12%`) ou après une charge de départ écrite (`@70% +5kg par série`).
+  if (loadRaw && !relLoad) {
+    const whole = relativeLoad(loadRaw);
+    const after = loadRaw.match(/^(\d+(?:[.,]\d+)?\s*%)\s+([+\-−].+)$/);
+    if (whole) { relLoad = whole; loadRaw = null; }
+    else if (after && relativeLoad(after[2])) { relLoad = relativeLoad(after[2]); loadRaw = after[1]; }
+  }
   // `@80% RM Back Squat`, `@80% du RM Back Squat`
   const atRm = loadRaw?.match(/^(\d+(?:[.,]\d+)?(?:\s*(?:-|à)\s*\d+(?:[.,]\d+)?)?)\s*%\s*(?:du\s+)?RM\s+(.+)$/i);
   if (atRm && !rmRef) { loadRaw = `${atRm[1]}%`; rmRef = atRm[2].trim(); }
@@ -149,5 +180,6 @@ export function parseStrengthLine(rawLine: string, opts: StrengthParseOptions): 
     tempo: tempoRes.tempo,
     rest: restRes.restNote,
     ...(rm ?? {}),
+    ...(relLoad ? { rel_load: relLoad } : {}),
   };
 }

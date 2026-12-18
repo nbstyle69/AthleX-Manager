@@ -1,0 +1,64 @@
+{
+  "id": "base-20-charges-relatives",
+  "ce_que_le_cas_teste": "Charges relatives à la série précédente en charge libre (lot 11) : % après une série en %, kg ♀/♂ dans l'ordre écrit, kg par série sans @, relative avec RPE, forme non reconnue gardée en notes. Valeurs fictives.",
+  "piege": null,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nmardi\n🎯 HALTERO\n- 4X3 Push Press @75%\n- 2X3 Push Press @-10%\n- 3X5 Hip Thrust @+2,5/5kg\n- 4X4 Split Squat +5kg par série"
+    },
+    {
+      "index": 3,
+      "text": "DELOAD\njeudi\n🎯 HALTERO\n- 3X3 Strict Press @-8% RPE 7\n- 3X6 Good Morning @même charge que S1"
+    }
+  ],
+  "expected": [
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-05",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "HALTERO — Push Press & Hip Thrust & Split Squat",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": [
+        "Push Press — 4 × 3 @ 75 %1RM",
+        "Push Press — 2 × 3 — charge −10 % de la charge précédente",
+        "Hip Thrust — 3 × 5 — charge +2,5/5 kg par série",
+        "Split Squat — 4 × 4 — charge +5 kg par série"
+      ],
+      "a_verifier": false
+    },
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Musculation (non structurée) :\n- 3×6 Good Morning (même charge que S1)",
+      "scheduled_date": "2027-01-07",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "HALTERO — Strict Press & Good Morning",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": [
+        "Strict Press — 3 × 3 — charge −8 % de la charge précédente · RPE 7"
+      ],
+      "a_verifier": false
+    }
+  ]
+}
