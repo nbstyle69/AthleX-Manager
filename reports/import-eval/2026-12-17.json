@@ -1,31 +1,32 @@
 {
   "date": "2026-12-17",
   "indicateurs": {
-    "seances": 40,
-    "pct_pretes": 62.5,
-    "pct_pretes_hors_C": 62.5,
-    "lignes": 72,
-    "pct_canoniques": 97.2,
-    "pct_structurees": 1.4,
-    "pct_brutes": 1.4,
-    "lignes_notes": 8,
+    "seances": 43,
+    "pct_pretes": 65.1,
+    "pct_pretes_hors_C": 65.1,
+    "lignes": 78,
+    "pct_canoniques": 97.4,
+    "pct_structurees": 1.3,
+    "pct_brutes": 1.3,
+    "lignes_notes": 9,
     "pct_score_type": 100,
     "pct_text_mode": 100,
     "pct_a_verifier": 100,
+    "lignes_texte_perdu": 3,
     "exactitude": {
       "block_name": 100,
-      "wod_type": 97.5,
-      "title": 85,
+      "wod_type": 97.7,
+      "title": 86,
       "time_cap_seconds": 100,
       "rounds": 100,
       "emom_interval_minutes": 100,
-      "tabata_work_seconds": 97.5,
-      "tabata_rest_seconds": 97.5,
+      "tabata_work_seconds": 97.7,
+      "tabata_rest_seconds": 97.7,
       "leaderboard_enabled": 100,
-      "score_type": 97.5,
+      "score_type": 97.7,
       "text_mode": 100,
-      "description": 80,
-      "notes": 75
+      "description": 81.4,
+      "notes": 76.7
     },
     "manquantes": 0,
     "inventees": 0,
@@ -52,6 +53,9 @@
     "base-15-rm-autre/1",
     "base-16-fourchettes/1",
     "base-16-fourchettes/2",
+    "base-16-fourchettes/3",
+    "base-17-rien-perdu/2",
+    "base-17-rien-perdu/3",
     "piege-03-pct-rm-autre/1",
     "piege-04-fourchettes/1",
     "piege-04-fourchettes/2",
@@ -121,7 +125,8 @@
           },
           "ready": true,
           "readyButC": true,
-          "flag": null
+          "flag": null,
+          "lost": []
         }
       ],
       "missing": []
@@ -188,7 +193,8 @@
           },
           "ready": true,
           "readyButC": true,
-          "flag": null
+          "flag": null,
+          "lost": []
         }
       ],
       "missing": []
@@ -241,7 +247,8 @@
           },
           "ready": true,
           "readyButC": true,
-          "flag": null
+          "flag": null,
+          "lost": []
         }
       ],
       "missing": []
@@ -301,7 +308,8 @@
           },
           "ready": true,
           "readyButC": true,
-          "flag": null
+          "flag": null,
+          "lost": []
         }
       ],
       "missing": []
@@ -361,7 +369,8 @@
           },
           "ready": true,
           "readyButC": true,
-          "flag": null
+          "flag": null,
+          "lost": []
         }
       ],
       "missing": []
@@ -409,7 +418,8 @@
           },
           "ready": false,
           "readyButC": false,
-          "flag": null
+          "flag": null,
+          "lost": []
         }
       ],
       "missing": []
@@ -469,7 +479,8 @@
           },
           "ready": true,
           "readyButC": true,
-          "flag": null
+          "flag": null,
+          "lost": []
         }
       ],
       "missing": []
@@ -536,7 +547,8 @@
           },
           "ready": true,
           "readyButC": true,
-          "flag": null
+          "flag": null,
+          "lost": []
         }
       ],
       "missing": []
@@ -596,7 +608,8 @@
           },
           "ready": true,
           "readyButC": true,
-          "flag": null
+          "flag": null,
+          "lost": []
         }
       ],
       "missing": []
@@ -649,7 +662,8 @@
           },
           "ready": true,
           "readyButC": true,
-          "flag": null
+          "flag": null,
+          "lost": []
         },
         {
           "id": "base-10-plusieurs-blocs/2",
@@ -694,7 +708,8 @@
           },
           "ready": true,
           "readyButC": true,
-          "flag": null
+          "flag": null,
+          "lost": []
         },
         {
           "id": "base-10-plusieurs-blocs/3",
@@ -753,7 +768,8 @@
           },
           "ready": true,
           "readyButC": true,
-          "flag": null
+          "flag": null,
+          "lost": []
         }
       ],
       "missing": []
@@ -820,7 +836,8 @@
           },
           "ready": true,
           "readyButC": true,
-          "flag": null
+          "flag": null,
+          "lost": []
         },
         {
           "id": "base-11-charges-seules/2",
@@ -872,7 +889,8 @@
           },
           "ready": true,
           "readyButC": true,
-          "flag": null
+          "flag": null,
+          "lost": []
         }
       ],
       "missing": []
@@ -939,7 +957,8 @@
           },
           "ready": true,
           "readyButC": true,
-          "flag": true
+          "flag": true,
+          "lost": []
         }
       ],
       "missing": []
@@ -1006,7 +1025,8 @@
           },
           "ready": true,
           "readyButC": true,
-          "flag": true
+          "flag": true,
+          "lost": []
         }
       ],
       "missing": []
@@ -1059,7 +1079,8 @@
           },
           "ready": true,
           "readyButC": true,
-          "flag": true
+          "flag": true,
+          "lost": []
         },
         {
           "id": "base-14-complexe-reference/2",
@@ -1104,7 +1125,8 @@
           },
           "ready": true,
           "readyButC": true,
-          "flag": true
+          "flag": true,
+          "lost": []
         }
       ],
       "missing": []
@@ -1178,7 +1200,8 @@
           },
           "ready": true,
           "readyButC": true,
-          "flag": true
+          "flag": true,
+          "lost": []
         }
       ],
       "missing": []
@@ -1238,7 +1261,8 @@
           },
           "ready": true,
           "readyButC": true,
-          "flag": true
+          "flag": true,
+          "lost": []
         },
         {
           "id": "base-16-fourchettes/2",
@@ -1283,7 +1307,8 @@
           },
           "ready": true,
           "readyButC": true,
-          "flag": true
+          "flag": true,
+          "lost": []
         },
         {
           "id": "base-16-fourchettes/3",
@@ -1293,15 +1318,15 @@
           "page": 4,
           "lines": [
             {
-              "line": "Power Clean — 4 × 2 @ 80 %1RM — charge RPE 8",
+              "line": "Power Clean — 4 × 2 @ 80 %1RM — charge 75-80 % · RPE 8",
               "kind": "musculation",
               "verdict": "canonique",
-              "rewritten": "Power Clean — 4 × 2 @ 80 %1RM — charge RPE 8",
+              "rewritten": "Power Clean — 4 × 2 @ 80 %1RM — charge 75-80 % · RPE 8",
               "horsCatalogue": false
             }
           ],
           "orderOk": true,
-          "notesLines": 1,
+          "notesLines": 0,
           "columns": {
             "score_type": true,
             "text_mode": true
@@ -1326,9 +1351,177 @@
             "total": 1,
             "first": null
           },
+          "ready": true,
+          "readyButC": true,
+          "flag": true,
+          "lost": []
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "base-17-rien-perdu",
+      "piege": null,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "base-17-rien-perdu/1",
+          "caseId": "base-17-rien-perdu",
+          "piege": null,
+          "date": "2027-01-05",
+          "page": 2,
+          "lines": [
+            {
+              "line": "Power Clean — 4 × 2 @ 80 %1RM — charge 75-80 % · RPE 8",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Power Clean — 4 × 2 @ 80 %1RM — charge 75-80 % · RPE 8",
+              "horsCatalogue": false
+            },
+            {
+              "line": "Hang Clean — 4 × 2 @ 85 %1RM — charge 75-85 %",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Hang Clean — 4 × 2 @ 85 %1RM — charge 75-85 %",
+              "horsCatalogue": false
+            },
+            {
+              "line": "Back Squat — 3 × 3 @ 80 %1RM — charge RPE 7",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Back Squat — 3 × 3 @ 80 %1RM — charge RPE 7",
+              "horsCatalogue": false
+            },
+            {
+              "line": "Front Squat — 4 × 3 @ 70 %1RM",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Front Squat — 4 × 3 @ 70 %1RM",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 2,
+          "columns": {
+            "score_type": true,
+            "text_mode": true
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": true,
+            "text_mode": true,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 4,
+            "total": 4,
+            "first": null
+          },
           "ready": false,
           "readyButC": false,
-          "flag": true
+          "flag": true,
+          "lost": []
+        },
+        {
+          "id": "base-17-rien-perdu/2",
+          "caseId": "base-17-rien-perdu",
+          "piege": null,
+          "date": "2027-01-07",
+          "page": 3,
+          "lines": [
+            {
+              "line": "Toes-to-Bar — 8 × 25 % du max — charge 20-25 % du max UBK",
+              "kind": "gymnastique",
+              "verdict": "canonique",
+              "rewritten": "Toes-to-Bar — 8 × 25 % du max — charge 20-25 % du max UBK",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": true,
+            "text_mode": true
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": true,
+            "text_mode": true,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 1,
+            "total": 1,
+            "first": null
+          },
+          "ready": true,
+          "readyButC": true,
+          "flag": true,
+          "lost": []
+        },
+        {
+          "id": "base-17-rien-perdu/3",
+          "caseId": "base-17-rien-perdu",
+          "piege": null,
+          "date": "2027-01-08",
+          "page": 4,
+          "lines": [
+            {
+              "line": "Handstand Push-ups — 8 × 30 % du max — charge 30 % du max strict",
+              "kind": "gymnastique",
+              "verdict": "canonique",
+              "rewritten": "Handstand Push-ups — 8 × 30 % du max — charge 30 % du max strict",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": true,
+            "text_mode": true
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": true,
+            "text_mode": true,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 1,
+            "total": 1,
+            "first": null
+          },
+          "ready": true,
+          "readyButC": true,
+          "flag": true,
+          "lost": []
         }
       ],
       "missing": []
@@ -1384,7 +1577,8 @@
           },
           "ready": false,
           "readyButC": false,
-          "flag": null
+          "flag": null,
+          "lost": []
         },
         {
           "id": "piege-01-charge-relative/2",
@@ -1432,7 +1626,8 @@
           },
           "ready": false,
           "readyButC": false,
-          "flag": null
+          "flag": null,
+          "lost": []
         }
       ],
       "missing": []
@@ -1485,7 +1680,8 @@
           },
           "ready": false,
           "readyButC": false,
-          "flag": true
+          "flag": true,
+          "lost": []
         }
       ],
       "missing": []
@@ -1538,7 +1734,8 @@
           },
           "ready": false,
           "readyButC": false,
-          "flag": true
+          "flag": true,
+          "lost": []
         }
       ],
       "missing": []
@@ -1598,7 +1795,8 @@
           },
           "ready": false,
           "readyButC": false,
-          "flag": true
+          "flag": true,
+          "lost": []
         }
       ],
       "missing": []
@@ -1658,7 +1856,8 @@
           },
           "ready": true,
           "readyButC": true,
-          "flag": null
+          "flag": null,
+          "lost": []
         }
       ],
       "missing": []
@@ -1711,7 +1910,8 @@
           },
           "ready": true,
           "readyButC": true,
-          "flag": null
+          "flag": null,
+          "lost": []
         },
         {
           "id": "piege-04-fourchettes/2",
@@ -1756,7 +1956,8 @@
           },
           "ready": true,
           "readyButC": true,
-          "flag": null
+          "flag": null,
+          "lost": []
         }
       ],
       "missing": []
@@ -1826,7 +2027,8 @@
           },
           "ready": false,
           "readyButC": false,
-          "flag": null
+          "flag": null,
+          "lost": []
         }
       ],
       "missing": []
@@ -1879,7 +2081,8 @@
           },
           "ready": false,
           "readyButC": false,
-          "flag": null
+          "flag": null,
+          "lost": []
         }
       ],
       "missing": []
@@ -1935,7 +2138,8 @@
           },
           "ready": false,
           "readyButC": false,
-          "flag": null
+          "flag": null,
+          "lost": []
         }
       ],
       "missing": []
@@ -1995,7 +2199,22 @@
           },
           "ready": false,
           "readyButC": false,
-          "flag": null
+          "flag": null,
+          "lost": [
+            {
+              "line": 2,
+              "missing": [
+                "impairs"
+              ]
+            },
+            {
+              "line": 4,
+              "missing": [
+                "rounds",
+                "pairs"
+              ]
+            }
+          ]
         }
       ],
       "missing": []
@@ -2062,7 +2281,19 @@
           },
           "ready": false,
           "readyButC": false,
-          "flag": null
+          "flag": null,
+          "lost": [
+            {
+              "line": 4,
+              "missing": [
+                "partie",
+                "2",
+                "amrap",
+                "temps",
+                "restant"
+              ]
+            }
+          ]
         }
       ],
       "missing": []
@@ -2118,7 +2349,8 @@
           },
           "ready": false,
           "readyButC": false,
-          "flag": null
+          "flag": null,
+          "lost": []
         }
       ],
       "missing": []
@@ -2181,7 +2413,8 @@
           },
           "ready": false,
           "readyButC": false,
-          "flag": null
+          "flag": null,
+          "lost": []
         },
         {
           "id": "piege-09-hors-catalogue/2",
@@ -2236,7 +2469,8 @@
           },
           "ready": false,
           "readyButC": false,
-          "flag": null
+          "flag": null,
+          "lost": []
         }
       ],
       "missing": []
@@ -2289,7 +2523,8 @@
           },
           "ready": true,
           "readyButC": true,
-          "flag": null
+          "flag": null,
+          "lost": []
         }
       ],
       "missing": []
@@ -2349,7 +2584,8 @@
           },
           "ready": true,
           "readyButC": true,
-          "flag": null
+          "flag": null,
+          "lost": []
         }
       ],
       "missing": []

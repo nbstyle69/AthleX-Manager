@@ -71,17 +71,18 @@ describe('fourchette sur le RM d’un autre mouvement (décision 3, lot 6)', () 
   });
 });
 
-describe('charge libre déjà présente (décision 4) : comportement inchangé', () => {
-  it('RPE + fourchette : RPE en charge libre, borne haute, fourchette en notes', () => {
+describe('fourchette avec RPE ou consigne (lot 8 : remplace la décision 4 du lot 7)', () => {
+  it('RPE + fourchette : réunis dans la charge libre', () => {
     expect(write('- 4X2 Power Clean @75-80% (RPE 8)')).toMatchObject({
-      lines: ['Power Clean — 4 × 2 @ 80 %1RM — charge RPE 8'],
-      chargeNotes: ['Power Clean 4×2 : 75-80 %'],
+      lines: ['Power Clean — 4 × 2 @ 80 %1RM — charge 75-80 % · RPE 8'],
+      chargeNotes: [],
     });
   });
-  it('fourchette accompagnée d’une autre note : ancien chemin', () => {
+  it('fourchette + autre consigne : fourchette sur la ligne, consigne en notes', () => {
     expect(write('- 4X2 Power Clean @75-85% (départ du rack)')).toMatchObject({
-      lines: ['Power Clean — 4 × 2 @ 85 %1RM'],
-      chargeNotes: ['Power Clean 4×2 : 75-85 %'],
+      lines: ['Power Clean — 4 × 2 @ 85 %1RM — charge 75-85 %'],
+      chargeNotes: [],
+      instructionNotes: ['Power Clean : départ du rack'],
     });
   });
 });

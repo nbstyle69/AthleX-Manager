@@ -39,8 +39,9 @@ describe('gymnastique en % : « Mvt — S × P % du max », S tiré de la sectio
     const [e] = gymDay("BMU (technique)\nEMOM 7' :\n- 20% BMU (Série Max BMU UBK) (CAP à 7)");
     expect(e.movements).toEqual([]);
     const r = row(e);
-    expect(r.description).toBe('Bar Muscle-ups — 7 × 20 % du max');
-    expect(r.notes).toContain('Bar Muscle-ups : max UBK · CAP à 7');
+    // Lot 8 : le qualificatif (`UBK`) va dans la charge libre ; le plafond reste en notes.
+    expect(r.description).toBe('Bar Muscle-ups — 7 × 20 % du max — charge 20 % du max UBK');
+    expect(r.notes).toContain('Bar Muscle-ups : CAP à 7');
     expect(e.warnings).not.toContain('strength-unstructured');
   });
 
