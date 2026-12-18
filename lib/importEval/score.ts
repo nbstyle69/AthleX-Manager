@@ -11,7 +11,9 @@
  * D. sens, contre l'attendu écrit à la main.
  */
 import { parseDocument } from '@/lib/pdfImport/core';
-import { detectProfile } from '@/lib/pdfImport/profiles';
+import { detectProfile, profileBySlug } from '@/lib/pdfImport/profiles';
+import { resolveMovementName } from '@/lib/pdfImport/movements';
+import { stripAccents } from '@/lib/pdfImport/text';
 import { entryToBoxWod, serializeImportStrength } from '@/lib/pdfImport/serialize';
 import type { DayPage, ImportEntry, PdfPage } from '@/lib/pdfImport/types';
 import { buildWodJson, withWodJson } from '@/lib/wodJson';
@@ -141,7 +143,7 @@ export function descriptionLines(description: string | null): string[] {
 
 export function notesLines(entry: ImportEntry): number {
   const s = serializeImportStrength(entry.musculation);
-  return s.unstructured.length + s.chargeNotes.length + s.gymNotes.length + s.complexNotes.length;
+  return s.unstructured.length + s.chargeNotes.length + s.gymNotes.length + s.complexNotes.length + s.instructionNotes.length;
 }
 
 // ── C. Colonnes de l'éditeur ───────────────────────────────────────────────
@@ -214,6 +216,110 @@ export function pairSessions(expected: ExpectedWod[], rows: ImportedRow[]): { pa
 /** Motifs « à vérifier » de la preview contrôlés par `a_verifier`. */
 export const A_VERIFIER: readonly string[] = ['charge-order-ambiguous', 'complex-reference-missing'];
 
+// ── E. Conservation (lot 8) ─────────────────────────────────────────────────
+// Tout ce qui est écrit dans le PDF se retrouve dans la sortie (titre,
+// description, notes). Aucun attendu : vaut aussi pour le vrai PDF.
+
+/** Mots vides et marques de mise en forme : jamais porteurs de sens à eux seuls. */
+const STOP_WORDS = new Set([
+  'de', 'du', 'des', 'le', 'la', 'les', 'un', 'une', 'et', 'en', 'au', 'aux', 'sur', 'par', 'pour', 'avec',
+  'puis', 'ou', 'si', 'ce', 'ces', 'son', 'sa', 'ses', 'the', 'of', 'and', 'to', 'on', 'in', 'at', 'or',
+]);
+
+/** Casse, accents, ponctuation, espaces ; chiffres et lettres collés séparés (`500m` → `500 m`). */
+export function conservationTokens(s: string): string[] {
+  return stripAccents(s).toLowerCase()
+    // `20/20 cal`, `24/24kg` : deux valeurs égales s'écrivent une fois.
+    .replace(/(\d+(?:[.,]\d+)?)\s*\/\s*\1(?![\d.,])/g, '$1')
+    .replace(/%/g, ' % ')
+    .replace(/(\d)([a-z])/g, '$1 $2').replace(/([a-z])(\d)/g, '$1 $2')
+    .replace(/[^a-z0-9%]+/g, ' ')
+    .trim().split(/\s+/).filter(Boolean);
+}
+
+/** Élément porteur de sens : nombre, %, ou mot de 2 lettres ou plus hors mots vides. */
+function meaningful(t: string): boolean {
+  return /^\d+$/.test(t) || t === '%' || (t.length >= 2 && /^[a-z]+$/.test(t) && !STOP_WORDS.has(t));
+}
+
+export type LostKind = 'nombre' | '%' | 'mot';
+export const lostKind = (t: string): LostKind => (/^\d+$/.test(t) ? 'nombre' : t === '%' ? '%' : 'mot');
+
+export interface LostLine { line: number; missing: string[] }
+
+/** Même mot écrit autrement par la sortie (`2' REST` → « Repos : 2' »). */
+const EQUIVALENT: Record<string, string> = { rest: 'repos', serie: 'max' };
+
+type ConservedRow = Pick<ImportedRow, 'title' | 'description' | 'notes' | 'time_cap_seconds' | 'rounds'
+  | 'emom_interval_minutes' | 'tabata_work_seconds' | 'tabata_rest_seconds'>;
+
+/**
+ * Sortie : titre, description, notes, et les colonnes qui portent le format
+ * (time cap, rounds, EMOM, tabata), comptées par occurrence : un élément de la
+ * sortie ne couvre qu'un élément source (un RPE perdu n'est pas masqué par le
+ * RPE d'une autre ligne).
+ */
+function outputTokens(row: ConservedRow): Map<string, number> {
+  const cols = [
+    row.time_cap_seconds != null ? `tc time cap ${row.time_cap_seconds / 60}` : '',
+    row.rounds != null ? `${row.rounds} rounds tours` : '',
+    row.emom_interval_minutes != null ? `emom ${row.emom_interval_minutes}` : '',
+    row.tabata_work_seconds != null ? `tabata on off ${row.tabata_work_seconds} ${row.tabata_rest_seconds ?? ''}` : '',
+  ];
+  const counts = new Map<string, number>();
+  for (const t of conservationTokens([row.title, row.description ?? '', row.notes ?? '', ...cols].join('\n'))) {
+    counts.set(t, (counts.get(t) ?? 0) + 1);
+  }
+  return counts;
+}
+
+/** Unités : mises en facteur par la sortie (`♀60kg / ♂90kg` → `(90/60 kg)`), comptées par présence. */
+const UNITS = new Set(['kg', 'lbs', 'lb', 'cal', 'km', '%']);
+
+/** Retire une occurrence de `t` (ou de son équivalent) ; `false` si la sortie n'en a plus. */
+function take(out: Map<string, number>, t: string): boolean {
+  if (UNITS.has(t)) return out.has(t);
+  for (const k of [t, EQUIVALENT[t]]) {
+    const n = k ? out.get(k) ?? 0 : 0;
+    if (n > 0) { out.set(k!, n - 1); return true; }
+  }
+  return false;
+}
+
+/**
+ * Lignes source dont au moins un élément porteur de sens manque dans la sortie.
+ * Un nom de mouvement (1 à 4 mots) résolu par le catalogue ou un synonyme du
+ * profil est conservé si son nom résolu est dans la sortie.
+ */
+export function lostText(entry: ImportEntry, row: ConservedRow): LostLine[] {
+  const out = outputTokens(row);
+  /** Noms résolus : présents dans la sortie, même déjà comptés (un titre répète les noms). */
+  const present = new Set(out.keys());
+  const synonyms = profileBySlug(entry.source_profile)?.synonyms ?? {};
+  const lost: LostLine[] = [];
+  (entry.source_lines ?? []).forEach((raw, i) => {
+    // `2) SNATCH PULL` : le numéro de sous-bloc est une marque de mise en forme.
+    const toks = conservationTokens(raw.replace(/^\s*[-•·*]?\s*\d{1,2}\s*[).]\s+/, ''));
+    const kept = toks.map(t => !meaningful(t) || take(out, t));
+    for (let a = 0; a < toks.length; a++) {
+      for (let b = Math.min(toks.length, a + 4); b > a; b--) {
+        const span = toks.slice(a, b);
+        if (kept.slice(a, b).every(Boolean) || !span.some(t => /[a-z]/.test(t)) || span.join('').length < 3) continue;
+        const joined = resolveMovementName(span.join(' '), synonyms);
+        const r = joined.resolved ? joined : resolveMovementName(span.join(''), synonyms);
+        if (r.resolved && conservationTokens(r.name).every(t => (out.get(t) ?? 0) > 0 || present.has(t))) {
+          // Un chiffre à l'intérieur du nom (`T2B` → t 2 b) appartient au nom.
+          const inner = /[a-z]/.test(span[0]) && /[a-z]/.test(span[span.length - 1]);
+          for (let k = a; k < b; k++) if (/[a-z]/.test(toks[k]) || inner) kept[k] = true;
+        }
+      }
+    }
+    const missing = [...new Set(toks.filter((_, k) => !kept[k]))];
+    if (missing.length) lost.push({ line: i + 1, missing });
+  });
+  return lost;
+}
+
 // ── Séance ─────────────────────────────────────────────────────────────────
 
 export interface SessionScore {
@@ -236,6 +342,8 @@ export interface SessionScore {
   readyButC: boolean;
   /** Signalement « à vérifier » conforme à `a_verifier` ; `null` si l'attendu ne le fixe pas. */
   flag: boolean | null;
+  /** Lignes source au texte perdu (contrôle de conservation, lot 8). */
+  lost: LostLine[];
 }
 
 export function scoreSession(
@@ -259,6 +367,7 @@ export function scoreSession(
     ready: aOk && bOk && cOk && dOk && flagOk,
     readyButC: aOk && bOk && dButC && flagOk,
     flag: exp?.a_verifier === undefined ? null : flagOk,
+    lost: lostText(entry, row),
   };
 }
 
@@ -314,6 +423,8 @@ export interface Indicators {
   pct_text_mode: number;
   /** Séances dont l'attendu fixe `a_verifier` et dont le signalement correspond. */
   pct_a_verifier: number;
+  /** Lignes source dont au moins un élément manque dans la sortie (lot 8). */
+  lignes_texte_perdu: number;
   exactitude: Record<DColumn, number>;
   manquantes: number;
   inventees: number;
@@ -323,7 +434,7 @@ export interface Indicators {
 /** Sens de chaque indicateur : +1 plus haut = mieux, -1 plus bas = mieux, 0 descriptif. */
 export const DIRECTION: Record<Exclude<keyof Indicators, 'exactitude'>, 1 | -1 | 0> = {
   seances: 0, pct_pretes: 1, pct_pretes_hors_C: 1, lignes: 0, pct_canoniques: 1, pct_structurees: -1, pct_brutes: -1,
-  lignes_notes: -1, pct_score_type: 1, pct_text_mode: 1, pct_a_verifier: 1, manquantes: -1, inventees: -1, profil_faux: -1,
+  lignes_notes: -1, pct_score_type: 1, pct_text_mode: 1, pct_a_verifier: 1, lignes_texte_perdu: -1, manquantes: -1, inventees: -1, profil_faux: -1,
 };
 
 const pct = (n: number, d: number) => (d === 0 ? 0 : Math.round((n / d) * 1000) / 10);
@@ -349,6 +460,7 @@ export function indicators(cases: CaseScore[]): Indicators {
     pct_score_type: pct(sessions.filter(s => s.columns.score_type).length, sessions.length),
     pct_text_mode: pct(sessions.filter(s => s.columns.text_mode).length, sessions.length),
     pct_a_verifier: pct(sessions.filter(s => s.flag === true).length, sessions.filter(s => s.flag !== null).length),
+    lignes_texte_perdu: sessions.reduce((n, s) => n + s.lost.length, 0),
     exactitude,
     manquantes: nMissing,
     inventees: sessions.filter(s => !s.d).length,

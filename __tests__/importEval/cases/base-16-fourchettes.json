@@ -1,6 +1,6 @@
 {
   "id": "base-16-fourchettes",
-  "ce_que_le_cas_teste": "Fourchettes sur la ligne de force (lot 7) : borne haute et fourchette en charge libre (« @ 85 %1RM — charge 75-85 % »), deux écritures ; gymnastique en % du max ; ligne qui a déjà une charge libre (RPE) : comportement inchangé, fourchette en notes (décision 4).",
+  "ce_que_le_cas_teste": "Fourchettes sur la ligne de force (lot 7) : borne haute et fourchette en charge libre (« @ 85 %1RM — charge 75-85 % »), deux écritures ; gymnastique en % du max ; fourchette et RPE réunis dans la charge libre (lot 8, décision 1, remplace la décision 4 du lot 7).",
   "piege": null,
   "profile": "kplus-perf",
   "week_start": "2027-01-04",
@@ -69,7 +69,7 @@
       "tabata_work_seconds": null,
       "tabata_rest_seconds": null,
       "text_mode": "lines",
-      "notes": "Charges : Power Clean 4×2 : 75-80 %",
+      "notes": null,
       "scheduled_date": "2027-01-08",
       "block_name": "skill-haltero",
       "wod_type": "strength",
@@ -77,7 +77,7 @@
       "leaderboard_enabled": false,
       "score_type": "weight",
       "description": [
-        "Power Clean — 4 × 2 @ 80 %1RM — charge RPE 8"
+        "Power Clean — 4 × 2 @ 80 %1RM — charge 75-80 % · RPE 8"
       ],
       "a_verifier": false
     }

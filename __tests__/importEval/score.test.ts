@@ -88,9 +88,10 @@ describe('B — lignes rangées dans les notes', () => {
     expect(notesLines(entry([strength({})]))).toBe(0);
     expect(notesLines(entry([strength({ sets: null })]))).toBe(1);                         // non structurée
     expect(notesLines(entry([strength({ percent: null, charge_note: '80-90%' })]))).toBe(0); // fourchette seule : sur la ligne (lot 7)
-    expect(notesLines(entry([strength({ percent: null, rpe: '8', charge_note: '80-90%' })]))).toBe(1); // charge
+    expect(notesLines(entry([strength({ percent: null, rpe: '8', charge_note: '80-90%' })]))).toBe(0); // fourchette + RPE : sur la ligne (lot 8)
+    expect(notesLines(entry([strength({ charge_note: 'départ du rack' })]))).toBe(1); // consigne (lot 8)
     expect(notesLines(entry([strength({ exercise: 'Toes-to-Bar', reps: 10, percent: 30 })]))).toBe(1); // gym
-    expect(notesLines(entry([strength({ sets: null }), strength({ percent: null, rpe: '8', charge_note: '80-90%' })]))).toBe(2);
+    expect(notesLines(entry([strength({ sets: null }), strength({ charge_note: 'départ du rack' })]))).toBe(2);
   });
 });
 

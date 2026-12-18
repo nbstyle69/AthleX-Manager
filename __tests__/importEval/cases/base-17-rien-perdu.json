@@ -1,0 +1,87 @@
+{
+  "id": "base-17-rien-perdu",
+  "ce_que_le_cas_teste": "Aucune information du PDF perdue (lot 8) : RPE collé ou entre parenthèses avec fourchette ou % simple (charge libre « 75-80 % · RPE 8 »), consigne sur une ligne de force (« <Mvt> : <consigne> » en notes), qualificatif de gymnastique en % du max dans la charge libre.",
+  "piege": null,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nmardi\n🎯 HALTERO\n- 4X2 Power Clean @75-80% RPE 8\n- 4X2 Hang Clean @75-85% (départ du rack)\n- 3X3 Back Squat @80% RPE 7\n- 4X3 Front Squat @70% (pause 2\" en bas)"
+    },
+    {
+      "index": 3,
+      "text": "DELOAD\njeudi\n🎯 GYM\nEMOM 8'\n- 20-25% T2B (série max UBK)"
+    },
+    {
+      "index": 4,
+      "text": "DELOAD\nvendredi\n🎯 GYM\nEMOM 8'\n- 30% HSPU (série max strict)"
+    }
+  ],
+  "expected": [
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Hang Clean : départ du rack\nFront Squat : pause 2\" en bas",
+      "scheduled_date": "2027-01-05",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "HALTERO — Power Clean & Hang Clean & Back Squat",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": [
+        "Power Clean — 4 × 2 @ 80 %1RM — charge 75-80 % · RPE 8",
+        "Hang Clean — 4 × 2 @ 85 %1RM — charge 75-85 %",
+        "Back Squat — 3 × 3 @ 80 %1RM — charge RPE 7",
+        "Front Squat — 4 × 3 @ 70 %1RM"
+      ],
+      "a_verifier": false
+    },
+    {
+      "time_cap_seconds": 480,
+      "rounds": null,
+      "emom_interval_minutes": 1,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-07",
+      "block_name": "skill-gym",
+      "wod_type": "emom",
+      "title": "GYM — Toes-to-Bar (EMOM 8')",
+      "leaderboard_enabled": false,
+      "score_type": "reps",
+      "description": [
+        "Toes-to-Bar — 8 × 25 % du max — charge 20-25 % du max UBK"
+      ],
+      "a_verifier": false
+    },
+    {
+      "time_cap_seconds": 480,
+      "rounds": null,
+      "emom_interval_minutes": 1,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-08",
+      "block_name": "skill-gym",
+      "wod_type": "emom",
+      "title": "GYM — Handstand Push-ups (EMOM 8')",
+      "leaderboard_enabled": false,
+      "score_type": "reps",
+      "description": [
+        "Handstand Push-ups — 8 × 30 % du max — charge 30 % du max strict"
+      ],
+      "a_verifier": false
+    }
+  ]
+}

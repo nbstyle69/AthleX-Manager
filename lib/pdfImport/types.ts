@@ -140,6 +140,8 @@ export interface ImportEntry {
   source_profile: string;
   source_page: number;
   warnings: ImportWarning[];
+  /** Lignes du PDF dont la séance est faite (contrôle de conservation du banc, lot 8 de #521). */
+  source_lines?: string[];
 }
 
 export interface ImportResult {

@@ -398,6 +398,7 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
   const paragraphs: string[] = [];
   let chargeAmbiguous = false;
   const femaleReps: string[] = [];
+  const subBlockNotes: string[] = [];
   let lastExercise = '';
   let subTitle = draft.subTitle ?? '';
 
@@ -515,7 +516,15 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
       continue;
     }
     const sub = line.match(SUBBLOCK_STRICT_RE);
-    if (sub) { subTitle = sub[3].replace(/\s*\([^)]*\)\s*/g, ' ').trim(); lastExercise = ''; continue; }
+    if (sub) {
+      subTitle = sub[3].replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+      lastExercise = '';
+      // `1) <SOUS-BLOC> (<consigne>)` : la consigne de l'en-tête n'est jamais effacée (lot 8).
+      for (const p of sub[3].matchAll(/\(([^)]*)\)/g)) {
+        if (p[1].trim()) subBlockNotes.push(`${titleCaseExercise(subTitle)} : ${p[1].trim()}`);
+      }
+      continue;
+    }
     if (/(rest|repos)\b/i.test(line) && /^\d+(?:'\d{0,2}|")/.test(line)) continue; // repos → format.rests
     if (format.matched && !looksLikeMovementLine(line) && line.length <= 60 && FORMAT_HEADER_RE.test(line)) continue;
     if (QUOTE_RE.test(line) || ADVICE_RE.test(line)) { advice.push(line); continue; }
@@ -593,6 +602,7 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
   if (warmup.length) notes.push(formatWarmup(warmup));
   if (levelLines.length && profile.levelMarkers) notes.push(formatLevelLines(levelLines, profile.levelMarkers));
   if (format.rests.length) notes.push(`Repos : ${format.rests.join(', ')}`);
+  if (subBlockNotes.length) notes.push(uniq(subBlockNotes).join('\n'));
   // Une note par mouvement concerné, recalculée à chaque analyse (jamais cumulée).
   if (femaleReps.length) notes.push(uniq(femaleReps).join('\n'));
   if (paragraphs.length) notes.push(uniq(paragraphs).join('\n'));
@@ -628,6 +638,7 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
     source_profile: profile.slug,
     source_page: section.pageIndex,
     warnings: Array.from(warnings),
+    source_lines: [...draft.warmupLines, ...allLines],
   };
 }
 

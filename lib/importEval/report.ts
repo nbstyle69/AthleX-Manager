@@ -3,7 +3,7 @@
  * `local` : vrai PDF, A/B/C seulement, jamais le texte du PDF (page + sorte de ligne).
  */
 import { countOf } from '@/lib/plural';
-import { D_COLUMNS, type CaseScore, type Indicators, type SessionScore } from './score';
+import { D_COLUMNS, lostKind, type CaseScore, type Indicators, type SessionScore } from './score';
 
 export const PIEGES: Record<number, string> = {
   1: 'Charge relative à la série précédente',
@@ -63,6 +63,7 @@ export function indicatorsTable(ind: Indicators, withD = true): string {
     ['Lignes rangées dans les notes', String(ind.lignes_notes)],
     ['score_type juste', p(ind.pct_score_type)],
     ['text_mode = lines', p(ind.pct_text_mode)],
+    ['Lignes au texte perdu (conservation)', String(ind.lignes_texte_perdu)],
   );
   if (withD) {
     rows.push(['Signalement « à vérifier » conforme (a_verifier)', p(ind.pct_a_verifier)]);
@@ -96,6 +97,18 @@ export function worstTable(sessions: SessionScore[], local = false, n = 10): str
     ...worst.map(s => `| ${s.id} | ${faults(s)} | ${faultyLine(s, local).replace(/\|/g, '\\|')} |`)].join('\n');
 }
 
+/** Lignes au texte perdu ; en local, seulement le nombre et la sorte des éléments manquants. */
+function lostTable(sessions: SessionScore[], local: boolean): string {
+  const rows = sessions.flatMap(s => s.lost.map(l => {
+    if (!local) return `| ${s.id} | ${l.line} | ${l.missing.map(m => `\`${m}\``).join(' ')} |`;
+    const kinds: Record<string, number> = {};
+    for (const m of l.missing) kinds[lostKind(m)] = (kinds[lostKind(m)] ?? 0) + 1;
+    return `| ${s.id} | ${l.line} | ${Object.entries(kinds).map(([k, n]) => `${n} ${k}`).join(', ')} |`;
+  }));
+  if (!rows.length) return 'Aucune.';
+  return ['| Séance | Ligne | Éléments manquants |', '|---|---|---|', ...rows].join('\n');
+}
+
 export function renderReport(title: string, date: string, cases: CaseScore[], ind: Indicators, regress: string[]): string {
   const sessions = cases.flatMap(c => c.sessions);
   return [
@@ -115,6 +128,10 @@ export function renderReport(title: string, date: string, cases: CaseScore[], in
     '',
     worstTable(sessions),
     '',
+    '## Texte perdu (lignes source dont un élément manque dans la sortie)',
+    '',
+    lostTable(sessions, false),
+    '',
     '## Séances manquantes',
     '',
     cases.flatMap(c => c.missing).join(', ') || 'Aucune.',
@@ -133,6 +150,10 @@ export function renderLocalReport(date: string, profile: string, weekStart: stri
     `Profil détecté : \`${profile}\` · semaine du ${weekStart} · ${sessions.length} séances. A, B et C seulement (aucun attendu) ; le texte du PDF n'est jamais recopié.`,
     '',
     indicatorsTable(ind, false),
+    '',
+    '## Texte perdu (nombre et sorte des éléments, jamais le texte)',
+    '',
+    lostTable(sessions, true),
     '',
     '## Les 10 pires séances (page et sorte de ligne)',
     '',

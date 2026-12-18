@@ -79,6 +79,9 @@ export function parseStrengthLine(rawLine: string, opts: StrengthParseOptions): 
   let loadRaw: string | null = null;
   const at = line.match(/\s*@\s*(.+)$/);
   if (at) { loadRaw = at[1].trim(); line = line.slice(0, at.index).trim(); }
+  // `@75-80% RPE 8`, `@80% RPE 7` : le RPE collé après la charge est un RPE (lot 8 de #521).
+  const rpeInLoad = loadRaw?.match(/^(.+?)\s+RPE\s*(\d+(?:[.,]\d+)?(?:\s*[/-]\s*\d+)?)$/i);
+  if (rpeInLoad) { rpe = rpeInLoad[2].replace(/\s+/g, ''); loadRaw = rpeInLoad[1].trim(); }
   // `@80% RM Back Squat`, `@80% du RM Back Squat`
   const atRm = loadRaw?.match(/^(\d+(?:[.,]\d+)?(?:\s*(?:-|à)\s*\d+(?:[.,]\d+)?)?)\s*%\s*(?:du\s+)?RM\s+(.+)$/i);
   if (atRm && !rmRef) { loadRaw = `${atRm[1]}%`; rmRef = atRm[2].trim(); }

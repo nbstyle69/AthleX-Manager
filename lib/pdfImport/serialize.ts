@@ -17,8 +17,9 @@ import { serializeMovementRow, type MovementRow } from '@/lib/wodMovementRows';
  * - fourchette `85-90%` → charge structurée = borne haute, et la fourchette en
  *   charge libre sur la même ligne (`Back Squat — 5 × 3 @ 90 %1RM — charge 85-90 %`,
  *   lot 7 de #521) ; en gymnastique `Mvt — S × 25 % du max — charge 20-25 % du max`.
- *   Une ligne qui porte déjà une charge libre (RPE…) ou d'autres notes avec sa
- *   fourchette garde l'ancien chemin : borne haute, fourchette en notes ;
+ *   Lot 8 : la charge libre réunit fourchette et RPE (`— charge 75-80 % · RPE 8`),
+ *   le qualificatif d'une gymnastique en % du max y va aussi (`… % du max UBK`),
+ *   et toute autre consigne devient une ligne de notes « <Mvt> : <consigne> » ;
  * - RM du jour / charge relative → pas de ligne structurée, ligne complète en
  *   notes sous `Musculation (non structurée) :`, carte orange ;
  * - RPE (décision de Nab, option A) : `Mvt — S × R — charge RPE N`, la
@@ -158,6 +159,8 @@ export interface StrengthSerialization {
   complexNotes: string[];
   /** Consignes d'exécution d'un complexe (DROP), hors charges. */
   complexInfo: string[];
+  /** Autre consigne sans place sur la ligne : `Front Squat : pause 2" en bas` (lot 8 de #521). */
+  instructionNotes: string[];
 }
 
 /**
@@ -214,7 +217,7 @@ function restToSeconds(rest: string | null): number | null {
 }
 
 export function serializeImportStrength(items: ParsedStrength[]): StrengthSerialization {
-  const out: StrengthSerialization = { lines: [], chargeNotes: [], unstructured: [], gymNotes: [], complexNotes: [], complexInfo: [] };
+  const out: StrengthSerialization = { lines: [], chargeNotes: [], unstructured: [], gymNotes: [], complexNotes: [], complexInfo: [], instructionNotes: [] };
   for (const s of items) {
     if (s.complex) {
       out.lines.push(serializeStrength(complexEntry(s, s.complex)));
@@ -235,15 +238,24 @@ export function serializeImportStrength(items: ParsedStrength[]): StrengthSerial
       });
       if (line) {
         out.lines.push(line);
-        if (s.charge_note && !setsNote) out.chargeNotes.push(`${s.exercise} : ${s.charge_note}`);
+        if (s.charge_note && !setsNote) out.instructionNotes.push(`${s.exercise} : ${s.charge_note}`);
         continue;
       }
     }
     const pctOfMax = gym && s.reps == null && s.percent != null ? s.percent : null;
-    // Fourchette seule (sans RPE ni autre note) : charge libre sur la ligne, plus de ligne de notes (lot 7).
-    const rangeNote = range && !s.rpe && s.charge_note!.replace(range[0], '').replace(/[\s·]+/g, '') === ''
-      ? `${range[1]}-${range[2]} %${gym ? ' du max' : ''}`
-      : null;
+    // Lot 8 : rien de ce qui est écrit ne se perd. La charge libre réunit fourchette, RPE et
+    // qualificatif de gymnastique ; toute autre consigne devient une ligne « <Mvt> : … ».
+    let rest = (s.charge_note ?? '').replace(range?.[0] ?? '\u0000', ' ');
+    if (setsNote) rest = '';
+    const qual = gym ? rest.match(/(?:^|·)\s*max\s+([^·]+)/i) : null;
+    if (qual) rest = rest.replace(qual[0], ' ');
+    rest = rest.replace(/\s*·\s*/g, ' · ').replace(/^[\s·]+|[\s·]+$/g, '').trim();
+    const qualText = qual ? ` ${qual[1].trim()}` : '';
+    const rangeText = range ? `${range[1]}-${range[2]}` : null;
+    let loadNote: string | null = null;
+    if (!gym) loadNote = [rangeText ? `${rangeText} %` : null, s.rpe ? `RPE ${s.rpe}` : null].filter(Boolean).join(' · ') || null;
+    else if (pctOfMax != null && (rangeText || qual)) loadNote = `${rangeText ?? pctOfMax} % du max${qualText}`;
+    else if (pctOfMax == null && rangeText) loadNote = `${rangeText} % du max${qualText}`;
     const structurable = s.sets != null && (s.reps != null || pctOfMax != null) && s.exercise
       && (pctOfMax != null || !!s.rpe || s.percent != null || range != null || !s.charge_note || setsNote);
     if (!structurable) { out.unstructured.push(describeStrength(s)); continue; }
@@ -256,20 +268,17 @@ export function serializeImportStrength(items: ParsedStrength[]): StrengthSerial
       restSec: restToSeconds(s.rest),
       tempo: s.tempo,
       ...(pctOfMax != null ? { pctOfMax } : {}),
-      ...(!gym && s.rpe ? { loadNote: `RPE ${s.rpe}` } : {}),
-      ...(rangeNote ? { loadNote: rangeNote } : {}),
+      ...(loadNote ? { loadNote } : {}),
     };
     const line = serializeStrength(entry);
     if (!line) { out.unstructured.push(describeStrength(s)); continue; }
     out.lines.push(line);
-    if (rangeNote) continue;
     if (gym) {
-      if (pctOfMax == null && s.percent != null) out.gymNotes.push(`${s.exercise} : ${s.percent} % du max`);
+      // Reps écrites + % simple (R2) : le % du max reste en notes, qualificatif compris.
+      if (pctOfMax == null && s.percent != null) out.gymNotes.push(`${s.exercise} : ${s.percent} % du max${qualText}`);
       if (s.rpe) out.gymNotes.push(`${s.exercise} : RPE ${s.rpe}`);
-      if (range) out.gymNotes.push(`${s.exercise} : ${range[1]}-${range[2]} % du max`);
-      else if (s.charge_note && !setsNote) out.gymNotes.push(`${s.exercise} : ${s.charge_note}`);
-    } else if (range) out.chargeNotes.push(`${s.exercise} ${s.sets}×${s.reps} : ${range[1]}-${range[2]} %`);
-    else if (s.charge_note && !setsNote) out.chargeNotes.push(`${s.exercise} : ${s.charge_note}`);
+      if (rest) out.gymNotes.push(`${s.exercise} : ${rest}`);
+    } else if (rest) out.instructionNotes.push(`${s.exercise} : ${rest}`);
   }
   return out;
 }
@@ -312,6 +321,7 @@ export function entryToBoxWod(
   const notes: string[] = [];
   if (entry.notes_coach.trim()) notes.push(entry.notes_coach.trim());
   if (strength.chargeNotes.length) notes.push(`Charges : ${strength.chargeNotes.join(' ; ')}`);
+  if (strength.instructionNotes.length) notes.push(strength.instructionNotes.join('\n'));
   if (strength.gymNotes.length) notes.push(strength.gymNotes.join('\n'));
   if (strength.complexInfo.length || strength.complexNotes.length) notes.push([...strength.complexInfo, ...strength.complexNotes].join('\n'));
   if (strength.unstructured.length) notes.push(`Musculation (non structurée) :\n${strength.unstructured.map(l => `- ${l}`).join('\n')}`);

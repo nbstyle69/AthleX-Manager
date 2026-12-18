@@ -7,7 +7,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { BASELINE_PATH, loadBaseline, loadCases, parisToday } from '@/lib/importEval/cases';
-import { baselineOf, indicators, regressions, runImport, scoreCase, scoreWithoutExpected } from '@/lib/importEval/score';
+import { baselineOf, indicators, lostKind, regressions, runImport, scoreCase, scoreWithoutExpected } from '@/lib/importEval/score';
 import { renderLocalReport, renderReport } from '@/lib/importEval/report';
 
 const date = parisToday();
@@ -33,10 +33,13 @@ function local(pagesFile: string, monday: string) {
     indicateurs: {
       lignes: ind.lignes, pct_canoniques: ind.pct_canoniques, pct_structurees: ind.pct_structurees, pct_brutes: ind.pct_brutes,
       lignes_notes: ind.lignes_notes, pct_score_type: ind.pct_score_type, pct_text_mode: ind.pct_text_mode,
+      lignes_texte_perdu: ind.lignes_texte_perdu,
     },
     // Sans texte : page, sorte et classe de chaque ligne.
     detail: sessions.map(s => ({
       seance: s.id, page: s.page, notes: s.notesLines, score_type: s.columns.score_type, text_mode: s.columns.text_mode,
+      // Texte perdu : numéro de ligne et sorte des éléments, jamais le texte.
+      texte_perdu: s.lost.map(l => ({ ligne: l.line, elements: l.missing.map(lostKind) })),
       ordre_editeur: s.orderOk, lignes: s.lines.map(l => ({ sorte: l.kind, classe: l.verdict, hors_catalogue: l.horsCatalogue })),
     })),
   }, null, 2) + '\n');

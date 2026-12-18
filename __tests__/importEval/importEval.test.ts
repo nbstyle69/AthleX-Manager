@@ -7,7 +7,7 @@
 import fs from 'fs';
 import path from 'path';
 import { CASES_DIR, loadBaseline, loadCases } from '@/lib/importEval/cases';
-import { baselineOf, classifyLine, regressions, scoreCase } from '@/lib/importEval/score';
+import { baselineOf, classifyLine, lostText, regressions, scoreCase } from '@/lib/importEval/score';
 
 const cases = loadCases();
 
@@ -52,5 +52,22 @@ describe('Cliquet', () => {
 
   it('aucun indicateur ne baisse et aucune séance prête ne cesse de l\'être', () => {
     expect(regressions(base!, now)).toEqual([]);
+  });
+});
+
+describe('Témoin du contrôle de conservation (lot 8)', () => {
+  // Sorties figées de l'import d'avant le lot 8 pour les trois pertes connues : le contrôle
+  // doit toujours les voir. Un contrôle désactivé ou affaibli fait échouer le cliquet.
+  const c = cases.find(x => x.id === 'base-17-rien-perdu')!;
+  const entry = { source_profile: 'kplus-perf', source_lines: c.pages[1].text.split('\n').slice(3) } as Parameters<typeof lostText>[0];
+  const avant = {
+    title: 'HALTERO — Power Clean & Hang Clean & Back Squat',
+    description: 'Power Clean — 4 × 2 @ 80 %1RM\nHang Clean — 4 × 2 @ 85 %1RM\nFront Squat — 4 × 3 @ 70 %1RM',
+    notes: 'Charges : Power Clean 4×2 : 75-80 % ; Hang Clean 4×2 : 75-85 % ; Front Squat : pause 2" en bas\n\nMusculation (non structurée) :\n- 3×3 Back Squat (80% RPE 7)',
+    time_cap_seconds: null, rounds: null, emom_interval_minutes: null, tabata_work_seconds: null, tabata_rest_seconds: null,
+  };
+
+  it('voit le RPE et la consigne perdus par l\'ancien import', () => {
+    expect(lostText(entry, avant).flatMap(l => l.missing).sort()).toEqual(['8', 'depart', 'rack', 'rpe']);
   });
 });
