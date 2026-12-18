@@ -1,0 +1,123 @@
+{
+  "id": "base-19-titres",
+  "ce_que_le_cas_teste": "Titres (lot 10) : deux sous-blocs qui ouvrent chacun une séance, un intitulé suivi d'un autre sans contenu (en notes), un titre qui contient déjà l'intitulé, des sous-blocs regroupés en une séance (intitulés dans le titre). Valeurs fictives.",
+  "piege": null,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nlundi\n🎯 GYM\n1) PULL-UPS\nEMOM 8'\n- 5 Pull-ups\n2) DIPS\nEMOM 6'\n- 8 Ring Dips\n3) CORE\n4) T2B\nAMRAP 5'\n- 10 Toes to Bar"
+    },
+    {
+      "index": 3,
+      "text": "DELOAD\nmardi\n🎯 GYM T2B\n1) T2B\nEMOM 6'\n- 8 Toes to Bar"
+    },
+    {
+      "index": 4,
+      "text": "DELOAD\nmercredi\n🎯 HALTERO\n1) PUSH PRESS\n- 5X3 Push Press @70%\n2) STRICT PRESS\n- 4X5 Strict Press @60%"
+    }
+  ],
+  "expected": [
+    {
+      "time_cap_seconds": 480,
+      "rounds": null,
+      "emom_interval_minutes": 1,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-04",
+      "block_name": "skill-gym",
+      "wod_type": "emom",
+      "title": "GYM — PULL-UPS (EMOM 8')",
+      "leaderboard_enabled": false,
+      "score_type": "reps",
+      "description": [
+        "5 Pull-ups"
+      ],
+      "a_verifier": false
+    },
+    {
+      "time_cap_seconds": 360,
+      "rounds": null,
+      "emom_interval_minutes": 1,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-04",
+      "block_name": "skill-gym",
+      "wod_type": "emom",
+      "title": "GYM — DIPS (EMOM 6')",
+      "leaderboard_enabled": false,
+      "score_type": "reps",
+      "description": [
+        "8 Ring Dips"
+      ],
+      "a_verifier": false
+    },
+    {
+      "time_cap_seconds": 300,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "3) CORE",
+      "scheduled_date": "2027-01-04",
+      "block_name": "skill-gym",
+      "wod_type": "amrap",
+      "title": "GYM — T2B (AMRAP 5')",
+      "leaderboard_enabled": false,
+      "score_type": "rounds_reps",
+      "description": [
+        "10 Toes-to-Bar"
+      ],
+      "a_verifier": false
+    },
+    {
+      "time_cap_seconds": 360,
+      "rounds": null,
+      "emom_interval_minutes": 1,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-05",
+      "block_name": "skill-gym",
+      "wod_type": "emom",
+      "title": "GYM T2B — Toes-to-Bar (EMOM 6')",
+      "leaderboard_enabled": false,
+      "score_type": "reps",
+      "description": [
+        "8 Toes-to-Bar"
+      ],
+      "a_verifier": false
+    },
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-06",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "HALTERO — PUSH PRESS & STRICT PRESS",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": [
+        "Push Press — 5 × 3 @ 70 %1RM",
+        "Strict Press — 4 × 5 @ 60 %1RM"
+      ],
+      "a_verifier": false
+    }
+  ]
+}
