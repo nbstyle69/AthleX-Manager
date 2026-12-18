@@ -136,6 +136,8 @@ export function buildTitle(args: {
   section: string;
   block: BlockName | null;
   subTitle: string | null;
+  /** Intitulés des sous-blocs regroupés (lot 10), à la place des noms de mouvements. */
+  subTitles?: string[];
   movements: ParsedMovement[];
   musculation: ParsedStrength[];
   format: FormatDetection;
@@ -150,7 +152,13 @@ export function buildTitle(args: {
   if (/^CHILL/i.test(upper)) title = 'CHILL DAY 🛋️';
   else {
     let sub = args.subTitle?.trim() || null;
-    if (sub && sub.toUpperCase() === upper) sub = null;
+    // Un intitulé déjà contenu dans le titre n'est pas répété (lot 10).
+    if (sub && upper.includes(sub.toUpperCase())) sub = null;
+    if (!sub && args.subTitles?.length) {
+      const own = uniq(args.subTitles.map(t => t.replace(/\s*\([^)]*\)\s*/g, ' ').trim()).filter(Boolean))
+        .filter(t => !upper.includes(t.toUpperCase()));
+      if (own.length) sub = own.join(' & ');
+    }
     if (!sub) {
       const names = uniq([
         ...args.movements.map(m => m.name),
@@ -304,6 +312,10 @@ interface EntryDraft {
   sharedLines: string[];
   option: 'A' | 'B' | null;
   alternativeWith: string | null;
+  /** Intitulés des sous-blocs regroupés dans la séance (lot 10) : ensemble, ils l'ouvrent. */
+  subTitles?: string[];
+  /** Intitulés qui n'ouvrent aucune séance (sous-bloc vide) : en notes, tels qu'écrits (lot 10). */
+  emptySubs?: string[];
 }
 
 interface AltInfo { title: string; option: 'A' | 'B' | null; alternativeWith: string | null }
@@ -353,13 +365,26 @@ function draftsForSection(section: RawSection, profile: SourceProfile, alt: AltI
     ...(separate.length ? [] : inline.rest),
     ...grouped.flatMap(sb => [sb.title ? `${sb.label}) ${sb.title}` : '', ...sb.lines].filter(Boolean)),
   ];
+  // Lot 10 : un sous-bloc sans ligne n'ouvre aucune séance, son intitulé va en notes tel qu'écrit.
+  const isEmptySub = (sb: SubBlock) => !!sb.title && sb.lines.every(l => !l.trim());
+  const opening = grouped.filter(sb => sb.title && !isEmptySub(sb));
+  const emptyGrouped = grouped.filter(isEmptySub).map(sb => `${sb.label}) ${sb.title}`);
+  let pendingEmpty: string[] = [];
   if (mainLines.length || labelled.length === 0) {
-    const firstSub = grouped.length === 1 && grouped[0].title ? grouped[0].title : null;
-    drafts.push({ ...base, subTitle: firstSub, lines: mainLines, warmupLines, sharedLines: [] });
-  }
+    const firstSub = opening.length === 1 ? opening[0].title : null;
+    drafts.push({
+      ...base, subTitle: firstSub, lines: mainLines, warmupLines, sharedLines: [],
+      subTitles: opening.length > 1 ? opening.map(sb => sb.title) : undefined,
+      emptySubs: emptyGrouped.length ? emptyGrouped : undefined,
+    });
+  } else pendingEmpty = emptyGrouped;
   separate.forEach((sb, i) => {
     const pag = /\bPAG\b/i.test(sb.title);
+    if (isEmptySub(sb)) { pendingEmpty.push(`${sb.label}) ${sb.title}`); return; }
+    const emptySubs = pendingEmpty.length ? pendingEmpty : undefined;
+    pendingEmpty = [];
     drafts.push({
+      emptySubs,
       ...base,
       section: { ...base.section, title: pag ? sb.title : rawTitle },
       subTitle: pag ? null : sb.title,
@@ -368,6 +393,11 @@ function draftsForSection(section: RawSection, profile: SourceProfile, alt: AltI
       sharedLines: inline.rest,
     });
   });
+  // Intitulés vides en fin de section : notes de la dernière séance ouverte.
+  if (pendingEmpty.length && drafts.length) {
+    const last = drafts[drafts.length - 1];
+    last.emptySubs = [...(last.emptySubs ?? []), ...pendingEmpty];
+  }
   return drafts;
 }
 
@@ -647,16 +677,21 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
   if (levelLines.length && profile.levelMarkers) notes.push(formatLevelLines(levelLines, profile.levelMarkers));
   if (format.rests.length) notes.push(`Repos : ${format.rests.join(', ')}`);
   if (subBlockNotes.length) notes.push(uniq(subBlockNotes).join('\n'));
+  if (draft.emptySubs?.length) notes.push(draft.emptySubs.join('\n'));
   // Une note par mouvement concerné, recalculée à chaque analyse (jamais cumulée).
   if (femaleReps.length) notes.push(uniq(femaleReps).join('\n'));
   if (paragraphs.length) notes.push(uniq(paragraphs).join('\n'));
   if (options.length) notes.push(uniq(options).join('\n'));
   if (block === null) notes.push(`Section « ${normalizeSectionTitle(section.title)} » : block non reconnu, à choisir.`);
 
-  const label = formatLabel(bodyText);
+  // Lot 10 : le suffixe décrit le format de la séance importée, avec les mots du PDF.
+  const label = composite?.kind === 'window' ? `Fenêtre ${composite.windowSec / 60}'`
+    : composite?.kind === 'oddeven' && composite.roundSec != null ? `${composite.rounds} × ${composite.roundSec / 60}' ON`
+    : composite?.kind === 'intervals' ? `Tabata ${composite.workSec}/${composite.restSec} × ${composite.rounds}`
+    : formatLabel(bodyText);
   const title = buildTitle({
     section: section.title,
-    block, subTitle: draft.subTitle, movements, musculation, format, formatLabel: label, bodyText, option: draft.option,
+    block, subTitle: draft.subTitle, subTitles: draft.subTitles, movements, musculation, format, formatLabel: label, bodyText, option: draft.option,
   });
 
   return {

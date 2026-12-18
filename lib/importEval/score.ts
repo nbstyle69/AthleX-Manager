@@ -273,8 +273,11 @@ function outputTokens(row: ConservedRow): Map<string, number> {
   return counts;
 }
 
-/** Unités : mises en facteur par la sortie (`♀60kg / ♂90kg` → `(90/60 kg)`), comptées par présence. */
-const UNITS = new Set(['kg', 'lbs', 'lb', 'cal', 'km', '%']);
+/**
+ * Comptés par présence : unités mises en facteur par la sortie (`♀60kg / ♂90kg` → `(90/60 kg)`),
+ * et le mot « complexe », écrit dans la définition (`Complexe = …`) et dans l'usage d'un même complexe.
+ */
+const UNITS = new Set(['kg', 'lbs', 'lb', 'cal', 'km', '%', 'complexe']);
 
 /** Retire une occurrence de `t` (ou de son équivalent) ; `false` si la sortie n'en a plus. */
 function take(out: Map<string, number>, t: string): boolean {
