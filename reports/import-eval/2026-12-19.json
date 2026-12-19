@@ -1,5 +1,1457 @@
 {
   "date": "2026-12-19",
+  "version": 2,
+  "seances": {
+    "base-01-for-time-cap/1": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-02-amrap/1": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-03-emom-1/1": {
+      "prete": true,
+      "lignes": [
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-04-e2mom/1": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-05-e5mom/1": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-06-tabata/1": {
+      "prete": false,
+      "lignes": [],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": false,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": false,
+        "notes": false
+      }
+    },
+    "base-07-series-pct/1": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-08-cardio-m-cal/1": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-09-charges-symboles/1": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-10-plusieurs-blocs/1": {
+      "prete": true,
+      "lignes": [
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-10-plusieurs-blocs/2": {
+      "prete": true,
+      "lignes": [
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-10-plusieurs-blocs/3": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-11-charges-seules/1": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-11-charges-seules/2": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-12-reps-sexe/1": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-13-quantites-sans-symbole/1": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-14-complexe-reference/1": {
+      "prete": true,
+      "lignes": [
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-14-complexe-reference/2": {
+      "prete": true,
+      "lignes": [
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-15-rm-autre/1": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-16-fourchettes/1": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-16-fourchettes/2": {
+      "prete": true,
+      "lignes": [
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-16-fourchettes/3": {
+      "prete": true,
+      "lignes": [
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-17-rien-perdu/1": {
+      "prete": false,
+      "lignes": [
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique"
+      ],
+      "notes": 2,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-17-rien-perdu/2": {
+      "prete": true,
+      "lignes": [
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-17-rien-perdu/3": {
+      "prete": true,
+      "lignes": [
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-18-formats-composes/1": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-18-formats-composes/2": {
+      "prete": true,
+      "lignes": [],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-18-formats-composes/3": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-18-formats-composes/4": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-18-formats-composes/5": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-19-titres/1": {
+      "prete": true,
+      "lignes": [
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-19-titres/2": {
+      "prete": true,
+      "lignes": [
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-19-titres/3": {
+      "prete": true,
+      "lignes": [
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-19-titres/4": {
+      "prete": true,
+      "lignes": [
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-19-titres/5": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-20-charges-relatives/1": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-20-charges-relatives/2": {
+      "prete": false,
+      "lignes": [
+        "canonique"
+      ],
+      "notes": 1,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-21-alternatives/1": {
+      "prete": false,
+      "lignes": [
+        "canonique"
+      ],
+      "notes": 1,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-21-alternatives/2": {
+      "prete": false,
+      "lignes": [
+        "canonique",
+        "canonique",
+        "canonique",
+        "structurée"
+      ],
+      "notes": 3,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": false,
+        "notes": false
+      }
+    },
+    "base-21-alternatives/3": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "piege-01-charge-relative/1": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "piege-01-charge-relative/2": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "piege-02a-complexe-drop/1": {
+      "prete": false,
+      "lignes": [
+        "canonique"
+      ],
+      "notes": 1,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "piege-02b-complexe-egal/1": {
+      "prete": false,
+      "lignes": [
+        "canonique"
+      ],
+      "notes": 1,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "piege-02c-complexe-renvoi/1": {
+      "prete": false,
+      "lignes": [
+        "canonique",
+        "canonique"
+      ],
+      "notes": 2,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "piege-03-pct-rm-autre/1": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "piege-04-fourchettes/1": {
+      "prete": true,
+      "lignes": [
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "piege-04-fourchettes/2": {
+      "prete": true,
+      "lignes": [
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "piege-05-alternatives/1": {
+      "prete": false,
+      "lignes": [
+        "canonique",
+        "canonique",
+        "canonique"
+      ],
+      "notes": 1,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "piege-06-gym-pct-cap/1": {
+      "prete": false,
+      "lignes": [
+        "canonique"
+      ],
+      "notes": 1,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": false
+      }
+    },
+    "piege-07-sequence-pauses/1": {
+      "prete": false,
+      "lignes": [
+        "structurée"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": false,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": false,
+        "notes": false
+      }
+    },
+    "piege-08a-rounds-impairs-pairs/1": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "piege-08b-fenetre/1": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "piege-08c-intervalles/1": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "piege-09-hors-catalogue/1": {
+      "prete": false,
+      "lignes": [
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": false,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": false,
+        "notes": false
+      }
+    },
+    "piege-09-hors-catalogue/2": {
+      "prete": false,
+      "lignes": [
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": false,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": false,
+        "notes": true
+      }
+    },
+    "piege-10-titre-typo/1": {
+      "prete": true,
+      "lignes": [
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "piege-11-generic/1": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    }
+  },
+  "exceptions": [],
+  "retraits": [],
   "indicateurs": {
     "seances": 58,
     "pct_pretes": 77.6,
@@ -32,53 +1484,6 @@
     "inventees": 0,
     "profil_faux": 0
   },
-  "pretes": [
-    "base-01-for-time-cap/1",
-    "base-02-amrap/1",
-    "base-03-emom-1/1",
-    "base-04-e2mom/1",
-    "base-05-e5mom/1",
-    "base-07-series-pct/1",
-    "base-08-cardio-m-cal/1",
-    "base-09-charges-symboles/1",
-    "base-10-plusieurs-blocs/1",
-    "base-10-plusieurs-blocs/2",
-    "base-10-plusieurs-blocs/3",
-    "base-11-charges-seules/1",
-    "base-11-charges-seules/2",
-    "base-12-reps-sexe/1",
-    "base-13-quantites-sans-symbole/1",
-    "base-14-complexe-reference/1",
-    "base-14-complexe-reference/2",
-    "base-15-rm-autre/1",
-    "base-16-fourchettes/1",
-    "base-16-fourchettes/2",
-    "base-16-fourchettes/3",
-    "base-17-rien-perdu/2",
-    "base-17-rien-perdu/3",
-    "base-18-formats-composes/1",
-    "base-18-formats-composes/2",
-    "base-18-formats-composes/3",
-    "base-18-formats-composes/4",
-    "base-18-formats-composes/5",
-    "base-19-titres/1",
-    "base-19-titres/2",
-    "base-19-titres/3",
-    "base-19-titres/4",
-    "base-19-titres/5",
-    "base-20-charges-relatives/1",
-    "base-21-alternatives/3",
-    "piege-01-charge-relative/1",
-    "piege-01-charge-relative/2",
-    "piege-03-pct-rm-autre/1",
-    "piege-04-fourchettes/1",
-    "piege-04-fourchettes/2",
-    "piege-08a-rounds-impairs-pairs/1",
-    "piege-08b-fenetre/1",
-    "piege-08c-intervalles/1",
-    "piege-10-titre-typo/1",
-    "piege-11-generic/1"
-  ],
   "cas": [
     {
       "id": "base-01-for-time-cap",

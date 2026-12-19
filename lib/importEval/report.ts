@@ -138,7 +138,9 @@ export function renderReport(title: string, date: string, cases: CaseScore[], in
     '',
     '## Cliquet',
     '',
-    regress.length ? regress.map(r => `- ${r}`).join('\n') : 'Aucune baisse par rapport à la référence.',
+    'Comparaison cas par cas : séance, ligne, notes, texte perdu, signalement, colonnes (les taux globaux ci-dessus sont informatifs).',
+    '',
+    regress.length ? regress.map(r => `- ${r}`).join('\n') : 'Aucune baisse sur une séance ou une ligne de la référence.',
     '',
   ].join('\n');
 }

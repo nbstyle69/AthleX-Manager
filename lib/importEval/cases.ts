@@ -12,8 +12,11 @@ export function loadCases(dir = CASES_DIR): EvalCase[] {
     .map(f => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as EvalCase);
 }
 
+/** Référence du cliquet (format cas par cas, version 2). Une référence d'un autre format est ignorée. */
 export function loadBaseline(file = BASELINE_PATH): Baseline | null {
-  return fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, 'utf8')) as Baseline) : null;
+  if (!fs.existsSync(file)) return null;
+  const b = JSON.parse(fs.readFileSync(file, 'utf8')) as Baseline;
+  return b.version === 2 ? b : null;
 }
 
 /** Date du jour à Paris (AAAA-MM-JJ), quel que soit le fuseau du poste. */
