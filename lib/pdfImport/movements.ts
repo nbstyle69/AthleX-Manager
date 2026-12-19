@@ -188,6 +188,22 @@ export function loneSexedCharges(rawLine: string): { charge_h: string; charge_f:
   return s && s.rest === '' ? { charge_h: s.charge_h, charge_f: s.charge_f } : null;
 }
 
+/** Un nom de mouvement : commence par une lettre et en compte au moins deux (jamais `10 reps`, `3 séries`). */
+const MOVE_NAME_RE = /^\p{L}(?:.*\p{L})+/u;
+
+/**
+ * Alternative du coach dans un nom (lot 12 de #521) : `Toes-to-Bar ou Hanging Knee
+ * Raises`, `A ou B ou C` (` ou `, ` or `, casse ignorée). La 1re option reste sur la
+ * ligne, dans l'ordre du coach, jamais échangée ; les autres vont dans une note
+ * « <1re telle qu'écrite> : ou <2e> ou <3e> ». `null` si un côté n'est pas un nom de
+ * mouvement (`8 ou 10 reps`, `2 ou 3 séries`) : comportement actuel.
+ */
+export function splitAlternative(name: string): { first: string; note: string } | null {
+  const parts = name.split(/\s+(?:ou|or)\s+/i).map(p => p.trim());
+  if (parts.length < 2 || !parts.every(p => MOVE_NAME_RE.test(p) && !/^(?:reps?|s[ée]ries?|sets?|rounds?|tours?)\b/i.test(p))) return null;
+  return { first: parts[0], note: `${parts[0]} : ou ${parts.slice(1).join(' ou ')}` };
+}
+
 /**
  * Analyse une ligne de mouvement selon les regex §4.2 (premier qui matche).
  * Rend `null` si la ligne n'est pas un mouvement.
@@ -334,6 +350,8 @@ export function parseMovementLine(rawLine: string, opts: MovementParseOptions): 
   const { charge_h, charge_f, ambiguous } = sexedCharge
     ? { charge_h: sexedCharge.charge_h, charge_f: sexedCharge.charge_f, ambiguous: false }
     : assignCharges(charge, opts.chargeOrder);
+  const alt = splitAlternative(name);
+  if (alt) name = alt.first;
   const res = resolveMovementName(name, opts.synonyms);
 
   return {
@@ -346,6 +364,7 @@ export function parseMovementLine(rawLine: string, opts: MovementParseOptions): 
       reps_h,
       reps_f,
       note: notes.length ? Array.from(new Set(notes)).join(' · ') : null,
+      ...(alt ? { alt_note: alt.note } : {}),
     },
     chargeAmbiguous: ambiguous,
     quantityAmbiguous,

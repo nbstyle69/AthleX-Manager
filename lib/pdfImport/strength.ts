@@ -1,5 +1,5 @@
 import type { ParsedStrength } from './types';
-import { EXEC_QUALIFIER_RE, resolveMovementName } from './movements';
+import { EXEC_QUALIFIER_RE, resolveMovementName, splitAlternative } from './movements';
 import { applyTypoFixes, normalizeQuotes } from './text';
 
 /**
@@ -149,6 +149,9 @@ export function parseStrengthLine(rawLine: string, opts: StrengthParseOptions): 
 
   const load = interpretLoad(loadRaw);
   if (load.rpe) rpe = load.rpe;
+  // `Back Squat ou Front Squat` : la 1re option sur la ligne, les autres en note (lot 12).
+  const alt = exercise ? splitAlternative(exercise) : null;
+  if (alt) exercise = alt.first;
   const res = exercise ? resolveMovementName(exercise, opts.synonyms) : { name: '', resolved: false };
 
   // % du RM d'un autre mouvement : charge libre, jamais un %1RM du mouvement lui-même.
@@ -181,5 +184,6 @@ export function parseStrengthLine(rawLine: string, opts: StrengthParseOptions): 
     rest: restRes.restNote,
     ...(rm ?? {}),
     ...(relLoad ? { rel_load: relLoad } : {}),
+    ...(alt ? { alt_note: alt.note } : {}),
   };
 }
