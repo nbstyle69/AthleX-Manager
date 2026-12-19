@@ -14,7 +14,7 @@ import { parseDocument } from '@/lib/pdfImport/core';
 import { detectProfile, profileBySlug } from '@/lib/pdfImport/profiles';
 import { resolveMovementName } from '@/lib/pdfImport/movements';
 import { stripAccents } from '@/lib/pdfImport/text';
-import { entryToBoxWod, serializeImportStrength } from '@/lib/pdfImport/serialize';
+import { alternativeNotes, entryToBoxWod, serializeImportStrength } from '@/lib/pdfImport/serialize';
 import type { DayPage, ImportEntry, PdfPage } from '@/lib/pdfImport/types';
 import { buildWodJson, withWodJson } from '@/lib/wodJson';
 import { parseStrengthLine, serializeStrength } from '@/lib/strengthBlock';
@@ -143,7 +143,8 @@ export function descriptionLines(description: string | null): string[] {
 
 export function notesLines(entry: ImportEntry): number {
   const s = serializeImportStrength(entry.musculation);
-  return s.unstructured.length + s.chargeNotes.length + s.gymNotes.length + s.complexNotes.length + s.instructionNotes.length;
+  return s.unstructured.length + s.chargeNotes.length + s.gymNotes.length + s.complexNotes.length + s.instructionNotes.length
+    + alternativeNotes(entry).length;
 }
 
 // ── C. Colonnes de l'éditeur ───────────────────────────────────────────────

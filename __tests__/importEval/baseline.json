@@ -1,13 +1,13 @@
 {
   "indicateurs": {
-    "seances": 55,
-    "pct_pretes": 80,
-    "pct_pretes_hors_C": 80,
-    "lignes": 107,
-    "pct_canoniques": 99.1,
-    "pct_structurees": 0.9,
+    "seances": 58,
+    "pct_pretes": 77.6,
+    "pct_pretes_hors_C": 77.6,
+    "lignes": 115,
+    "pct_canoniques": 98.3,
+    "pct_structurees": 1.7,
     "pct_brutes": 0,
-    "lignes_notes": 8,
+    "lignes_notes": 13,
     "pct_score_type": 100,
     "pct_text_mode": 100,
     "pct_a_verifier": 100,
@@ -15,7 +15,7 @@
     "exactitude": {
       "block_name": 100,
       "wod_type": 100,
-      "title": 90.9,
+      "title": 93.1,
       "time_cap_seconds": 100,
       "rounds": 100,
       "emom_interval_minutes": 100,
@@ -24,8 +24,8 @@
       "leaderboard_enabled": 100,
       "score_type": 100,
       "text_mode": 100,
-      "description": 90.9,
-      "notes": 90.9
+      "description": 91.4,
+      "notes": 91.4
     },
     "manquantes": 0,
     "inventees": 0,
@@ -66,6 +66,7 @@
     "base-19-titres/4",
     "base-19-titres/5",
     "base-20-charges-relatives/1",
+    "base-21-alternatives/3",
     "piege-01-charge-relative/1",
     "piege-01-charge-relative/2",
     "piege-03-pct-rm-autre/1",

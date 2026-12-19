@@ -65,6 +65,8 @@ export interface ParsedMovement {
   reps_f?: string | null;
   note: string | null;
   level?: 'open' | 'pro' | 'elite' | null;
+  /** Alternative du coach (lot 12 de #521) : « Toes-to-Bar : ou Hanging Knee Raises », en notes. */
+  alt_note?: string;
 }
 
 export interface ParsedStrength {
@@ -93,6 +95,8 @@ export interface ParsedStrength {
    * Jamais calculée : `percent` reste `null` sauf charge de départ écrite.
    */
   rel_load?: string;
+  /** Alternative du coach (lot 12 de #521) : « Back Squat : ou Front Squat », en notes. */
+  alt_note?: string;
 }
 
 export interface ParsedComplex {

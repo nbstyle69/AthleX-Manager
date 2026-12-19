@@ -115,6 +115,11 @@ export function parsedToMovementRow(m: ParsedMovement): MovementRow | null {
  * (« Ring Muscle-ups : ♀ 2 reps », lot 4 de #521). Rend le mouvement à
  * écrire et la note, `null` quand il n'y a rien à séparer.
  */
+/** Notes d'alternative d'une séance, dans l'ordre des lignes (Musculation puis metcon). */
+export function alternativeNotes(entry: Pick<ImportEntry, 'musculation' | 'movements'>): string[] {
+  return [...entry.musculation, ...entry.movements].flatMap(x => (x.alt_note ? [x.alt_note] : []));
+}
+
 export function splitFemaleReps(m: ParsedMovement): { movement: ParsedMovement; note: string | null } | null {
   if (!m.reps_h || !m.reps_f || !/^\d+$/.test(m.reps_h) || !/^\d+$/.test(m.reps_f)) return null;
   if (m.reps?.trim() !== m.reps_h || isCardioMovement(m.name)) return null;
@@ -325,6 +330,9 @@ export function entryToBoxWod(
   if (entry.notes_coach.trim()) notes.push(entry.notes_coach.trim());
   if (strength.chargeNotes.length) notes.push(`Charges : ${strength.chargeNotes.join(' ; ')}`);
   if (strength.instructionNotes.length) notes.push(strength.instructionNotes.join('\n'));
+  // Alternatives du coach (lot 12) : une note par ligne, recalculée de l'entrée (jamais cumulée).
+  const alternatives = alternativeNotes(entry);
+  if (alternatives.length) notes.push(alternatives.join('\n'));
   if (strength.gymNotes.length) notes.push(strength.gymNotes.join('\n'));
   if (strength.complexInfo.length || strength.complexNotes.length) notes.push([...strength.complexInfo, ...strength.complexNotes].join('\n'));
   if (strength.unstructured.length) notes.push(`Musculation (non structurée) :\n${strength.unstructured.map(l => `- ${l}`).join('\n')}`);
