@@ -204,6 +204,45 @@ export function splitAlternative(name: string): { first: string; note: string } 
   return { first: parts[0], note: `${parts[0]} : ou ${parts.slice(1).join(' ou ')}` };
 }
 
+const PAUSE_RE = /^(\d+\s*["'])\s*pause$/i;
+const seqKey = (s: string) => s.toLowerCase().replace(/(\d)\s+(?=m\b|cal\b|%)/g, '$1').replace(/\s+/g, ' ').trim();
+
+/**
+ * Séquence avec pauses (lot 14 de #521) : `3m HSW / 20" Pause / 3m HSW / 20" Pause / 3m HSW`,
+ * `25% RMU / 15" Pause / … (CAP à 4)`. Seulement si les N répétitions et les pauses sont
+ * identiques : la ligne est réécrite (gymnastique en % du max : `P% Mvt`, N séries ;
+ * quantité : N × Q dans la même unité, seul calcul permis) et une note la décrit. Sinon
+ * `null` : comportement actuel, sans moyenne ni regroupement deviné.
+ */
+export function parsePauseSequence(line: string): { line: string; count: number; note: (name: string) => string } | null {
+  const parts = line.split(/\s*\/\s*/);
+  if (parts.length < 3 || parts.length % 2 === 0) return null;
+  let last = parts[parts.length - 1];
+  const tails: string[] = [];
+  for (let t; (t = last.match(/\s*\(([^()]*)\)\s*$/)); last = last.slice(0, t.index)) tails.unshift(t[1].trim());
+  const segs = [...parts.slice(0, -1), last].filter((_, i) => i % 2 === 0);
+  const pauses = parts.filter((_, i) => i % 2 === 1);
+  if (!pauses.every(p => PAUSE_RE.test(p)) || segs.some(s => PAUSE_RE.test(s))) return null;
+  if (new Set(segs.map(seqKey)).size !== 1 || new Set(pauses.map(seqKey)).size !== 1) return null;
+  const n = segs.length;
+  const pause = pauses[0].match(PAUSE_RE)![1].replace(/\s+/g, '');
+  const tail = tails.filter(Boolean).map(t => `, ${t}`).join('');
+  const pct = segs[0].match(/^(\d+(?:[.,]\d+)?)\s*%\s+(\p{L}.*)$/u);
+  if (pct) {
+    if (!gymPrLabel(resolveMovementName(pct[2], {}).name)) return null;
+    return { line: `${pct[1]}% ${pct[2]}`, count: n, note: name => `${name} : ${pause} de pause entre les séries${tail}` };
+  }
+  const q = segs[0].match(/^(\d+)\s*(m|cal)?\s+(\p{L}.*)$/iu);
+  if (!q) return null;
+  const total = n * parseInt(q[1], 10);
+  const unit = q[2] ? ` ${q[2]}` : '';
+  return {
+    line: `${total}${unit} ${q[3]}`,
+    count: n,
+    note: name => `${name} : en ${n} × ${q[1]} ${q[2]?.toLowerCase() ?? 'reps'}, ${pause} de pause${tail}`,
+  };
+}
+
 /**
  * Analyse une ligne de mouvement selon les regex §4.2 (premier qui matche).
  * Rend `null` si la ligne n'est pas un mouvement.
@@ -211,6 +250,8 @@ export function splitAlternative(name: string): { first: string; note: string } 
 export function parseMovementLine(rawLine: string, opts: MovementParseOptions): MovementParse | null {
   let line = normalizeQuotes(applyTypoFixes(rawLine, opts.typoFixes)).replace(LINE_PREFIX, '').trim();
   if (!line) return null;
+  const seq = parsePauseSequence(line);
+  if (seq) line = seq.line;
 
   const notes: string[] = [];
   let charge: string | null = null;
@@ -353,6 +394,7 @@ export function parseMovementLine(rawLine: string, opts: MovementParseOptions): 
   const alt = splitAlternative(name);
   if (alt) name = alt.first;
   const res = resolveMovementName(name, opts.synonyms);
+  const sessionNote = [alt?.note, seq?.note(res.name)].filter(Boolean).join('\n');
 
   return {
     movement: {
@@ -364,7 +406,8 @@ export function parseMovementLine(rawLine: string, opts: MovementParseOptions): 
       reps_h,
       reps_f,
       note: notes.length ? Array.from(new Set(notes)).join(' · ') : null,
-      ...(alt ? { alt_note: alt.note } : {}),
+      ...(sessionNote ? { alt_note: sessionNote } : {}),
+      ...(seq ? { seq_count: seq.count } : {}),
     },
     chargeAmbiguous: ambiguous,
     quantityAmbiguous,

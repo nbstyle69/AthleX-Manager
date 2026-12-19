@@ -12,8 +12,8 @@
  */
 import { parseDocument } from '@/lib/pdfImport/core';
 import { detectProfile, profileBySlug } from '@/lib/pdfImport/profiles';
-import { resolveMovementName } from '@/lib/pdfImport/movements';
-import { stripAccents } from '@/lib/pdfImport/text';
+import { parsePauseSequence, resolveMovementName } from '@/lib/pdfImport/movements';
+import { normalizeQuotes, stripAccents } from '@/lib/pdfImport/text';
 import { alternativeNotes, entryToBoxWod, serializeImportStrength } from '@/lib/pdfImport/serialize';
 import type { DayPage, ImportEntry, PdfPage } from '@/lib/pdfImport/types';
 import { buildWodJson, withWodJson } from '@/lib/wodJson';
@@ -303,7 +303,9 @@ export function lostText(entry: ImportEntry, row: ConservedRow): LostLine[] {
   const lost: LostLine[] = [];
   (entry.source_lines ?? []).forEach((raw, i) => {
     // `2) SNATCH PULL`, `INT 3 : Row` : numéro de sous-bloc ou d'intervalle, marque de mise en forme.
-    const toks = conservationTokens(raw.replace(/^\s*[-•·*]?\s*(?:\d{1,2}\s*[).]|INT\s*\d{1,2}\s*:)\s+/i, ''));
+    const all = conservationTokens(raw.replace(/^\s*[-•·*]?\s*(?:\d{1,2}\s*[).]|INT\s*\d{1,2}\s*:)\s+/i, ''));
+    // Séquence identique avec pauses (lot 14) : la sortie écrit « N × Q » une fois, pas N fois.
+    const toks = parsePauseSequence(normalizeQuotes(raw).replace(/^\s*[-•·*]\s*/, '').trim()) ? [...new Set(all)] : all;
     const kept = toks.map(t => !meaningful(t) || take(out, t));
     for (let a = 0; a < toks.length; a++) {
       for (let b = Math.min(toks.length, a + 4); b > a; b--) {
