@@ -1,13 +1,15 @@
 // Banc de l'import PDF (#521) : rapport et référence du cliquet.
 //   npm run import-eval                                  → reports/import-eval/<date>.md et .json
-//   npm run import-eval:update [-- --accepter-baisse]    → réécrit __tests__/importEval/baseline.json
+//   npm run import-eval:update                           → réécrit __tests__/importEval/baseline.json
+//     (une baisse sur une séance existante n'est acceptée que si une exception nommée
+//      de la référence la couvre ; un cas ajouté n'est jamais une baisse — lot 13)
 //   (interne) --local <pages.json> <lundi>               → vrai PDF, appelé par local.mjs
 // Aucun réseau, aucune base, aucune clé.
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { BASELINE_PATH, loadBaseline, loadCases, parisToday } from '@/lib/importEval/cases';
-import { baselineOf, indicators, lostKind, regressions, runImport, scoreCase, scoreWithoutExpected } from '@/lib/importEval/score';
+import { baselineOf, coveringException, indicators, lostKind, rawRegressions, regressions, runImport, scoreCase, scoreWithoutExpected } from '@/lib/importEval/score';
 import { renderLocalReport, renderReport } from '@/lib/importEval/report';
 
 const date = parisToday();
@@ -49,16 +51,27 @@ function local(pagesFile: string, monday: string) {
 
 function bench() {
   const update = process.argv.includes('--update');
-  const accept = process.argv.includes('--accepter-baisse');
+  if (process.argv.includes('--accepter-baisse')) {
+    console.error('--accepter-baisse n\'existe plus (lot 13) : nomme l\'exception dans la référence (séance, indicateur, raison).');
+    process.exit(1);
+  }
   const scores = loadCases().map(scoreCase);
-  const now = baselineOf(scores);
   const base = loadBaseline();
+  const keep = { exceptions: base?.exceptions ?? [], retraits: base?.retraits ?? [] };
+  const now = baselineOf(scores, keep);
   const regress = base ? regressions(base, now) : [];
 
   if (update) {
-    if (regress.length && !accept) {
-      console.error(`Baisse refusée (ajoute --accepter-baisse et justifie-la dans la PR) :\n- ${regress.join('\n- ')}`);
+    if (regress.length) {
+      console.error(`Baisse refusée : ajoute une exception nommée dans la référence (séance, indicateur, raison), ou corrige :\n- ${regress.join('\n- ')}`);
       process.exit(1);
+    }
+    // Chaque exception utilisée ne couvre plus que la valeur acceptée aujourd'hui.
+    if (base) {
+      for (const r of rawRegressions(base, now)) {
+        const e = coveringException(base, r);
+        if (e && e.valeur === undefined) e.valeur = r.valeur;
+      }
     }
     fs.writeFileSync(BASELINE_PATH, JSON.stringify(now, null, 2) + '\n');
     console.log(`Référence réécrite : ${path.relative(process.cwd(), BASELINE_PATH)}`);

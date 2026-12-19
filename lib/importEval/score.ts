@@ -472,28 +472,125 @@ export function indicators(cases: CaseScore[]): Indicators {
   };
 }
 
-// ── Cliquet ────────────────────────────────────────────────────────────────
+// ── Cliquet cas par cas (lot 13) ────────────────────────────────────────────
+// La référence décrit chaque séance et chaque ligne du banc. Seule une séance ou
+// une ligne déjà présente peut régresser ; un cas ajouté n'est jamais une baisse.
+// Les pourcentages globaux restent dans la référence, à titre d'information.
 
-export interface Baseline { indicateurs: Indicators; pretes: string[] }
-
-export function baselineOf(cases: CaseScore[]): Baseline {
-  return { indicateurs: indicators(cases), pretes: cases.flatMap(c => c.sessions.filter(s => s.ready).map(s => s.id)).sort() };
+/** État d'une séance dans la référence. */
+export interface SessionRef {
+  prete: boolean;
+  /** Sorte de chaque ligne de description, par index. */
+  lignes: LineClass[];
+  /** Lignes rangées dans les notes. */
+  notes: number;
+  /** Éléments au texte perdu (somme sur les lignes source). */
+  texte_perdu: number;
+  /** Signalement « à vérifier » conforme ; `null` si l'attendu ne le fixe pas. */
+  a_verifier: boolean | null;
+  /** Exactitude par colonne ; `null` pour une séance inventée (aucun attendu). */
+  colonnes: Record<DColumn, boolean> | null;
 }
 
-/** Baisses par rapport à la référence : indicateur moins bon, ou séance prête qui ne l'est plus. */
-export function regressions(base: Baseline, now: Baseline): string[] {
-  const out: string[] = [];
-  for (const [k, dir] of Object.entries(DIRECTION) as [keyof typeof DIRECTION, 1 | -1 | 0][]) {
-    if (dir === 0) continue;
-    const b = base.indicateurs[k] as number;
-    const n = now.indicateurs[k] as number;
-    if ((n - b) * dir < 0) out.push(`${k} : ${b} → ${n}`);
+export type RefIndicator = 'prete' | 'ligne' | 'notes' | 'texte_perdu' | 'colonne' | 'a_verifier' | 'absente';
+
+/**
+ * Baisse voulue sur une séance existante, relue en PR : `seance`, `indicateur`
+ * (et `ligne` / `colonne` si besoin), `raison` en une phrase. `valeur` est posée
+ * par `import-eval:update` : l'exception ne couvre que cette valeur-là.
+ */
+export interface RefException {
+  seance: string;
+  indicateur: RefIndicator;
+  raison: string;
+  ligne?: number;
+  colonne?: DColumn;
+  valeur?: number | string | boolean | null;
+}
+
+/** Cas ou séance retirés exprès du banc (`seance` = id de séance ou de cas), avec la raison. */
+export interface RefRemoval { seance: string; raison: string }
+
+export interface Baseline {
+  version: 2;
+  /** Par séance : clé = id du cas + index de séance (`base-02-amrap/1`). */
+  seances: Record<string, SessionRef>;
+  exceptions: RefException[];
+  retraits: RefRemoval[];
+  /** Information seulement : le cliquet ne les compare pas. */
+  indicateurs: Indicators;
+}
+
+export function sessionRef(s: SessionScore): SessionRef {
+  return {
+    prete: s.ready,
+    lignes: s.lines.map(l => l.verdict),
+    notes: s.notesLines,
+    texte_perdu: s.lost.reduce((n, l) => n + l.missing.length, 0),
+    a_verifier: s.flag,
+    colonnes: s.d,
+  };
+}
+
+export function baselineOf(cases: CaseScore[], keep: Pick<Baseline, 'exceptions' | 'retraits'> = { exceptions: [], retraits: [] }): Baseline {
+  const seances: Record<string, SessionRef> = {};
+  for (const s of cases.flatMap(c => c.sessions)) seances[s.id] = sessionRef(s);
+  return { version: 2, seances, exceptions: keep.exceptions, retraits: keep.retraits, indicateurs: indicators(cases) };
+}
+
+/** Séances prêtes de la référence (rapport, preuve de migration). */
+export const readyIds = (b: Baseline) => Object.entries(b.seances).filter(([, r]) => r.prete).map(([id]) => id).sort();
+
+const CLASS_RANK: Record<LineClass, number> = { canonique: 0, 'structurée': 1, brute: 2 };
+
+export interface Regression {
+  seance: string;
+  indicateur: RefIndicator;
+  ligne?: number;
+  colonne?: DColumn;
+  /** Valeur actuelle (celle qu'une exception doit accepter). */
+  valeur: number | string | boolean | null;
+  message: string;
+}
+
+const removed = (b: Baseline, id: string) => b.retraits.some(r => r.seance === id || id.startsWith(`${r.seance}/`));
+
+/** Toutes les baisses d'une séance ou d'une ligne déjà dans la référence, exceptions non appliquées. */
+export function rawRegressions(base: Baseline, now: Baseline): Regression[] {
+  const out: Regression[] = [];
+  for (const [id, b] of Object.entries(base.seances)) {
+    const n = now.seances[id];
+    if (!n) {
+      if (!removed(base, id)) out.push({ seance: id, indicateur: 'absente', valeur: null, message: `séance ${id} absente du banc${b.prete ? ' (prête dans la référence)' : ''}` });
+      continue;
+    }
+    if (b.prete && !n.prete) out.push({ seance: id, indicateur: 'prete', valeur: false, message: `séance ${id} n'est plus prête sans Modifier` });
+    b.lignes.forEach((cls, i) => {
+      const now_ = n.lignes[i];
+      if (now_ && CLASS_RANK[now_] > CLASS_RANK[cls]) {
+        out.push({ seance: id, indicateur: 'ligne', ligne: i + 1, valeur: now_, message: `séance ${id}, ligne ${i + 1} : ${cls} → ${now_}` });
+      }
+    });
+    if (n.notes > b.notes) out.push({ seance: id, indicateur: 'notes', valeur: n.notes, message: `séance ${id} : lignes rangées dans les notes ${b.notes} → ${n.notes}` });
+    if (n.texte_perdu > b.texte_perdu) out.push({ seance: id, indicateur: 'texte_perdu', valeur: n.texte_perdu, message: `séance ${id} : texte perdu ${b.texte_perdu} → ${n.texte_perdu}` });
+    if (b.a_verifier === true && n.a_verifier !== true) out.push({ seance: id, indicateur: 'a_verifier', valeur: n.a_verifier, message: `séance ${id} : signalement « à vérifier » plus conforme` });
+    if (b.colonnes) {
+      for (const col of D_COLUMNS) {
+        if (b.colonnes[col] && !n.colonnes?.[col]) out.push({ seance: id, indicateur: 'colonne', colonne: col, valeur: false, message: `séance ${id} : colonne ${col} juste → fausse` });
+      }
+    }
   }
-  for (const col of D_COLUMNS) {
-    const b = base.indicateurs.exactitude[col];
-    const n = now.indicateurs.exactitude[col];
-    if (n < b) out.push(`exactitude.${col} : ${b} → ${n}`);
-  }
-  for (const id of base.pretes) if (!now.pretes.includes(id)) out.push(`séance ${id} n'est plus prête sans Modifier`);
   return out;
+}
+
+/** L'exception qui couvre une baisse : même séance, indicateur, ligne / colonne, et même valeur une fois posée. */
+export function coveringException(base: Baseline, r: Regression): RefException | undefined {
+  return base.exceptions.find(e => e.seance === r.seance && e.indicateur === r.indicateur
+    && (e.ligne ?? null) === (r.ligne ?? null) && (e.colonne ?? null) === (r.colonne ?? null)
+    && (e.valeur === undefined || e.valeur === r.valeur));
+}
+
+/** Baisses non couvertes par une exception nommée : ce que le cliquet refuse. */
+export function regressions(base: Baseline, now: Baseline): string[] {
+  return rawRegressions(base, now).filter(r => !coveringException(base, r)).map(r => r.message);
 }

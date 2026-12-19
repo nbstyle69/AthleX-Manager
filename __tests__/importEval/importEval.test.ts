@@ -1,13 +1,14 @@
 /**
- * Cliquet de l'import PDF du Whiteboard (#521). Échoue si un indicateur baisse
- * ou si une séance prête sans Modifier cesse de l'être ; passe à égalité ou mieux.
- * Après une amélioration : `npm run import-eval:update` (une baisse est refusée,
- * sauf `-- --accepter-baisse`, à justifier dans la PR).
+ * Cliquet de l'import PDF du Whiteboard (#521), cas par cas (lot 13) : échoue si une
+ * séance ou une ligne déjà dans la référence régresse (prête, sorte de ligne, notes,
+ * texte perdu, signalement, colonne) ou disparaît du banc sans retrait nommé. Un cas
+ * ajouté n'est jamais une baisse. Après une amélioration : `npm run import-eval:update`.
+ * Une baisse voulue passe par une exception nommée dans la référence, relue en PR.
  */
 import fs from 'fs';
 import path from 'path';
 import { CASES_DIR, loadBaseline, loadCases } from '@/lib/importEval/cases';
-import { baselineOf, classifyLine, lostText, regressions, scoreCase } from '@/lib/importEval/score';
+import { baselineOf, classifyLine, lostText, readyIds, regressions, scoreCase, type Baseline } from '@/lib/importEval/score';
 
 const cases = loadCases();
 
@@ -43,15 +44,37 @@ describe('Cas fictifs', () => {
 });
 
 describe('Cliquet', () => {
-  const now = baselineOf(cases.map(scoreCase));
+  const scores = cases.map(scoreCase);
   const base = loadBaseline();
+  const now = baselineOf(scores, { exceptions: base?.exceptions ?? [], retraits: base?.retraits ?? [] });
 
-  it('la référence existe', () => {
-    expect(base).not.toBeNull();
+  it('la référence existe, au format cas par cas', () => {
+    expect(base?.version).toBe(2);
   });
 
-  it('aucun indicateur ne baisse et aucune séance prête ne cesse de l\'être', () => {
+  it('aucune séance ni ligne de la référence ne régresse', () => {
     expect(regressions(base!, now)).toEqual([]);
+  });
+
+  it('chaque exception et chaque retrait donnent leur raison', () => {
+    for (const x of [...base!.exceptions, ...base!.retraits]) expect(x.raison.trim().length).toBeGreaterThan(10);
+  });
+});
+
+describe('Témoin : une séance prête qui disparaît du banc fait échouer le cliquet (lot 13)', () => {
+  // Un cas supprimé par erreur : ses séances prêtes manquent. Seul un retrait nommé l'accepte.
+  const base = loadBaseline()!;
+  const id = readyIds(base)[0];
+  const caseId = id.slice(0, id.lastIndexOf('/'));
+  const scores = cases.filter(c => c.id !== caseId).map(scoreCase);
+  const without = baselineOf(scores);
+
+  it(`sans le cas ${caseId}, le cliquet échoue`, () => {
+    expect(regressions(base, without)).toContain(`séance ${id} absente du banc (prête dans la référence)`);
+  });
+  it('avec un retrait nommé du cas, il passe', () => {
+    const withRemoval: Baseline = { ...base, retraits: [{ seance: caseId, raison: 'témoin : cas retiré exprès du banc' }] };
+    expect(regressions(withRemoval, without)).toEqual([]);
   });
 });
 

@@ -3,7 +3,7 @@
  * Chaque test fait échouer au moins une mutation listée dans la PR #521 lot 1.
  */
 import {
-  type Baseline, type ExpectedWod, type ImportedRow, type Indicators, type CaseScore,
+  type Baseline, type SessionRef, D_COLUMNS, type ExpectedWod, type ImportedRow, type Indicators, type CaseScore,
   classifyLine, columnsOk, compareColumns, compareDescription, editorOrderOk, indicators, notesLines,
   pairSessions, regressions, scoreCase, scoreSession, descriptionLines, runImport,
 } from '@/lib/importEval/score';
@@ -207,32 +207,52 @@ describe('Indicateurs et cliquet', () => {
     expect([mixed.pct_canoniques, mixed.pct_structurees, mixed.pct_brutes]).toEqual([33.3, 33.3, 33.3]);
   });
 
-  const base = (ind: Partial<Indicators> = {}, pretes = ['cas/1']): Baseline => {
-    const i = indicators([cs()]);
-    return { indicateurs: { ...i, ...ind, exactitude: { ...i.exactitude, ...(ind.exactitude ?? {}) } }, pretes };
-  };
+  // Cliquet cas par cas (lot 13) : une séance de référence, modifiée champ par champ.
+  const ref = (over: Partial<SessionRef> = {}): SessionRef => ({
+    prete: true, lignes: ['canonique', 'structurée'], notes: 1, texte_perdu: 0, a_verifier: true,
+    colonnes: Object.fromEntries(D_COLUMNS.map(c => [c, true])) as SessionRef['colonnes'], ...over,
+  });
+  const base = (seances: Record<string, SessionRef>, extra: Partial<Baseline> = {}): Baseline => ({
+    version: 2, seances, exceptions: [], retraits: [], indicateurs: indicators([cs()]), ...extra,
+  });
 
   it('ne voit aucune baisse à l\'identique ou en mieux', () => {
-    expect(regressions(base(), base())).toEqual([]);
-    expect(regressions(base(), base({ pct_pretes: 50, lignes_notes: 0 }, ['cas/1', 'cas/2']))).toEqual([]);
+    expect(regressions(base({ 'cas/1': ref() }), base({ 'cas/1': ref() }))).toEqual([]);
+    expect(regressions(base({ 'cas/1': ref({ prete: false, notes: 3 }) }), base({ 'cas/1': ref({ notes: 0 }) }))).toEqual([]);
   });
-  it.each<[string, Partial<Indicators>]>([
-    ['pct_pretes', { pct_pretes: 10 }], ['pct_pretes_hors_C', { pct_pretes_hors_C: 10 }], ['pct_canoniques', { pct_canoniques: 10 }],
-    ['pct_structurees', { pct_structurees: 90 }], ['pct_brutes', { pct_brutes: 90 }], ['lignes_notes', { lignes_notes: 9 }],
-    ['pct_score_type', { pct_score_type: 0 }], ['pct_text_mode', { pct_text_mode: 0 }], ['manquantes', { manquantes: 9 }],
-    ['inventees', { inventees: 9 }], ['profil_faux', { profil_faux: 1 }],
-  ])('signale une baisse de %s', (key, worse) => {
-    expect(regressions(base(), base(worse))).toEqual([expect.stringMatching(new RegExp(`^${key} : `))]);
+  it('un cas ajouté n\'est jamais une baisse, même non prêt et brut', () => {
+    expect(regressions(base({ 'cas/1': ref() }), base({ 'cas/1': ref(), 'neuf/1': ref({ prete: false, lignes: ['brute'], notes: 9 }) }))).toEqual([]);
   });
-  it('signale une baisse d\'exactitude par colonne', () => {
-    const worse = base({ exactitude: { title: 0 } as Indicators['exactitude'] });
-    expect(regressions(base(), worse)).toEqual(['exactitude.title : 100 → 0']);
+  it.each<[string, Partial<SessionRef>, string]>([
+    ['séance prête qui ne l\'est plus', { prete: false }, "séance cas/1 n'est plus prête sans Modifier"],
+    ['ligne canonique → structurée', { lignes: ['structurée', 'structurée'] }, 'séance cas/1, ligne 1 : canonique → structurée'],
+    ['ligne structurée → brute', { lignes: ['canonique', 'brute'] }, 'séance cas/1, ligne 2 : structurée → brute'],
+    ['notes en hausse', { notes: 2 }, 'séance cas/1 : lignes rangées dans les notes 1 → 2'],
+    ['texte perdu en hausse', { texte_perdu: 1 }, 'séance cas/1 : texte perdu 0 → 1'],
+    ['signalement plus conforme', { a_verifier: false }, 'séance cas/1 : signalement « à vérifier » plus conforme'],
+  ])('signale : %s', (_, worse, message) => {
+    expect(regressions(base({ 'cas/1': ref() }), base({ 'cas/1': ref(worse) }))).toEqual([message]);
   });
-  it('signale une séance prête qui ne l\'est plus, même si les taux montent', () => {
-    expect(regressions(base({}, ['cas/1']), base({ pct_pretes: 90 }, ['cas/2']))).toEqual(['séance cas/1 n\'est plus prête sans Modifier']);
+  it('signale une colonne juste devenue fausse', () => {
+    const colonnes = { ...ref().colonnes!, title: false };
+    expect(regressions(base({ 'cas/1': ref() }), base({ 'cas/1': ref({ colonnes }) }))).toEqual(['séance cas/1 : colonne title juste → fausse']);
   });
-  it('ne compare pas les indicateurs descriptifs', () => {
-    expect(regressions(base(), base({ seances: 1, lignes: 1 }))).toEqual([]);
+  it('signale une séance disparue, sauf retrait nommé du cas ou de la séance', () => {
+    expect(regressions(base({ 'cas/1': ref() }), base({}))).toEqual(['séance cas/1 absente du banc (prête dans la référence)']);
+    expect(regressions(base({ 'cas/1': ref() }, { retraits: [{ seance: 'cas', raison: 'cas retiré exprès' }] }), base({}))).toEqual([]);
+    expect(regressions(base({ 'cas/1': ref() }, { retraits: [{ seance: 'cas/1', raison: 'séance retirée exprès' }] }), base({}))).toEqual([]);
+  });
+  it('une exception nommée couvre la baisse, et seulement la valeur acceptée une fois posée', () => {
+    const e = { seance: 'cas/1', indicateur: 'notes' as const, raison: 'note voulue (décision du lot)' };
+    expect(regressions(base({ 'cas/1': ref() }, { exceptions: [e] }), base({ 'cas/1': ref({ notes: 2 }) }))).toEqual([]);
+    expect(regressions(base({ 'cas/1': ref() }, { exceptions: [{ ...e, valeur: 2 }] }), base({ 'cas/1': ref({ notes: 3 }) })))
+      .toEqual(['séance cas/1 : lignes rangées dans les notes 1 → 3']);
+    expect(regressions(base({ 'cas/1': ref() }, { exceptions: [{ ...e, seance: 'cas/2' }] }), base({ 'cas/1': ref({ notes: 2 }) })))
+      .toEqual(['séance cas/1 : lignes rangées dans les notes 1 → 2']);
+  });
+  it('ne compare pas les taux globaux', () => {
+    const worse = { ...indicators([cs()]), pct_pretes: 0, pct_canoniques: 0 };
+    expect(regressions(base({ 'cas/1': ref() }), base({ 'cas/1': ref() }, { indicateurs: worse }))).toEqual([]);
   });
 });
 
