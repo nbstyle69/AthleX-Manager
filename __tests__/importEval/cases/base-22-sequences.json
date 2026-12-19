@@ -1,0 +1,109 @@
+{
+  "id": "base-22-sequences",
+  "ce_que_le_cas_teste": "Séquences avec pauses (lot 14) : gymnastique en % du max avec plafond (« Mvt — N × P % du max » + note de pause et plafond), distance en m, calories et reps (quantité totale N × Q + note « en N × Q, R\" de pause ») ; deux en-têtes successifs dont le second ouvre une séquence (structure en notes, telle qu'écrite). Valeurs fictives. La 3e séance (répétitions ou pauses différentes) fige le comportement actuel : son attendu est la forme de l'éditeur sans perte, jamais une moyenne ni un regroupement deviné ; elle reste non prête. La 4e séance porte une parenthèse coupée par le PDF (« (CAP à » puis « 4) ») : la fin de la parenthèse n'est pas un sous-bloc.",
+  "piege": null,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nlundi\n🎯 GYM\n3 Rounds :\n- 6m HSW / 10\" Pause / 6m HSW\n1 Round :\n- 30% RMU / 15\" Pause / 30% RMU / 15\" Pause / 30% RMU (CAP à 5)"
+    },
+    {
+      "index": 3,
+      "text": "DELOAD\nmardi\n🎯 METCON\n4 Rounds\n- 12 Cal Row / 20\" Pause / 12 Cal Row\n- 10 Burpees / 10\" Pause / 10 Burpees / 10\" Pause / 10 Burpees"
+    },
+    {
+      "index": 4,
+      "text": "DELOAD\nmercredi\n🎯 GYM\n3 Rounds\n- 4m HSW / 20\" Pause / 4m Bear Crawl\n- 8 Burpees / 10\" Pause / 8 Burpees / 20\" Pause / 8 Burpees"
+    },
+    {
+      "index": 5,
+      "text": "DELOAD\njeudi\n🎯 GYM\n2) RMU\n2 Rounds :\n- 20% RMU / 15\" Pause / 20% RMU / 15\" Pause / 20% RMU (CAP à\n4)"
+    }
+  ],
+  "expected": [
+    {
+      "time_cap_seconds": null,
+      "rounds": 3,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "1 Round : Ring Muscle-ups\nRing Muscle-ups : 15\" de pause entre les séries, CAP à 5\nHandstand Walk : en 2 × 6 m, 10\" de pause",
+      "scheduled_date": "2027-01-04",
+      "block_name": "skill-gym",
+      "wod_type": "custom",
+      "title": "GYM — Handstand Walk & Ring Muscle-ups",
+      "leaderboard_enabled": false,
+      "score_type": null,
+      "description": [
+        "Ring Muscle-ups — 3 × 30 % du max",
+        "12 m Handstand Walk"
+      ]
+    },
+    {
+      "time_cap_seconds": null,
+      "rounds": 4,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Row : en 2 × 12 cal, 20\" de pause\nBurpees : en 3 × 10 reps, 10\" de pause",
+      "scheduled_date": "2027-01-05",
+      "block_name": "wod",
+      "wod_type": "custom",
+      "title": "METCON — Row & Burpees",
+      "leaderboard_enabled": false,
+      "score_type": null,
+      "description": [
+        "24 cal Row",
+        "30 Burpees"
+      ]
+    },
+    {
+      "time_cap_seconds": null,
+      "rounds": 3,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Handstand Walk : 20\" de pause avant Bear Crawl\nBurpees : 10\" puis 20\" de pause entre les séries",
+      "scheduled_date": "2027-01-06",
+      "block_name": "skill-gym",
+      "wod_type": "custom",
+      "title": "GYM — Handstand Walk, Bear Crawl & Burpees",
+      "leaderboard_enabled": false,
+      "score_type": null,
+      "description": [
+        "4 m Handstand Walk",
+        "4 m Bear Crawl",
+        "8 Burpees",
+        "8 Burpees",
+        "8 Burpees"
+      ]
+    },
+    {
+      "time_cap_seconds": null,
+      "rounds": 2,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Ring Muscle-ups : 15\" de pause entre les séries, CAP à 4",
+      "scheduled_date": "2027-01-07",
+      "block_name": "skill-gym",
+      "wod_type": "custom",
+      "title": "GYM — RMU",
+      "leaderboard_enabled": false,
+      "score_type": null,
+      "description": [
+        "Ring Muscle-ups — 3 × 20 % du max"
+      ]
+    }
+  ]
+}

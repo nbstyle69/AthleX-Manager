@@ -1001,6 +1001,105 @@
         "notes": true
       }
     },
+    "base-22-sequences/1": {
+      "prete": false,
+      "lignes": [
+        "canonique",
+        "canonique"
+      ],
+      "notes": 2,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-22-sequences/2": {
+      "prete": false,
+      "lignes": [
+        "canonique",
+        "canonique"
+      ],
+      "notes": 2,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-22-sequences/3": {
+      "prete": false,
+      "lignes": [
+        "structurée",
+        "structurée"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": false,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": false,
+        "notes": false
+      }
+    },
+    "base-22-sequences/4": {
+      "prete": false,
+      "lignes": [
+        "canonique"
+      ],
+      "notes": 1,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
     "piege-01-charge-relative/1": {
       "prete": true,
       "lignes": [
@@ -1250,15 +1349,15 @@
     "piege-07-sequence-pauses/1": {
       "prete": false,
       "lignes": [
-        "structurée"
+        "canonique"
       ],
-      "notes": 0,
+      "notes": 1,
       "texte_perdu": 0,
       "a_verifier": null,
       "colonnes": {
         "block_name": true,
         "wod_type": true,
-        "title": false,
+        "title": true,
         "time_cap_seconds": true,
         "rounds": true,
         "emom_interval_minutes": true,
@@ -1267,8 +1366,8 @@
         "leaderboard_enabled": true,
         "score_type": true,
         "text_mode": true,
-        "description": false,
-        "notes": false
+        "description": true,
+        "notes": true
       }
     },
     "piege-08a-rounds-impairs-pairs/1": {
@@ -1449,17 +1548,24 @@
       }
     }
   },
-  "exceptions": [],
+  "exceptions": [
+    {
+      "seance": "piege-07-sequence-pauses/1",
+      "indicateur": "notes",
+      "raison": "Note de séquence imposée par la décision 2 du lot 14 (« Handstand Walk : en 3 × 4 m, 15\" de pause »), acceptée par Nab le 19/12/2026.",
+      "valeur": 1
+    }
+  ],
   "retraits": [],
   "indicateurs": {
-    "seances": 58,
-    "pct_pretes": 77.6,
-    "pct_pretes_hors_C": 77.6,
-    "lignes": 115,
-    "pct_canoniques": 98.3,
-    "pct_structurees": 1.7,
+    "seances": 62,
+    "pct_pretes": 72.6,
+    "pct_pretes_hors_C": 72.6,
+    "lignes": 122,
+    "pct_canoniques": 97.5,
+    "pct_structurees": 2.5,
     "pct_brutes": 0,
-    "lignes_notes": 13,
+    "lignes_notes": 19,
     "pct_score_type": 100,
     "pct_text_mode": 100,
     "pct_a_verifier": 100,
@@ -1467,7 +1573,7 @@
     "exactitude": {
       "block_name": 100,
       "wod_type": 100,
-      "title": 93.1,
+      "title": 93.5,
       "time_cap_seconds": 100,
       "rounds": 100,
       "emom_interval_minutes": 100,
@@ -1476,8 +1582,8 @@
       "leaderboard_enabled": 100,
       "score_type": 100,
       "text_mode": 100,
-      "description": 91.4,
-      "notes": 91.4
+      "description": 91.9,
+      "notes": 91.9
     },
     "manquantes": 0,
     "inventees": 0,

@@ -1002,6 +1002,105 @@
         "notes": true
       }
     },
+    "base-22-sequences/1": {
+      "prete": false,
+      "lignes": [
+        "canonique",
+        "canonique"
+      ],
+      "notes": 2,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-22-sequences/2": {
+      "prete": false,
+      "lignes": [
+        "canonique",
+        "canonique"
+      ],
+      "notes": 2,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-22-sequences/3": {
+      "prete": false,
+      "lignes": [
+        "structurée",
+        "structurée"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": false,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": false,
+        "notes": false
+      }
+    },
+    "base-22-sequences/4": {
+      "prete": false,
+      "lignes": [
+        "canonique"
+      ],
+      "notes": 1,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
     "piege-01-charge-relative/1": {
       "prete": true,
       "lignes": [
@@ -1251,15 +1350,15 @@
     "piege-07-sequence-pauses/1": {
       "prete": false,
       "lignes": [
-        "structurée"
+        "canonique"
       ],
-      "notes": 0,
+      "notes": 1,
       "texte_perdu": 0,
       "a_verifier": null,
       "colonnes": {
         "block_name": true,
         "wod_type": true,
-        "title": false,
+        "title": true,
         "time_cap_seconds": true,
         "rounds": true,
         "emom_interval_minutes": true,
@@ -1268,8 +1367,8 @@
         "leaderboard_enabled": true,
         "score_type": true,
         "text_mode": true,
-        "description": false,
-        "notes": false
+        "description": true,
+        "notes": true
       }
     },
     "piege-08a-rounds-impairs-pairs/1": {
@@ -1450,17 +1549,24 @@
       }
     }
   },
-  "exceptions": [],
+  "exceptions": [
+    {
+      "seance": "piege-07-sequence-pauses/1",
+      "indicateur": "notes",
+      "raison": "Note de séquence imposée par la décision 2 du lot 14 (« Handstand Walk : en 3 × 4 m, 15\" de pause »), acceptée par Nab le 19/12/2026.",
+      "valeur": 1
+    }
+  ],
   "retraits": [],
   "indicateurs": {
-    "seances": 58,
-    "pct_pretes": 77.6,
-    "pct_pretes_hors_C": 77.6,
-    "lignes": 115,
-    "pct_canoniques": 98.3,
-    "pct_structurees": 1.7,
+    "seances": 62,
+    "pct_pretes": 72.6,
+    "pct_pretes_hors_C": 72.6,
+    "lignes": 122,
+    "pct_canoniques": 97.5,
+    "pct_structurees": 2.5,
     "pct_brutes": 0,
-    "lignes_notes": 13,
+    "lignes_notes": 19,
     "pct_score_type": 100,
     "pct_text_mode": 100,
     "pct_a_verifier": 100,
@@ -1468,7 +1574,7 @@
     "exactitude": {
       "block_name": 100,
       "wod_type": 100,
-      "title": 93.1,
+      "title": 93.5,
       "time_cap_seconds": 100,
       "rounds": 100,
       "emom_interval_minutes": 100,
@@ -1477,8 +1583,8 @@
       "leaderboard_enabled": 100,
       "score_type": 100,
       "text_mode": 100,
-      "description": 91.4,
-      "notes": 91.4
+      "description": 91.9,
+      "notes": 91.9
     },
     "manquantes": 0,
     "inventees": 0,
@@ -3792,6 +3898,222 @@
       "missing": []
     },
     {
+      "id": "base-22-sequences",
+      "piege": null,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "base-22-sequences/1",
+          "caseId": "base-22-sequences",
+          "piege": null,
+          "date": "2027-01-04",
+          "page": 2,
+          "lines": [
+            {
+              "line": "Ring Muscle-ups — 3 × 30 % du max",
+              "kind": "gymnastique",
+              "verdict": "canonique",
+              "rewritten": "Ring Muscle-ups — 3 × 30 % du max",
+              "horsCatalogue": false
+            },
+            {
+              "line": "12 m Handstand Walk",
+              "kind": "mouvement",
+              "verdict": "canonique",
+              "rewritten": "12 m Handstand Walk",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 2,
+          "columns": {
+            "score_type": true,
+            "text_mode": true
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": true,
+            "text_mode": true,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 2,
+            "total": 2,
+            "first": null
+          },
+          "ready": false,
+          "readyButC": false,
+          "flag": null,
+          "lost": []
+        },
+        {
+          "id": "base-22-sequences/2",
+          "caseId": "base-22-sequences",
+          "piege": null,
+          "date": "2027-01-05",
+          "page": 3,
+          "lines": [
+            {
+              "line": "24 cal Row",
+              "kind": "mouvement",
+              "verdict": "canonique",
+              "rewritten": "24 cal Row",
+              "horsCatalogue": false
+            },
+            {
+              "line": "30 Burpees",
+              "kind": "mouvement",
+              "verdict": "canonique",
+              "rewritten": "30 Burpees",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 2,
+          "columns": {
+            "score_type": true,
+            "text_mode": true
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": true,
+            "text_mode": true,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 2,
+            "total": 2,
+            "first": null
+          },
+          "ready": false,
+          "readyButC": false,
+          "flag": null,
+          "lost": []
+        },
+        {
+          "id": "base-22-sequences/3",
+          "caseId": "base-22-sequences",
+          "piege": null,
+          "date": "2027-01-06",
+          "page": 4,
+          "lines": [
+            {
+              "line": "4m HSW / (20\" Pause / 4m Bear Crawl)",
+              "kind": "mouvement",
+              "verdict": "structurée",
+              "rewritten": "4 m HSW /",
+              "horsCatalogue": true
+            },
+            {
+              "line": "8 Burpees / (10\" Pause / 8 Burpees / 20\" Pause / 8 Burpees)",
+              "kind": "mouvement",
+              "verdict": "structurée",
+              "rewritten": "8 Burpees /",
+              "horsCatalogue": true
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": true,
+            "text_mode": true
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": false,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": true,
+            "text_mode": true,
+            "description": false,
+            "notes": false
+          },
+          "descriptionDiff": {
+            "equal": 0,
+            "total": 5,
+            "first": {
+              "expected": "4 m Handstand Walk",
+              "actual": "4m HSW / (20\" Pause / 4m Bear Crawl)"
+            }
+          },
+          "ready": false,
+          "readyButC": false,
+          "flag": null,
+          "lost": []
+        },
+        {
+          "id": "base-22-sequences/4",
+          "caseId": "base-22-sequences",
+          "piege": null,
+          "date": "2027-01-07",
+          "page": 5,
+          "lines": [
+            {
+              "line": "Ring Muscle-ups — 3 × 20 % du max",
+              "kind": "gymnastique",
+              "verdict": "canonique",
+              "rewritten": "Ring Muscle-ups — 3 × 20 % du max",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 1,
+          "columns": {
+            "score_type": true,
+            "text_mode": true
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": true,
+            "text_mode": true,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 1,
+            "total": 1,
+            "first": null
+          },
+          "ready": false,
+          "readyButC": false,
+          "flag": null,
+          "lost": []
+        }
+      ],
+      "missing": []
+    },
+    {
       "id": "piege-01-charge-relative",
       "piege": 1,
       "profileOk": true,
@@ -4370,15 +4692,15 @@
           "page": 2,
           "lines": [
             {
-              "line": "4m HSW / (15\" Pause / 4m HSW / 15\" Pause / 4m HSW)",
+              "line": "12 m Handstand Walk",
               "kind": "mouvement",
-              "verdict": "structurée",
-              "rewritten": "4 m HSW /",
-              "horsCatalogue": true
+              "verdict": "canonique",
+              "rewritten": "12 m Handstand Walk",
+              "horsCatalogue": false
             }
           ],
           "orderOk": true,
-          "notesLines": 0,
+          "notesLines": 1,
           "columns": {
             "score_type": true,
             "text_mode": true
@@ -4386,7 +4708,7 @@
           "d": {
             "block_name": true,
             "wod_type": true,
-            "title": false,
+            "title": true,
             "time_cap_seconds": true,
             "rounds": true,
             "emom_interval_minutes": true,
@@ -4395,16 +4717,13 @@
             "leaderboard_enabled": true,
             "score_type": true,
             "text_mode": true,
-            "description": false,
-            "notes": false
+            "description": true,
+            "notes": true
           },
           "descriptionDiff": {
-            "equal": 0,
+            "equal": 1,
             "total": 1,
-            "first": {
-              "expected": "12 m Handstand Walk",
-              "actual": "4m HSW / (15\" Pause / 4m HSW / 15\" Pause / 4m HSW)"
-            }
+            "first": null
           },
           "ready": false,
           "readyButC": false,

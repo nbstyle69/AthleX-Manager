@@ -65,8 +65,13 @@ export interface ParsedMovement {
   reps_f?: string | null;
   note: string | null;
   level?: 'open' | 'pro' | 'elite' | null;
-  /** Alternative du coach (lot 12 de #521) : « Toes-to-Bar : ou Hanging Knee Raises », en notes. */
+  /**
+   * Note de séance : alternative du coach (lot 12 de #521, « Toes-to-Bar : ou Hanging Knee
+   * Raises ») ou séquence avec pauses (lot 14, « Handstand Walk : en 3 × 4 m, 15" de pause »).
+   */
   alt_note?: string;
+  /** Séquence avec pauses (lot 14) : nombre de répétitions identiques. */
+  seq_count?: number;
 }
 
 export interface ParsedStrength {

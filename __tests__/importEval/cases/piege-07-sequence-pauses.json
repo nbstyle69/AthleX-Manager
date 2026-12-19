@@ -14,7 +14,7 @@
       "text": "DELOAD\njeudi\n🎯 GYM\n3 Rounds\n- 4m HSW / 15\" Pause / 4m HSW / 15\" Pause / 4m HSW\n2' REST"
     }
   ],
-  "lectures": "Une ligne de 12 m (pauses en notes), ou trois lignes de 4 m.",
+  "lectures": "Une ligne de 12 m (pauses en notes, 1re lecture retenue au lot 14), ou trois lignes de 4 m.",
   "expected": [
     {
       "time_cap_seconds": null,
@@ -23,7 +23,7 @@
       "tabata_work_seconds": null,
       "tabata_rest_seconds": null,
       "text_mode": "lines",
-      "notes": "En 3 × 4 m, 15\" de pause entre chaque segment\n\nRepos : 2'",
+      "notes": "Repos : 2'\n\nHandstand Walk : en 3 × 4 m, 15\" de pause",
       "scheduled_date": "2027-01-07",
       "block_name": "skill-gym",
       "wod_type": "custom",

@@ -58,7 +58,10 @@ export function splitSubBlocks(lines: string[]): SubBlock[] {
   let cur: SubBlock = { label: null, title: '', lines: [] };
   for (const line of lines) {
     const m = line.match(SUBBLOCK_STRICT_RE) ?? line.match(SUBBLOCK_RE);
-    if (m && (SUBBLOCK_STRICT_RE.test(line) || (!looksLikeMovementLine(line) && !/^\d+\s*[xX×]/.test(line)))) {
+    // `… (CAP à` puis `4)` : la fin d'une parenthèse coupée par le PDF, pas un sous-bloc (lot 14).
+    const prev = cur.lines[cur.lines.length - 1];
+    const closesParen = prev !== undefined && /\([^()]*$/.test(prev) && /^[^()]*\)\s*$/.test(line);
+    if (m && !closesParen && (SUBBLOCK_STRICT_RE.test(line) || (!looksLikeMovementLine(line) && !/^\d+\s*[xX×]/.test(line)))) {
       if (cur.label !== null || cur.lines.length) out.push(cur);
       cur = { label: m[1] ?? m[2], title: m[3].trim(), lines: [] };
     } else {
@@ -277,6 +280,7 @@ function gymPercentStrength(m: ParsedMovement, sets: number | null): ParsedStren
     charge_note: notes.length ? notes.join(' · ') : null,
     tempo: null,
     rest: null,
+    ...(m.alt_note ? { alt_note: m.alt_note } : {}),
   };
 }
 
@@ -491,6 +495,8 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
   const explicitLevel = section.levelLines ?? [];
   const workLines = lines.filter(l => looksLikeMovementLine(l) && !SETS_HEADER_RE.test(l) && !REST_LINE_RE.test(normalizeQuotes(l))).length;
   let setsHeader: number | null = null;
+  /** Deuxième en-tête `N Rounds :` de la section, tel qu'écrit, en attente de sa 1re ligne (lot 14). */
+  let nextHeader: string | null = null;
   for (const [idx, raw] of allLines.entries()) {
     if (idx === rmIdx || idx === footIdx || defLines.has(idx)) continue;
     if (composite?.structural.has(idx)) continue;
@@ -500,7 +506,10 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
     let line = int ? `- ${intNoQty ? '1 ' : ''}${int.text}` : normalizeQuotes(raw).trim();
     if (!line) continue;
     const header = line.match(SETS_HEADER_RE);
-    if (header) setsHeader = parseInt(header[1], 10);
+    if (header) {
+      if (setsHeader != null) nextHeader = line.replace(/^[-•·*]\s*/, '').replace(/\s*:\s*$/, '');
+      setsHeader = parseInt(header[1], 10);
+    }
 
     // `- 15 à 25' Mobilité` : durée + activité hors catalogue → time cap + texte en notes.
     const dur = line.match(DURATION_ACTIVITY_RE);
@@ -618,7 +627,12 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
           if (split.note) femaleReps.push(split.note);
         }
         if (minuteNote) mv.movement.note = mv.movement.note ? `${minuteNote} · ${mv.movement.note}` : minuteNote;
-        const gym = gymPercentStrength(mv.movement, gymSets(minuteNote, setsHeader, format, workLines));
+        // Deux en-têtes successifs : le second ouvre une séquence traitée → structure en notes, telle qu'écrite.
+        if (nextHeader && mv.movement.seq_count) {
+          mv.movement.alt_note = [`${nextHeader} : ${mv.movement.name}`, mv.movement.alt_note].filter(Boolean).join('\n');
+        }
+        nextHeader = null;
+        const gym = gymPercentStrength(mv.movement, mv.movement.seq_count ?? gymSets(minuteNote, setsHeader, format, workLines));
         if (gym) { musculation.push(gym); continue; }
         // La quantité d'un intervalle est sa durée de travail : `30 s Row` (forme de l'éditeur).
         if (intNoQty && composite?.kind === 'intervals') {
