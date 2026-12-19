@@ -176,7 +176,8 @@ describe('RPE en section de force : charge notée (décision de Nab, option A)',
     expect(out.unstructured).toEqual(['8 Hip Thrust RPE 10']);
   });
   it('les autres lignes non structurées restent orange (décision C)', () => {
-    const out = serializeImportStrength([parseStrengthLine('- 2X5 Back Squat @-20%', opts)!]);
+    // Lot 11 : `@-20%` est une charge relative écrite en charge libre ; une forme non reconnue reste non structurée.
+    const out = serializeImportStrength([parseStrengthLine('- 2X5 Back Squat @même charge que S1', opts)!]);
     expect(out.lines).toEqual([]);
     expect(out.unstructured).toHaveLength(1);
   });

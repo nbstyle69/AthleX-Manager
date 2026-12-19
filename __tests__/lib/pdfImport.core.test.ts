@@ -260,10 +260,11 @@ describe('parseStrengthLine (§5)', () => {
     expect(s).toMatchObject({ sets: 1, reps: 1, exercise: 'Back Squat' });
     expect(s.charge_note).toMatch(/1RM du jour/);
   });
-  it('4X3 @-12% de la charge utilisée → exercice vide, note relative', () => {
+  it('4X3 @-12% de la charge utilisée → exercice vide, charge relative en charge libre (lot 11)', () => {
     const s = parseStrengthLine('- 4X3 @-12% de la charge utilisée', opts)!;
     expect(s.exercise).toBe('');
-    expect(s.charge_note).toMatch(/-12 %/);
+    expect(s.rel_load).toBe('−12 % de la charge précédente');
+    expect(s.percent).toBeNull();
   });
   it('tempo et repos', () => {
     const s = parseStrengthLine("- 3X8 Back Squat @70% 3\" pause ras le sol 2' de rest", opts)!;
@@ -365,7 +366,9 @@ describe('profil kplus-perf + parseDocument', () => {
     expect(squat.musculation[1].exercise).toBe('Back Squat');
     expect(squat.notes_coach).toMatch(/Échauffement : 10 Air Squat — 10 Good Morning/);
     expect(squat.movements).toHaveLength(0);
-    expect(squat.warnings).toContain('strength-unstructured');
+    // Lot 11 : la série relative est une ligne de force, plus « non structurée ».
+    expect(serializeImportStrength(squat.musculation).lines[1]).toBe('Back Squat — 4 × 3 — charge −12 % de la charge précédente');
+    expect(squat.warnings).not.toContain('strength-unstructured');
 
     const renfoA = mardi.find(e => /RENFO/.test(e.title) && e.type === 'emom')!;
     expect(renfoA).toBeDefined();

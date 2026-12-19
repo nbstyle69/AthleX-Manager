@@ -248,7 +248,7 @@ export const lostKind = (t: string): LostKind => (/^\d+$/.test(t) ? 'nombre' : t
 export interface LostLine { line: number; missing: string[] }
 
 /** Même mot écrit autrement par la sortie (`2' REST` → « Repos : 2' »). */
-const EQUIVALENT: Record<string, string> = { rest: 'repos', serie: 'max', each: 'entre', impaires: 'impairs', paires: 'pairs' };
+const EQUIVALENT: Record<string, string> = { rest: 'repos', serie: 'max', each: 'entre', impaires: 'impairs', paires: 'pairs', chaque: 'par' };
 
 type ConservedRow = Pick<ImportedRow, 'title' | 'description' | 'notes' | 'time_cap_seconds' | 'rounds'
   | 'emom_interval_minutes' | 'tabata_work_seconds' | 'tabata_rest_seconds'>;

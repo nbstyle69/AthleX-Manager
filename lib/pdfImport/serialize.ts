@@ -202,6 +202,7 @@ function describeStrength(s: ParsedStrength): string {
   if (s.percent != null) bits.push(gymPrLabel(s.exercise) ? `${s.percent} % du max` : `@ ${s.percent} %`);
   const rm = rmLoadNote(s);
   if (rm) bits.push(`@ ${rm}`);
+  if (s.rel_load) bits.push(`@ ${s.rel_load}`);
   if (s.rpe) bits.push(`RPE ${s.rpe}`);
   if (s.charge_note) bits.push(`(${s.charge_note})`);
   if (s.tempo) bits.push(`tempo ${s.tempo}`);
@@ -254,11 +255,12 @@ export function serializeImportStrength(items: ParsedStrength[]): StrengthSerial
     const qualText = qual ? ` ${qual[1].trim()}` : '';
     const rangeText = range ? `${range[1]}-${range[2]}` : null;
     let loadNote: string | null = null;
-    if (!gym) loadNote = [rangeText ? `${rangeText} %` : null, s.rpe ? `RPE ${s.rpe}` : null].filter(Boolean).join(' · ') || null;
+    // Charge relative (lot 11) : jamais calculée, réunie avec fourchette et RPE (« · », règle du lot 8).
+    if (!gym) loadNote = [rangeText ? `${rangeText} %` : null, s.rel_load ?? null, s.rpe ? `RPE ${s.rpe}` : null].filter(Boolean).join(' · ') || null;
     else if (pctOfMax != null && (rangeText || qual)) loadNote = `${rangeText ?? pctOfMax} % du max${qualText}`;
     else if (pctOfMax == null && rangeText) loadNote = `${rangeText} % du max${qualText}`;
     const structurable = s.sets != null && (s.reps != null || pctOfMax != null) && s.exercise
-      && (pctOfMax != null || !!s.rpe || s.percent != null || range != null || !s.charge_note || setsNote);
+      && (pctOfMax != null || !!s.rpe || !!s.rel_load || s.percent != null || range != null || !s.charge_note || setsNote);
     if (!structurable) { out.unstructured.push(describeStrength(s)); continue; }
     const entry: StrengthEntry = {
       name: s.exercise,

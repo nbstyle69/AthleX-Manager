@@ -87,6 +87,12 @@ export interface ParsedStrength {
   rm_ref?: string;
   /** Le % tel qu'écrit, fourchette comprise : `75`, `70-75`. */
   rm_pct?: string;
+  /**
+   * Charge relative à la série précédente, telle qu'écrite et mise en forme
+   * (`−12 % de la charge précédente`, `+2,5/5 kg par série`, lot 11 de #521).
+   * Jamais calculée : `percent` reste `null` sauf charge de départ écrite.
+   */
+  rel_load?: string;
 }
 
 export interface ParsedComplex {

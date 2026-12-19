@@ -1,14 +1,14 @@
 {
   "date": "2026-12-18",
   "indicateurs": {
-    "seances": 53,
-    "pct_pretes": 77.4,
-    "pct_pretes_hors_C": 77.4,
-    "lignes": 100,
-    "pct_canoniques": 99,
-    "pct_structurees": 1,
+    "seances": 55,
+    "pct_pretes": 80,
+    "pct_pretes_hors_C": 80,
+    "lignes": 107,
+    "pct_canoniques": 99.1,
+    "pct_structurees": 0.9,
     "pct_brutes": 0,
-    "lignes_notes": 9,
+    "lignes_notes": 8,
     "pct_score_type": 100,
     "pct_text_mode": 100,
     "pct_a_verifier": 100,
@@ -16,7 +16,7 @@
     "exactitude": {
       "block_name": 100,
       "wod_type": 100,
-      "title": 90.6,
+      "title": 90.9,
       "time_cap_seconds": 100,
       "rounds": 100,
       "emom_interval_minutes": 100,
@@ -25,8 +25,8 @@
       "leaderboard_enabled": 100,
       "score_type": 100,
       "text_mode": 100,
-      "description": 86.8,
-      "notes": 86.8
+      "description": 90.9,
+      "notes": 90.9
     },
     "manquantes": 0,
     "inventees": 0,
@@ -66,6 +66,9 @@
     "base-19-titres/3",
     "base-19-titres/4",
     "base-19-titres/5",
+    "base-20-charges-relatives/1",
+    "piege-01-charge-relative/1",
+    "piege-01-charge-relative/2",
     "piege-03-pct-rm-autre/1",
     "piege-04-fourchettes/1",
     "piege-04-fourchettes/2",
@@ -2078,6 +2081,127 @@
       "missing": []
     },
     {
+      "id": "base-20-charges-relatives",
+      "piege": null,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "base-20-charges-relatives/1",
+          "caseId": "base-20-charges-relatives",
+          "piege": null,
+          "date": "2027-01-05",
+          "page": 2,
+          "lines": [
+            {
+              "line": "Push Press — 4 × 3 @ 75 %1RM",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Push Press — 4 × 3 @ 75 %1RM",
+              "horsCatalogue": false
+            },
+            {
+              "line": "Push Press — 2 × 3 — charge −10 % de la charge précédente",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Push Press — 2 × 3 — charge −10 % de la charge précédente",
+              "horsCatalogue": false
+            },
+            {
+              "line": "Hip Thrust — 3 × 5 — charge +2,5/5 kg par série",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Hip Thrust — 3 × 5 — charge +2,5/5 kg par série",
+              "horsCatalogue": false
+            },
+            {
+              "line": "Split Squat — 4 × 4 — charge +5 kg par série",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Split Squat — 4 × 4 — charge +5 kg par série",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": true,
+            "text_mode": true
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": true,
+            "text_mode": true,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 4,
+            "total": 4,
+            "first": null
+          },
+          "ready": true,
+          "readyButC": true,
+          "flag": true,
+          "lost": []
+        },
+        {
+          "id": "base-20-charges-relatives/2",
+          "caseId": "base-20-charges-relatives",
+          "piege": null,
+          "date": "2027-01-07",
+          "page": 3,
+          "lines": [
+            {
+              "line": "Strict Press — 3 × 3 — charge −8 % de la charge précédente · RPE 7",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Strict Press — 3 × 3 — charge −8 % de la charge précédente · RPE 7",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 1,
+          "columns": {
+            "score_type": true,
+            "text_mode": true
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": true,
+            "text_mode": true,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 1,
+            "total": 1,
+            "first": null
+          },
+          "ready": false,
+          "readyButC": false,
+          "flag": true,
+          "lost": []
+        }
+      ],
+      "missing": []
+    },
+    {
       "id": "piege-01-charge-relative",
       "piege": 1,
       "profileOk": true,
@@ -2095,10 +2219,17 @@
               "verdict": "canonique",
               "rewritten": "Front Squat — 3 × 3 @ 80 %1RM",
               "horsCatalogue": false
+            },
+            {
+              "line": "Front Squat — 2 × 3 — charge −12 % de la charge précédente",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Front Squat — 2 × 3 — charge −12 % de la charge précédente",
+              "horsCatalogue": false
             }
           ],
           "orderOk": true,
-          "notesLines": 1,
+          "notesLines": 0,
           "columns": {
             "score_type": true,
             "text_mode": true
@@ -2115,19 +2246,16 @@
             "leaderboard_enabled": true,
             "score_type": true,
             "text_mode": true,
-            "description": false,
-            "notes": false
+            "description": true,
+            "notes": true
           },
           "descriptionDiff": {
-            "equal": 1,
+            "equal": 2,
             "total": 2,
-            "first": {
-              "expected": "Front Squat — 2 × 3 — charge -12 %",
-              "actual": null
-            }
+            "first": null
           },
-          "ready": false,
-          "readyButC": false,
+          "ready": true,
+          "readyButC": true,
           "flag": null,
           "lost": []
         },
@@ -2144,10 +2272,17 @@
               "verdict": "canonique",
               "rewritten": "Deadlift — 3 × 2 @ 70 %1RM",
               "horsCatalogue": false
+            },
+            {
+              "line": "Deadlift — 3 × 2 — charge +2,5/5 kg par série",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Deadlift — 3 × 2 — charge +2,5/5 kg par série",
+              "horsCatalogue": false
             }
           ],
           "orderOk": true,
-          "notesLines": 1,
+          "notesLines": 0,
           "columns": {
             "score_type": true,
             "text_mode": true
@@ -2164,19 +2299,16 @@
             "leaderboard_enabled": true,
             "score_type": true,
             "text_mode": true,
-            "description": false,
-            "notes": false
+            "description": true,
+            "notes": true
           },
           "descriptionDiff": {
-            "equal": 1,
+            "equal": 2,
             "total": 2,
-            "first": {
-              "expected": "Deadlift — 3 × 2 — charge +5/+2,5 kg",
-              "actual": null
-            }
+            "first": null
           },
-          "ready": false,
-          "readyButC": false,
+          "ready": true,
+          "readyButC": true,
           "flag": null,
           "lost": []
         }
