@@ -1497,7 +1497,8 @@
           "rpe": null,
           "charge_note": null,
           "tempo": null,
-          "rest": null
+          "rest": null,
+          "alt_note": "3 Rounds : Chest-to-Bar"
         },
         {
           "exercise": "Bar Muscle-ups",
@@ -1508,7 +1509,8 @@
           "rpe": null,
           "charge_note": null,
           "tempo": null,
-          "rest": null
+          "rest": null,
+          "alt_note": "3 Rounds : Bar Muscle-ups, Chest-to-Bar"
         },
         {
           "exercise": "Chest-to-Bar",
@@ -1918,7 +1920,8 @@
           "charge_f": "RPE 7/8",
           "reps_h": null,
           "reps_f": null,
-          "note": null
+          "note": null,
+          "alt_note": "2 Rounds : Erg"
         }
       ],
       "musculation": [],

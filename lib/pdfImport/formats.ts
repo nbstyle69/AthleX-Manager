@@ -158,15 +158,16 @@ export function detectFormat(rawText: string): FormatDetection {
     return { ...base, type: 'amrap', matched: true, scored: true, timecapSec: parseDuration(m[1], m[2] ?? m[3]) };
   }
 
-  // 30" ON / 15" OFF X 8  → pas de type « intervals » dans le formulaire
-  m = text.match(/(\d+)"\s*on\s*\/\s*(\d+)"\s*off\s*[x×]\s*(\d+)/i);
+  // W" ON / R" OFF X N, et W' ON / R' OFF X N (lot 16, lu comme en secondes) → pas de type « intervals » dans le formulaire
+  m = text.match(/(\d+)\s*(["'])\s*on\s*\/\s*(\d+)\s*(["'])\s*off\s*[x×]\s*(\d+)/i);
   if (m) {
-    const on = parseInt(m[1], 10), off = parseInt(m[2], 10), n = parseInt(m[3], 10);
+    const sec = (v: string, u: string) => parseInt(v, 10) * (u === "'" ? 60 : 1);
+    const on = sec(m[1], m[2]), off = sec(m[3], m[4]), n = parseInt(m[5], 10);
     return {
       ...base, type: 'custom', matched: true, rounds: n,
       tabataWorkSec: on, tabataRestSec: off,
       timecapSec: n * (on + off),
-      intervalNote: `${on}" on / ${off}" off × ${n}`,
+      intervalNote: `${m[1]}${m[2]} on / ${m[3]}${m[4]} off × ${n}`,
       warnings: ['enum-fallback'],
     };
   }

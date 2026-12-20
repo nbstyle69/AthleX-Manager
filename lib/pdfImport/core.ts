@@ -7,7 +7,7 @@ import { detectFormat, timecapOf, type FormatDetection } from './formats';
 import { looksLikeMovementLine, loneSexedCharges, parseMovementLine, resolveMovementName } from './movements';
 import { isWeightedMovement } from '@/lib/movements';
 import { parseStrengthLine } from './strength';
-import { buildComplex, complexDefinitions, COMPLEX_USE_RE, parseInlineComplex } from './complex';
+import { buildComplex, complexDefinitions, COMPLEX_USE_RE, joinComplexHeaders, parseInlineComplex } from './complex';
 import { parsedToMovementRow, serializeImportStrength, splitFemaleReps } from './serialize';
 import { detectComposite, oddEvenNote, rotationNote } from './composite';
 import { gymPrLabel } from '@/lib/gymMovements';
@@ -295,9 +295,12 @@ function mergeWrappedLines(lines: string[]): string[] {
     if (!line) continue;
     const prev = out[out.length - 1];
     if (prev !== undefined) {
+      // `30"` puis `ON / 45" OFF X 4 Rounds :` : en-tête d'intervalle coupé par le PDF (lot 16).
+      if (/^\d+\s*["']$/.test(prev) && /^ON\s*\//i.test(line)) { out[out.length - 1] = `${prev} ${line}`; continue; }
       const open = (prev.match(/\(/g) ?? []).length > (prev.match(/\)/g) ?? []).length;
       const notBullet = !/^[-•·*\d🟣🔴🥇*]/u.test(line);
-      const continuation = notBullet && !/[.:!?"»]$/.test(prev)
+      // `Min 2 : …` ouvre toujours sa propre ligne, même après `Min 1 : …` (lot 16).
+      const continuation = notBullet && !MINUTE_PREFIX_RE.test(line) && !/[.:!?"»]$/.test(prev)
         && (/^[a-zà-ü(]/.test(line) || (open && !/^[A-Z]\)/.test(line)) || MINUTE_PREFIX_RE.test(prev));
       if (open || continuation) { out[out.length - 1] = `${prev} ${line}`; continue; }
     }
@@ -444,7 +447,10 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
   const intervalNotes: string[] = [];
 
   const temporal = format.matched && format.type != null && format.type !== 'strength';
-  const strengthMode = isStrengthEntry(block, section.title, lines, temporal);
+  // Les parts d'un `Complexe :` seul sur sa ligne (lot 16) ne comptent pas comme lignes de metcon.
+  const strengthMode = isStrengthEntry(block, section.title, joinComplexHeaders(lines), temporal);
+  /** Bloc de musculation pour les complexes du lot 16 : force, ou haltéro hors format temporel (EMOM… : hors lot). */
+  const complexStrength = strengthMode || (block === 'skill-haltero' && !temporal);
   const movements: ParsedMovement[] = [];
   const musculation: ParsedStrength[] = [];
   const warmup: string[] = [...draft.warmupLines];
@@ -462,7 +468,9 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
 
   // `- 1 RM sur le complexe*` + renvoi `*1 Power Clean + 1 Push Press + …` → une ligne force non
   // structurée portant le complexe ; le renvoi est consommé (pas de note dupliquée).
-  const allLines = [...mergeWrappedLines(draft.sharedLines), ...lines];
+  const merged = [...mergeWrappedLines(draft.sharedLines), ...lines];
+  // Musculation : `Complexe :` seul + lignes `N A` / `+ N B` → une ligne (lot 16).
+  const allLines = complexStrength ? joinComplexHeaders(merged) : merged;
   const rmIdx = allLines.findIndex(l => RM_COMPLEX_RE.test(normalizeQuotes(l)));
   const footIdx = rmIdx >= 0 ? allLines.findIndex(l => COMPLEX_FOOTNOTE_RE.test(normalizeQuotes(l))) : -1;
   if (rmIdx >= 0) {
@@ -482,7 +490,7 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
   }
 
   // Complexes (lot 5) : `Complexe = …`, renvois `*` / `**` rattachés à leur usage `S×R Complexe*`.
-  const complexOpts = { synonyms: profile.synonyms, typoFixes: profile.typoFixes, defaultSets: format.rounds ?? 1 };
+  const complexOpts = { synonyms: profile.synonyms, typoFixes: profile.typoFixes, defaultSets: format.rounds ?? 1, strength: complexStrength };
   const usedMarks = new Set(allLines.flatMap((l, i) => {
     const u = i === rmIdx ? null : normalizeQuotes(l).match(COMPLEX_USE_RE);
     return u ? [u[3]] : [];
@@ -495,8 +503,11 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
   const explicitLevel = section.levelLines ?? [];
   const workLines = lines.filter(l => looksLikeMovementLine(l) && !SETS_HEADER_RE.test(l) && !REST_LINE_RE.test(normalizeQuotes(l))).length;
   let setsHeader: number | null = null;
-  /** Deuxième en-tête `N Rounds :` de la section, tel qu'écrit, en attente de sa 1re ligne (lot 14). */
-  let nextHeader: string | null = null;
+  /**
+   * En-têtes `N Rounds :` après le premier, tels qu'écrits, avec les mouvements qui les suivent
+   * jusqu'au suivant : une note « N Rounds : A, B » chacun (lot 14, toutes lignes depuis le lot 16).
+   */
+  const nextHeaders: { header: string; names: string[]; first: ParsedMovement | ParsedStrength | null }[] = [];
   for (const [idx, raw] of allLines.entries()) {
     if (idx === rmIdx || idx === footIdx || defLines.has(idx)) continue;
     if (composite?.structural.has(idx)) continue;
@@ -507,7 +518,7 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
     if (!line) continue;
     const header = line.match(SETS_HEADER_RE);
     if (header) {
-      if (setsHeader != null) nextHeader = line.replace(/^[-•·*]\s*/, '').replace(/\s*:\s*$/, '');
+      if (setsHeader != null) nextHeaders.push({ header: line.replace(/^[-•·*]\s*/, '').replace(/\s*:\s*$/, ''), names: [], first: null });
       setsHeader = parseInt(header[1], 10);
     }
 
@@ -627,13 +638,12 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
           if (split.note) femaleReps.push(split.note);
         }
         if (minuteNote) mv.movement.note = mv.movement.note ? `${minuteNote} · ${mv.movement.note}` : minuteNote;
-        // Deux en-têtes successifs : le second ouvre une séquence traitée → structure en notes, telle qu'écrite.
-        if (nextHeader && mv.movement.seq_count) {
-          mv.movement.alt_note = [`${nextHeader} : ${mv.movement.name}`, mv.movement.alt_note].filter(Boolean).join('\n');
-        }
-        nextHeader = null;
+        // Second en-tête : ses mouvements, en note telle qu'écrite (écrite après la boucle).
+        const group = nextHeaders[nextHeaders.length - 1];
+        if (group) group.names.push(mv.movement.name);
         const gym = gymPercentStrength(mv.movement, mv.movement.seq_count ?? gymSets(minuteNote, setsHeader, format, workLines));
-        if (gym) { musculation.push(gym); continue; }
+        if (gym) { if (group) group.first ??= gym; musculation.push(gym); continue; }
+        if (group) group.first ??= mv.movement;
         // La quantité d'un intervalle est sa durée de travail : `30 s Row` (forme de l'éditeur).
         if (intNoQty && composite?.kind === 'intervals') {
           // `INT 1 : Cal Row` : l'unité écrite ne tient pas avec la durée sur la ligne → notes.
@@ -657,6 +667,11 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
     if (/^[-•·*]/.test(line)) { paragraphs.push(line.replace(/^[-•·*]\s*/, '')); continue; }
     if (SUBBLOCK_STRICT_RE.test(line)) continue;
     if (!SUBBLOCK_RE.test(line) || looksLikeMovementLine(line)) paragraphs.push(line);
+  }
+
+  for (const g of nextHeaders) {
+    if (g.first) g.first.alt_note = [`${g.header} : ${g.names.join(', ')}`, g.first.alt_note].filter(Boolean).join('\n');
+    else paragraphs.push(g.header);
   }
 
   const empty = movements.length === 0 && musculation.length === 0 && paragraphs.length === 0
