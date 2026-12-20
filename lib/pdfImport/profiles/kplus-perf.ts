@@ -152,7 +152,6 @@ export const kplusPerf: SourceProfile = {
     'tirage bûcherons': 'Tirage bûcherons',
     'snatch high pull': 'Snatch High Pull',
     'clean pull': 'Clean Pull',
-    'snatch pull': 'Snatch High Pull',
     'squat snatch': 'Squat Snatch',
     'power snatch': 'Power Snatch',
     'squat clean': 'Squat Clean',
@@ -173,6 +172,7 @@ export const kplusPerf: SourceProfile = {
 
   typoFixes: {
     'HATLERO': 'HALTERO',
+    'GDH': 'GHD',
     'WAMR-UPS': 'WARM-UPS',
     'WAMR UPS': 'WARM-UPS',
     'AMQAP': 'AMRAP',

@@ -87,13 +87,41 @@ function lookupSyn(key: string, table: Record<string, string>): Resolution | nul
 /** `P&D` (pause & descente), `P&P`… : qualificatif d'exécution, pas une partie du nom. */
 export const EXEC_QUALIFIER_RE = /\s*\b(P&[A-Z])\b\s*/;
 
-/** Retire les qualificatifs entre parenthèses de type `(technique)`, normalise `2DB` → `Dual DB`. */
+/** Préfixe `Dual DB`, `Double DB`, `2DB`, `2XDB` : nombre d'haltères, résolu comme `DB` (lot 15 de #521). */
+const DB_COUNT_RE = /^(?:dual|double|2\s*x?)\s*DB\b/i;
+
+/** Retire les qualificatifs entre parenthèses de type `(technique)` ; préfixe `Dual DB` / `2DB` → `DB`, `2DB` ailleurs → `Dual DB`. */
 export function cleanMovementName(raw: string): string {
   return stripAccents(raw)
     .replace(/\((?:technique|resistance|résistance|skill)\)/gi, '')
+    .trim()
+    .replace(DB_COUNT_RE, 'DB')
     .replace(/\b2\s*DB\b/gi, 'Dual DB')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+/**
+ * Résolution d'un nom de ligne (lot 15 de #521) : le nombre d'haltères (`Dual DB`) et le
+ * qualificatif `Strict` sans entrée Strict au catalogue restent en note, jamais perdus.
+ */
+export function resolveLineName(name: string, synonyms: Record<string, string>): { res: Resolution; notes: string[] } {
+  const notes: string[] = [];
+  const db = name.trim().match(DB_COUNT_RE);
+  if (db) notes.push(db[0]);
+  let res = resolveMovementName(name, synonyms);
+  const strict = name.match(/^strict\s+(.+)$/i);
+  if (!res.resolved && strict) {
+    const rest = resolveMovementName(strict[1], synonyms);
+    if (rest.resolved) { res = rest; notes.unshift('Strict'); }
+  }
+  return { res, notes };
+}
+
+/** Référence d'un « RM X » : `Jerk` seul ne dit pas lequel, il reste tel qu'écrit (lot 15). */
+export function resolveRmRef(raw: string, synonyms: Record<string, string>): Resolution {
+  if (normKey(cleanMovementName(raw)) === 'jerk') return { name: raw.trim(), resolved: false };
+  return resolveMovementName(raw, synonyms);
 }
 
 /** Similarité de Levenshtein normalisée (1 = identique). */
@@ -277,7 +305,10 @@ export function parseMovementLine(rawLine: string, opts: MovementParseOptions): 
   // RPE (entre parenthèses, en suffixe, ou après @)
   const paren = extractParens(line);
   line = paren.rest;
+  /** `(Ring Rows ou Jumping Pull-ups)`, `(ou Squat Thrusts)` : alternative, en note de séance (lot 15). */
+  const parenAlts: string[] = [];
   for (const n of paren.notes) {
+    if (/^(?:ou|or)\s+\S/i.test(n.trim()) || splitAlternative(n.trim())) { parenAlts.push(n.trim()); continue; }
     const rpe = normalizeRpe(n);
     if (rpe && /^RPE/i.test(n.trim())) { charge = rpe; continue; }
     // `(6/9kg)`, `(24kg)` : une charge, pas une note (ordre du profil, comme `6/9kg` nu).
@@ -379,6 +410,13 @@ export function parseMovementLine(rawLine: string, opts: MovementParseOptions): 
     name = tail[1];
     notes.push(/^same time$/i.test(tail[2]) ? `simultané avec ${tail[3]}` : `${tail[2]} ${tail[3]}`);
   }
+  // `Paliers HSW` : le mot reste en note de séance, le mouvement est résolu (lot 15).
+  const palier = name.match(/^(pall?iers?)\s+(.+)$/i);
+  if (palier) name = palier[2];
+  // `8 ou 10 Burpees` : la 1re quantité sur la ligne, l'autre en note (règle « A ou B »).
+  const orQty = name.match(/^(?:ou|or)\s+(\d+(?:[.,]\d+)?)\s+(.+)$/i);
+  let qtyNote: string | null = null;
+  if (orQty && !/^(?:reps?|s[ée]ries?|sets?|rounds?|tours?)\b/i.test(orQty[2])) { name = orQty[2]; qtyNote = `${reps} ${orQty[2]} : ou ${orQty[1]}`; }
   // `Strict HSPU 2" pause tête ras le sol*` : la consigne de pause/hold devient une note
   const pause = name.match(/^(.+?)\s+(\d+\s*["']?\s*(?:pause|hold|sec)\b.*)$/i);
   if (pause) { name = pause[1]; notes.push(pause[2].trim()); }
@@ -393,8 +431,12 @@ export function parseMovementLine(rawLine: string, opts: MovementParseOptions): 
     : assignCharges(charge, opts.chargeOrder);
   const alt = splitAlternative(name);
   if (alt) name = alt.first;
-  const res = resolveMovementName(name, opts.synonyms);
-  const sessionNote = [alt?.note, seq?.note(res.name)].filter(Boolean).join('\n');
+  const { res, notes: nameNotes } = resolveLineName(name, opts.synonyms);
+  // Qualificatifs du nom (`Paliers`, `Strict`, `Dual DB`) : note de séance « Mvt : … », comme T&G.
+  const qualifiers = [palier?.[1], ...nameNotes].filter(Boolean);
+  const qualNote = qualifiers.length ? `${res.name} : ${qualifiers.join(', ')}` : null;
+  const parenNote = parenAlts.length ? `${res.name} : ${parenAlts.join(' · ')}` : null;
+  const sessionNote = [qualNote, qtyNote, parenNote, alt?.note, seq?.note(res.name)].filter(Boolean).join('\n');
 
   return {
     movement: {

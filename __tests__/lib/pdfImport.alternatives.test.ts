@@ -53,17 +53,22 @@ describe('décision 3 — plus de deux options', () => {
   });
 });
 
-describe('décision 4 — pas une alternative : comportement actuel', () => {
+describe('décision 4 — pas une alternative (lot 15 : « 8 ou 10 Mvt » et parenthèses passent en note)', () => {
   it.each(['8 ou 10 reps', '2 ou 3 séries', '10 ou Burpees', 'Burpees ou 10'])('%s', s => {
     expect(splitAlternative(s)).toBeNull();
   });
-  it('« 8 ou 10 Burpees » n’est pas une alternative', () => {
-    expect(parseMovementLine('- 8 ou 10 Burpees', FH)?.movement.alt_note).toBeUndefined();
+  it('« 8 ou 10 Burpees » : la 1re quantité sur la ligne, l’autre en note (lot 15)', () => {
+    const m = parseMovementLine('- 8 ou 10 Burpees', FH)!.movement;
+    expect(m).toMatchObject({ name: 'Burpees', resolved: true, reps: '8' });
+    expect(m.alt_note).toBe('8 Burpees : ou 10');
   });
-  it('une alternative entre parenthèses reste une consigne de la ligne', () => {
+  it('« 2 ou 3 séries de 10 Box Jumps » : comportement actuel', () => {
+    expect(parseMovementLine('- 2 ou 3 séries de 10 Box Jumps', FH)?.movement.alt_note).toBeUndefined();
+  });
+  it('une alternative entre parenthèses va en note de séance (lot 15)', () => {
     const m = parseMovementLine('- 10 Pull-ups (Ring Rows ou Jumping Pull-ups)', FH)!.movement;
-    expect(m).toMatchObject({ name: 'Pull-ups', note: 'Ring Rows ou Jumping Pull-ups' });
-    expect(m.alt_note).toBeUndefined();
+    expect(m).toMatchObject({ name: 'Pull-ups', note: null, alt_note: 'Pull-ups : Ring Rows ou Jumping Pull-ups' });
+    expect(parseMovementLine('- 10 Burpees (ou Squat Thrusts)', FH)!.movement.alt_note).toBe('Burpees : ou Squat Thrusts');
   });
   it('une alternative dans un complexe : comportement actuel', () => {
     const { row } = day('HALTERO', '- 4X2 1 Power Clean ou Hang Clean + 1 Push Jerk');

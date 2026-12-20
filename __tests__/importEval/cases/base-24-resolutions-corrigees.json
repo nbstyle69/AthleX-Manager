@@ -1,0 +1,89 @@
+{
+  "id": "base-24-resolutions-corrigees",
+  "ce_que_le_cas_teste": "Résolutions corrigées du lot 15 (K+ Perf), valeurs fictives. Séance 1 (force) : Snatch Pull résolu en Snatch Pull (plus en Snatch High Pull), Snach corrigé, « RM Jerk » en référence de % gardé tel qu'écrit (jamais Split Jerk). Séance 2 : Bar Facing Burpees et BFB distincts de Burpees Over the Bar, DB Snatch résolu en Alt DB Snatch (décision de Nab), qualificatif Strict gardé en note quand le catalogue n'a pas d'entrée Strict (BMU, RMU, T2B, Ring Dips), « 8 ou 10 Burpees » (1re quantité sur la ligne, l'autre en note) et alternative entre parenthèses. Séance 3 : Double Touch, Triple Touch, Transition Ring et Hip Ring élastique restent en texte libre, sans mouvement.",
+  "piege": null,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\njeudi\n🎯 HALTERO\n- 5X3 Snatch Pull @90%\n- 5X2 Push Jerk @70% (RM Jerk)\n- 4X2 Power Snach @65%"
+    },
+    {
+      "index": 3,
+      "text": "DELOAD\nvendredi\n🎯 METCON\nFor Time (CAP 12')\n- 10 DB Snatch 22,5/15kg\n- 10 Bar Facing Burpees\n- 10 BFB\n- 5 Strict BMU\n- 5 Strict RMU\n- 10 Strict T2B\n- 10 Strict Ring Dips\n- 8 ou 10 Burpees\n- 10 Burpees (ou Squat Thrusts)"
+    },
+    {
+      "index": 4,
+      "text": "DELOAD\nsamedi\n🎯 GYM\nSkill :\n- Double Touch\n- Triple Touch\n- Transition Ring\n- Hip Ring élastique"
+    }
+  ],
+  "expected": [
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-07",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "HALTERO — Snatch Pull & Push Jerk & Power Snatch",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": [
+        "Snatch Pull — 5 × 3 @ 90 %1RM",
+        "Push Jerk — 5 × 2 — charge 70 % du RM Jerk",
+        "Power Snatch — 4 × 2 @ 65 %1RM"
+      ]
+    },
+    {
+      "time_cap_seconds": 720,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Bar Muscle-ups : Strict\nRing Muscle-ups : Strict\nToes-to-Bar : Strict\nRing Dips : Strict\n8 Burpees : ou 10\nBurpees : ou Squat Thrusts",
+      "scheduled_date": "2027-01-08",
+      "block_name": "wod",
+      "wod_type": "for-time",
+      "title": "METCON — Alt DB Snatch & Bar Facing Burpees & Bar Muscle-ups (For Time)",
+      "leaderboard_enabled": true,
+      "score_type": "time",
+      "description": [
+        "10 Alt DB Snatch (15/22.5 kg)",
+        "10 Bar Facing Burpees",
+        "10 Bar Facing Burpees",
+        "5 Bar Muscle-ups",
+        "5 Ring Muscle-ups",
+        "10 Toes-to-Bar",
+        "10 Ring Dips",
+        "8 Burpees",
+        "10 Burpees"
+      ]
+    },
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Skill :\nDouble Touch\nTriple Touch\nTransition Ring\nHip Ring élastique",
+      "scheduled_date": "2027-01-09",
+      "block_name": "skill-gym",
+      "wod_type": "custom",
+      "title": "GYM",
+      "leaderboard_enabled": false,
+      "score_type": null,
+      "description": []
+    }
+  ]
+}

@@ -296,7 +296,7 @@
       "movements": [
         {
           "name": "Bulgarian Split Squat",
-          "resolved": false,
+          "resolved": true,
           "reps": "6",
           "charge_h": "RPE 10",
           "charge_f": "RPE 10",
@@ -306,7 +306,7 @@
         },
         {
           "name": "Bulgarian Split Squat",
-          "resolved": false,
+          "resolved": true,
           "reps": "6",
           "charge_h": "RPE 10",
           "charge_f": "RPE 10",
@@ -331,9 +331,7 @@
       "rank": false,
       "source_profile": "kplus-perf",
       "source_page": 2,
-      "warnings": [
-        "movement-unresolved"
-      ],
+      "warnings": [],
       "source_lines": [
         "Pour les charges, nous allons réaliser ce même bloc sur 3 semaines. Je vous demande donc de commencer en RPE",
         "7/8, puis semaine 2 en RPE 8/9, puis semaine 3 en RPE 9/10.",
@@ -410,7 +408,7 @@
           "resolved": true,
           "sets": 1,
           "reps": 1,
-          "percent": 50,
+          "percent": null,
           "rpe": null,
           "charge_note": null,
           "tempo": null,
@@ -434,11 +432,12 @@
                 "name": "Split Jerk"
               }
             ],
-            "refName": "Split Jerk",
+            "refName": null,
             "loadKg": null,
             "unrefLoad": null,
             "refOutside": false,
-            "note": null
+            "note": null,
+            "loadNote": "50 % du RM JERK"
           }
         }
       ],
@@ -516,7 +515,7 @@
       "title": "HALTERO — BACK RACK SPLIT JERK (EMOM 8')",
       "movements": [
         {
-          "name": "Back Rack Split Jerk",
+          "name": "Back rack Split Jerk",
           "resolved": true,
           "reps": "1",
           "charge_h": "70-80%",
@@ -775,14 +774,15 @@
       "title": "RENFO — BONUS",
       "movements": [
         {
-          "name": "Dual DB Floor Press",
-          "resolved": false,
+          "name": "DB Floor Press",
+          "resolved": true,
           "reps": "15",
           "charge_h": null,
           "charge_f": null,
           "reps_h": null,
           "reps_f": null,
-          "note": "+lourd que semaine 2"
+          "note": "+lourd que semaine 2",
+          "alt_note": "DB Floor Press : 2DB"
         }
       ],
       "musculation": [],
@@ -801,9 +801,7 @@
       "rank": false,
       "source_profile": "kplus-perf",
       "source_page": 3,
-      "warnings": [
-        "movement-unresolved"
-      ],
+      "warnings": [],
       "source_lines": [
         "Pour les charges, nous allons réaliser ce même bloc sur 3 semaines. Je vous demande donc de commencer en RPE 7/8, puis semaine 2 en RPE 8/9, puis semaine 3 en RPE 9/10.",
         "L'objectif est de monter progressivement les charges au fur et à mesure des 3 semaines et, plus globalement, des 20 semaines. 💪",
@@ -1123,14 +1121,15 @@
       "title": "RENFO — BONUS",
       "movements": [
         {
-          "name": "Dual DB Curl Biceps prise marteau",
+          "name": "DB Curl Biceps prise marteau",
           "resolved": false,
           "reps": "10",
           "charge_h": null,
           "charge_f": null,
           "reps_h": null,
           "reps_f": null,
-          "note": "+ lourds que semaine 2"
+          "note": "+ lourds que semaine 2",
+          "alt_note": "DB Curl Biceps prise marteau : 2DB"
         }
       ],
       "musculation": [],
@@ -1197,7 +1196,7 @@
         },
         {
           "name": "Burpees Target",
-          "resolved": false,
+          "resolved": true,
           "reps": "20",
           "charge_h": null,
           "charge_f": null,
@@ -1222,9 +1221,7 @@
       "rank": false,
       "source_profile": "kplus-perf",
       "source_page": 5,
-      "warnings": [
-        "movement-unresolved"
-      ],
+      "warnings": [],
       "source_lines": [
         "ERGO MIXT (RPE5/6 max)",
         "Dans une fenêtre de maximum 20' :",
@@ -1606,13 +1603,13 @@
       "movements": [],
       "musculation": [
         {
-          "exercise": "Dual DB Romanian Deadlift",
-          "resolved": false,
+          "exercise": "DB Romanian Deadlift",
+          "resolved": true,
           "sets": 5,
           "reps": 6,
           "percent": null,
           "rpe": "10",
-          "charge_note": null,
+          "charge_note": "Dual DB",
           "tempo": "3\" pause ras le sol",
           "rest": null
         }
@@ -1632,9 +1629,7 @@
       "rank": false,
       "source_profile": "kplus-perf",
       "source_page": 6,
-      "warnings": [
-        "movement-unresolved"
-      ],
+      "warnings": [],
       "source_lines": [
         "Pour les charges, nous allons réaliser ce même bloc sur 3 semaines. Je vous demande donc de commencer en RPE 7/8, puis semaine 2 en RPE 8/9, puis semaine 3 en RPE 9/10.",
         "L'objectif est de monter progressivement les charges au fur et à mesure des 3 semaines et, plus globalement, des 20 semaines. 💪",
@@ -1648,14 +1643,15 @@
       "title": "RENFO — BONUS",
       "movements": [
         {
-          "name": "Dual DB Suitcase Walking Lunges",
+          "name": "DB Suitcase Walking Lunges",
           "resolved": false,
           "reps": "12",
           "charge_h": null,
           "charge_f": null,
           "reps_h": null,
           "reps_f": null,
-          "note": null
+          "note": null,
+          "alt_note": "DB Suitcase Walking Lunges : Dual DB"
         },
         {
           "name": "Single leg Hamstring curl on medball",
@@ -1796,24 +1792,26 @@
       "title": "RENFO — BENCH · Option A",
       "movements": [
         {
-          "name": "Dual DB Bench Press",
-          "resolved": false,
+          "name": "DB Bench Press",
+          "resolved": true,
           "reps": "4",
           "charge_h": "RPE 10",
           "charge_f": "RPE 10",
           "reps_h": null,
           "reps_f": null,
-          "note": null
+          "note": null,
+          "alt_note": "DB Bench Press : 2DB"
         },
         {
-          "name": "Dual DB Rowing",
+          "name": "DB Rowing",
           "resolved": false,
           "reps": "6",
           "charge_h": "RPE 10",
           "charge_f": "RPE 10",
           "reps_h": null,
           "reps_f": null,
-          "note": null
+          "note": null,
+          "alt_note": "DB Rowing : 2DB"
         }
       ],
       "musculation": [],
@@ -1860,8 +1858,8 @@
           "note": null
         },
         {
-          "name": "Chin-ups",
-          "resolved": false,
+          "name": "Chin-Ups",
+          "resolved": true,
           "reps": "5-10",
           "charge_h": "RPE 9",
           "charge_f": "RPE 9",
@@ -1886,9 +1884,7 @@
       "rank": false,
       "source_profile": "kplus-perf",
       "source_page": 7,
-      "warnings": [
-        "movement-unresolved"
-      ],
+      "warnings": [],
       "source_lines": [
         "Pour les charges, nous allons réaliser ce même bloc sur 3 semaines. Je vous demande donc de commencer en RPE 7/8, puis semaine 2 en RPE 8/9, puis semaine 3 en RPE 9/10.",
         "L'objectif est de monter progressivement les charges au fur et à mesure des 3 semaines et, plus globalement, des 20 semaines. 💪",
@@ -1959,16 +1955,10 @@
   ],
   "unresolved_movements": [
     "Bird Dog Knees Up",
-    "Bulgarian Split Squat",
-    "Burpees Target",
-    "Chin-ups",
     "Copenhagen Plank Hold",
-    "Dual DB Bench Press",
-    "Dual DB Curl Biceps prise marteau",
-    "Dual DB Floor Press",
-    "Dual DB Romanian Deadlift",
-    "Dual DB Rowing",
-    "Dual DB Suitcase Walking Lunges",
+    "DB Curl Biceps prise marteau",
+    "DB Rowing",
+    "DB Suitcase Walking Lunges",
     "Erg",
     "Lunges Dual DB",
     "Single leg Hamstring curl on medball",
