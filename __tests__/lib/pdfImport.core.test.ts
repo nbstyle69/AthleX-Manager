@@ -68,9 +68,12 @@ describe('resolveMovementName (§7)', () => {
     ['Wall Walk', 'Wall Walk'],
     ['Jerk', 'Split Jerk'],
     ['Split jerk', 'Split Jerk'],
-    ['Snatch Pull', 'Snatch High Pull'],
+    ['Snatch Pull', 'Snatch Pull'],
     ['Snatch High Pull', 'Snatch High Pull'],
-    ['Back Rack Split Jerk', 'Back Rack Split Jerk'],
+    // Ligne de la prod ajoutée hors dépôt (back_rack_splitjerk), casse de la prod.
+    ['Back Rack Split Jerk', 'Back rack Split Jerk'],
+    ['Chin-ups', 'Chin-Ups'],
+    ['Chin-up', 'Chin-Ups'],
     ['DB Strict Press', 'DB Strict Press'],
     ['Tall Clean', 'Tall Clean'],
     ['Zercher Squat', 'Zercher Squat'],
@@ -82,11 +85,12 @@ describe('resolveMovementName (§7)', () => {
     expect(r.resolved).toBe(false);
     expect(r.name).toBe('Copenhagen Plank Hold');
   });
-  it.each(['Chin-ups', 'Chin-up', 'Chin up'])('%s → non résolu (absent du catalogue, pas de mapping arbitraire)', raw => {
+  it.each(['Chin up'])('%s → non résolu (pas de mapping arbitraire)', raw => {
     expect(resolveMovementName(raw, kplusPerf.synonyms).resolved).toBe(false);
   });
-  it('2DB → Dual DB (DB seul conservé), Erg non résolu', () => {
-    expect(resolveMovementName('2DB Floor Press', kplusPerf.synonyms)).toEqual({ name: 'Dual DB Floor Press', resolved: false });
+  it('2DB / Dual DB → DB (lot 15), Erg non résolu', () => {
+    expect(resolveMovementName('2DB Floor Press', kplusPerf.synonyms)).toEqual({ name: 'DB Floor Press', resolved: true });
+    expect(resolveMovementName('2DB Rowing', kplusPerf.synonyms)).toEqual({ name: 'DB Rowing', resolved: false });
     expect(resolveMovementName('2DB Thruster', kplusPerf.synonyms)).toEqual({ name: 'DB Thruster', resolved: true });
     expect(resolveMovementName('DB Snatch', kplusPerf.synonyms).name).not.toContain('Dual');
     expect(resolveMovementName('Erg', kplusPerf.synonyms).resolved).toBe(false);
@@ -125,7 +129,7 @@ E2MOM X5
     const skill = r.entries.find(e => e.title.includes('JERK SKILL'))!;
     expect(skill.movements).toEqual([]);
     expect(serializeImportStrength(skill.musculation).lines)
-      .toEqual(['Complexe — 1 Power Clean + 1 Push Press + 1 Power Jerk — 1 × 1 — charge 50 % du RM Split Jerk']);
+      .toEqual(['Complexe — 1 Power Clean + 1 Push Press + 1 Power Jerk — 1 × 1 — charge 50 % du RM JERK']);
     expect(serializeImportStrength(skill.musculation).complexNotes).toEqual([]);
     expect(skill.warnings).not.toContain('complex-reference-missing');
     expect(r.unresolved_movements.some(n => n.includes('+'))).toBe(false);

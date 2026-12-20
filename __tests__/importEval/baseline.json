@@ -954,9 +954,9 @@
         "canonique",
         "canonique",
         "canonique",
-        "structurée"
+        "canonique"
       ],
-      "notes": 3,
+      "notes": 4,
       "texte_perdu": 0,
       "a_verifier": true,
       "colonnes": {
@@ -971,18 +971,18 @@
         "leaderboard_enabled": true,
         "score_type": true,
         "text_mode": true,
-        "description": false,
-        "notes": false
+        "description": true,
+        "notes": true
       }
     },
     "base-21-alternatives/3": {
-      "prete": true,
+      "prete": false,
       "lignes": [
         "canonique",
         "canonique",
         "canonique"
       ],
-      "notes": 0,
+      "notes": 1,
       "texte_perdu": 0,
       "a_verifier": true,
       "colonnes": {
@@ -1082,6 +1082,182 @@
         "canonique"
       ],
       "notes": 1,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-23-synonymes-catalogue/1": {
+      "prete": false,
+      "lignes": [
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique"
+      ],
+      "notes": 1,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-23-synonymes-catalogue/2": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-23-synonymes-catalogue/3": {
+      "prete": false,
+      "lignes": [
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique"
+      ],
+      "notes": 3,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-24-resolutions-corrigees/1": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-24-resolutions-corrigees/2": {
+      "prete": false,
+      "lignes": [
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique"
+      ],
+      "notes": 6,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-24-resolutions-corrigees/3": {
+      "prete": true,
+      "lignes": [],
+      "notes": 0,
       "texte_perdu": 0,
       "a_verifier": null,
       "colonnes": {
@@ -1554,18 +1730,36 @@
       "indicateur": "notes",
       "raison": "Note de séquence imposée par la décision 2 du lot 14 (« Handstand Walk : en 3 × 4 m, 15\" de pause »), acceptée par Nab le 19/12/2026.",
       "valeur": 1
+    },
+    {
+      "seance": "base-21-alternatives/2",
+      "indicateur": "notes",
+      "raison": "Point 3 du brief du lot 15 (nbstyle69/AthleX-Manager#521) : l'alternative entre parenthèses va en note de séance, forme déjà attendue par le témoin ; accepté par Nab le 20/12/2026.",
+      "valeur": 4
+    },
+    {
+      "seance": "base-21-alternatives/3",
+      "indicateur": "notes",
+      "raison": "Point 3 du brief du lot 15 (nbstyle69/AthleX-Manager#521) : « 8 ou 10 Burpees » garde la 1re quantité sur la ligne, l'autre en note ; accepté par Nab le 20/12/2026.",
+      "valeur": 1
+    },
+    {
+      "seance": "base-21-alternatives/3",
+      "indicateur": "prete",
+      "raison": "Point 3 du brief du lot 15 (nbstyle69/AthleX-Manager#521) : la note « 8 Burpees : ou 10 » rend la séance à relire dans Modifier ; accepté par Nab le 20/12/2026.",
+      "valeur": false
     }
   ],
   "retraits": [],
   "indicateurs": {
-    "seances": 62,
-    "pct_pretes": 72.6,
-    "pct_pretes_hors_C": 72.6,
-    "lignes": 122,
-    "pct_canoniques": 97.5,
-    "pct_structurees": 2.5,
+    "seances": 68,
+    "pct_pretes": 69.1,
+    "pct_pretes_hors_C": 69.1,
+    "lignes": 161,
+    "pct_canoniques": 98.8,
+    "pct_structurees": 1.2,
     "pct_brutes": 0,
-    "lignes_notes": 19,
+    "lignes_notes": 31,
     "pct_score_type": 100,
     "pct_text_mode": 100,
     "pct_a_verifier": 100,
@@ -1573,7 +1767,7 @@
     "exactitude": {
       "block_name": 100,
       "wod_type": 100,
-      "title": 93.5,
+      "title": 94.1,
       "time_cap_seconds": 100,
       "rounds": 100,
       "emom_interval_minutes": 100,
@@ -1582,8 +1776,8 @@
       "leaderboard_enabled": 100,
       "score_type": 100,
       "text_mode": 100,
-      "description": 91.9,
-      "notes": 91.9
+      "description": 94.1,
+      "notes": 94.1
     },
     "manquantes": 0,
     "inventees": 0,

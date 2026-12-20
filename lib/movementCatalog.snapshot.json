@@ -1,5 +1,43 @@
 [
   {
+    "id": "ab_wheel",
+    "name": "Ab Wheel Rollout",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "abmat_crunch",
+    "name": "AbMat Crunch",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "air_squat",
     "name": "Air Squats",
     "family": "bodyweight",
@@ -37,6 +75,63 @@
     "badge_key": null,
     "active": true,
     "version": 2
+  },
+  {
+    "id": "arnold_press",
+    "name": "Arnold Press",
+    "family": "dumbbell",
+    "pattern": [
+      "push_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "back_extension",
+    "name": "Back Extension",
+    "family": "bodyweight",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "back_rack_reverse_lunge",
+    "name": "Back Rack Reverse Lunges",
+    "family": "barbell",
+    "pattern": [
+      "lunge"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "back_rack_split_jerk",
@@ -77,6 +172,82 @@
     "version": 2
   },
   {
+    "id": "back_rack_splitjerk",
+    "name": "Back rack Split Jerk",
+    "family": "barbell",
+    "pattern": [
+      "push_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": false,
+    "version": 1
+  },
+  {
+    "id": "banded_dead_bug",
+    "name": "Banded Deadbugs",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "banded_hip_abduction",
+    "name": "Banded Hip Abduction",
+    "family": "bodyweight",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "banded_leg_extension",
+    "name": "Banded Leg Extensions",
+    "family": "bodyweight",
+    "pattern": [
+      "squat"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "pull_up_banded",
     "name": "Banded Pull-Ups",
     "family": "gym",
@@ -113,6 +284,25 @@
     "badge_key": null,
     "active": true,
     "version": 2
+  },
+  {
+    "id": "banded_seated_hamstring_curl",
+    "name": "Banded Seated Hamstring Curls",
+    "family": "bodyweight",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "bar_facing_burpee",
@@ -155,6 +345,101 @@
     "version": 2
   },
   {
+    "id": "barbell_curl",
+    "name": "Barbell Curl",
+    "family": "barbell",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "barbell_front_raise",
+    "name": "Barbell Front Raise",
+    "family": "barbell",
+    "pattern": [
+      "push_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "barbell_row",
+    "name": "Barbell Row",
+    "family": "barbell",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "barbell_shrug",
+    "name": "Barbell Shrug",
+    "family": "barbell",
+    "pattern": [
+      "pull_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "barbell_split_squat",
+    "name": "Barbell Split Squat",
+    "family": "barbell",
+    "pattern": [
+      "lunge"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "bear_crawl",
     "name": "Bear Crawl",
     "family": "bodyweight",
@@ -173,6 +458,44 @@
     "badge_key": null,
     "active": true,
     "version": 2
+  },
+  {
+    "id": "behind_neck_press",
+    "name": "Behind The Neck Press",
+    "family": "barbell",
+    "pattern": [
+      "push_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "bench_dip",
+    "name": "Bench Dips",
+    "family": "bodyweight",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "bench_press",
@@ -194,6 +517,25 @@
     "version": 2
   },
   {
+    "id": "bent_over_lateral_raise",
+    "name": "Bent Over Lateral Raise",
+    "family": "dumbbell",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "bike_erg",
     "name": "Bike Erg",
     "family": "erg",
@@ -212,6 +554,63 @@
     "badge_key": "mv_bike",
     "active": true,
     "version": 2
+  },
+  {
+    "id": "bird_dog",
+    "name": "Bird Dog",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "bird_dog_hold",
+    "name": "Bird Dog tenu",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "bodyweight_triceps_extension",
+    "name": "Bodyweight Triceps Extensions",
+    "family": "bodyweight",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "box_dip",
@@ -350,6 +749,45 @@
     "version": 2
   },
   {
+    "id": "broad_jump",
+    "name": "Broad Jumps",
+    "family": "bodyweight",
+    "pattern": [
+      "squat",
+      "mono"
+    ],
+    "modality": "M",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "bulgarian_split_squat",
+    "name": "Bulgarian Split Squat",
+    "family": "dumbbell",
+    "pattern": [
+      "squat"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "burpee_box_jump",
     "name": "Burpee Box Jump",
     "family": "bodyweight",
@@ -450,6 +888,293 @@
     "version": 2
   },
   {
+    "id": "burpee_pogo",
+    "name": "Burpees Pogo",
+    "family": "bodyweight",
+    "pattern": [
+      "core",
+      "mono"
+    ],
+    "modality": "M",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "burpee_target",
+    "name": "Burpees Target",
+    "family": "bodyweight",
+    "pattern": [
+      "core",
+      "mono"
+    ],
+    "modality": "M",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "cable_crunch",
+    "name": "Cable Crunch",
+    "family": "cable",
+    "pattern": [
+      "core"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "cable_curl",
+    "name": "Cable Curl",
+    "family": "cable",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "cable_fly",
+    "name": "Cable Fly",
+    "family": "cable",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "cable_front_raise",
+    "name": "Cable Front Raise",
+    "family": "cable",
+    "pattern": [
+      "push_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "cable_hip_abduction",
+    "name": "Cable Hip Abduction",
+    "family": "cable",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "cable_kickback",
+    "name": "Cable Kickback",
+    "family": "cable",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "cable_lateral_raise",
+    "name": "Cable Lateral Raise",
+    "family": "cable",
+    "pattern": [
+      "push_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "cable_overhead_extension",
+    "name": "Cable Overhead Triceps Extension",
+    "family": "cable",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "cable_pull_through",
+    "name": "Cable Pull-Through",
+    "family": "cable",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "cable_pullover",
+    "name": "Cable Pullover",
+    "family": "cable",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "cable_shrug",
+    "name": "Cable Shrug",
+    "family": "cable",
+    "pattern": [
+      "pull_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "bodyweight_calf_raise",
+    "name": "Calf Raise (bodyweight)",
+    "family": "bodyweight",
+    "pattern": [
+      "mono"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "chest_supported_row",
+    "name": "Chest Supported Row",
+    "family": "dumbbell",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "chest_to_bar",
     "name": "Chest-to-Bar",
     "family": "gym",
@@ -467,6 +1192,25 @@
     "badge_key": "mv_c2b",
     "active": true,
     "version": 2
+  },
+  {
+    "id": "chin_up",
+    "name": "Chin-Ups",
+    "family": "bodyweight",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "clean_and_jerk",
@@ -489,6 +1233,26 @@
     "version": 2
   },
   {
+    "id": "clean_high_pull",
+    "name": "Clean High Pull",
+    "family": "barbell",
+    "pattern": [
+      "hinge",
+      "pull_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "clean_pull",
     "name": "Clean Pull",
     "family": "barbell",
@@ -505,6 +1269,82 @@
     "weight_hybrid": 0,
     "badge_key": "mv_clean_pull",
     "active": false,
+    "version": 1
+  },
+  {
+    "id": "close_grip_bench",
+    "name": "Close Grip Bench Press",
+    "family": "barbell",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "close_grip_dips",
+    "name": "Close Grip Dips",
+    "family": "bodyweight",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "close_grip_pulldown",
+    "name": "Close Grip Lat Pulldown",
+    "family": "machine",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "close_grip_pull_up",
+    "name": "Close Grip Pull-Ups",
+    "family": "bodyweight",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
     "version": 1
   },
   {
@@ -527,6 +1367,272 @@
     "badge_key": null,
     "active": true,
     "version": 2
+  },
+  {
+    "id": "concentration_curl",
+    "name": "Concentration Curl",
+    "family": "dumbbell",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "converging_pulldown",
+    "name": "Converging Machine Pulldown",
+    "family": "machine",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "cossack_squat",
+    "name": "Cossack Squat",
+    "family": "bodyweight",
+    "pattern": [
+      "squat"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "cross_body_hammer_curl",
+    "name": "Cross-Body Hammer Curl",
+    "family": "dumbbell",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "floor_crunch",
+    "name": "Crunch",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "crunch_with_rotation",
+    "name": "Crunch With Rotation",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "towel_curl_isometric",
+    "name": "Curls isométriques à la serviette",
+    "family": "bodyweight",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "band_hammer_curl",
+    "name": "Curls marteau à l'élastique",
+    "family": "bodyweight",
+    "pattern": [
+      "pull_v"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "band_biceps_curl",
+    "name": "Curls à l'élastique",
+    "family": "bodyweight",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "band_curl_supine_grip",
+    "name": "Curls élastique prise supination large",
+    "family": "bodyweight",
+    "pattern": [
+      "pull_v"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "dball_carry",
+    "name": "D-Ball Carry",
+    "family": "carry",
+    "pattern": [
+      "carry"
+    ],
+    "modality": "W",
+    "unit_default": "m",
+    "units_allowed": [
+      "m"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "dball_clean",
+    "name": "D-Ball Clean",
+    "family": "other",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "dball_good_morning",
+    "name": "D-Ball Good Morning",
+    "family": "other",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "db_bench_press",
+    "name": "DB Bench Press",
+    "family": "dumbbell",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "db_box_step_over",
@@ -568,6 +1674,44 @@
     "version": 2
   },
   {
+    "id": "db_crush_grip_curl",
+    "name": "DB Crush Grip Curl",
+    "family": "dumbbell",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "db_curl",
+    "name": "DB Curl",
+    "family": "dumbbell",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "db_deadlift",
     "name": "DB Deadlift",
     "family": "dumbbell",
@@ -584,6 +1728,82 @@
     "weight_hybrid": 0,
     "badge_key": null,
     "active": false,
+    "version": 1
+  },
+  {
+    "id": "db_floor_press",
+    "name": "DB Floor Press",
+    "family": "dumbbell",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "db_fly",
+    "name": "DB Fly",
+    "family": "dumbbell",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "db_hip_thrust",
+    "name": "DB Hip Thrust",
+    "family": "dumbbell",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "db_kickback",
+    "name": "DB Kickback",
+    "family": "dumbbell",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
     "version": 1
   },
   {
@@ -606,6 +1826,25 @@
     "version": 2
   },
   {
+    "id": "db_pullover",
+    "name": "DB Pullover",
+    "family": "dumbbell",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "db_push_press",
     "name": "DB Push Press",
     "family": "dumbbell",
@@ -625,6 +1864,120 @@
     "version": 1
   },
   {
+    "id": "reverse_lunge",
+    "name": "DB Reverse Lunge",
+    "family": "dumbbell",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "db_rdl",
+    "name": "DB Romanian Deadlift",
+    "family": "dumbbell",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "db_row",
+    "name": "DB Row",
+    "family": "dumbbell",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "db_shoulder_press",
+    "name": "DB Shoulder Press",
+    "family": "dumbbell",
+    "pattern": [
+      "push_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": "mv_db_strict_press",
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "db_shrug",
+    "name": "DB Shrug",
+    "family": "dumbbell",
+    "pattern": [
+      "pull_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "db_side_bend",
+    "name": "DB Side Bend",
+    "family": "dumbbell",
+    "pattern": [
+      "core"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "db_strict_press",
     "name": "DB Strict Press",
     "family": "dumbbell",
@@ -641,6 +1994,25 @@
     "weight_hybrid": 0,
     "badge_key": "mv_db_strict_press",
     "active": false,
+    "version": 1
+  },
+  {
+    "id": "db_sumo_squat",
+    "name": "DB Sumo Squat",
+    "family": "dumbbell",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
     "version": 1
   },
   {
@@ -664,6 +2036,82 @@
     "version": 2
   },
   {
+    "id": "db_wall_hack_squat",
+    "name": "DB Wall Hack Squat",
+    "family": "dumbbell",
+    "pattern": [
+      "squat"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "db_z_press",
+    "name": "DB Z Press",
+    "family": "dumbbell",
+    "pattern": [
+      "push_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "dead_bug",
+    "name": "Dead Bug",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "weighted_dead_bug",
+    "name": "Dead Bug lesté",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "deadlift",
     "name": "Deadlift",
     "family": "barbell",
@@ -681,6 +2129,63 @@
     "badge_key": "mv_deadlifts",
     "active": true,
     "version": 2
+  },
+  {
+    "id": "decline_bench_press",
+    "name": "Decline Bench Press",
+    "family": "barbell",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "decline_db_press",
+    "name": "Decline DB Press",
+    "family": "dumbbell",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "decline_push_up",
+    "name": "Decline Push-Ups",
+    "family": "bodyweight",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "devil_press",
@@ -704,6 +2209,44 @@
     "version": 2
   },
   {
+    "id": "diamond_push_up",
+    "name": "Diamond Push-Ups",
+    "family": "bodyweight",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "dips",
+    "name": "Dips",
+    "family": "bodyweight",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "double_under",
     "name": "Double-unders",
     "family": "jump_rope",
@@ -716,11 +2259,69 @@
       "reps"
     ],
     "load_unit": null,
-    "weight_functional": 9,
+    "weight_functional": 10,
     "weight_hybrid": 3,
     "badge_key": "mv_du",
     "active": true,
     "version": 2
+  },
+  {
+    "id": "down_up",
+    "name": "Down-ups",
+    "family": "bodyweight",
+    "pattern": [
+      "core",
+      "mono"
+    ],
+    "modality": "M",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "dragon_flag",
+    "name": "Dragon Flag",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "dual_kb_suitcase_wall_sit",
+    "name": "Dual KB Suitcase Wall Sit",
+    "family": "kettlebell",
+    "pattern": [
+      "squat"
+    ],
+    "modality": "W",
+    "unit_default": "s",
+    "units_allowed": [
+      "s"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "echo_bike",
@@ -742,6 +2343,120 @@
     "version": 2
   },
   {
+    "id": "floor_triceps_extension",
+    "name": "Extensions triceps au sol",
+    "family": "bodyweight",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "band_overhead_triceps_extension",
+    "name": "Extensions triceps élastique au-dessus de la tête",
+    "family": "bodyweight",
+    "pattern": [
+      "push_v"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "external_rotation",
+    "name": "External Rotation (L-Fly)",
+    "family": "cable",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "face_pull",
+    "name": "Face Pull",
+    "family": "cable",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "band_face_pull",
+    "name": "Face Pull à l'élastique",
+    "family": "bodyweight",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "band_face_pull_high",
+    "name": "Face Pull élastique haut",
+    "family": "bodyweight",
+    "pattern": [
+      "pull_v"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "db_farmer_carry",
     "name": "Farmer Carry",
     "family": "carry",
@@ -759,6 +2474,120 @@
     "badge_key": null,
     "active": true,
     "version": 2
+  },
+  {
+    "id": "reverse_lunge_slow",
+    "name": "Fente arrière lente",
+    "family": "bodyweight",
+    "pattern": [
+      "lunge"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "lateral_lunge",
+    "name": "Fente latérale",
+    "family": "bodyweight",
+    "pattern": [
+      "lunge"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "bulgarian_split_squat_chair",
+    "name": "Fentes bulgares (pied sur chaise)",
+    "family": "bodyweight",
+    "pattern": [
+      "lunge"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "jumping_lunge",
+    "name": "Fentes sautées",
+    "family": "bodyweight",
+    "pattern": [
+      "lunge"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "bodyweight_wrist_curl",
+    "name": "Flexions de poignet au poids du corps",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "frog_pump",
+    "name": "Frog Pump",
+    "family": "bodyweight",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "front_rack_lunge",
@@ -780,6 +2609,25 @@
     "version": 2
   },
   {
+    "id": "front_raise",
+    "name": "Front Raise",
+    "family": "dumbbell",
+    "pattern": [
+      "push_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "front_squat",
     "name": "Front Squat",
     "family": "barbell",
@@ -797,6 +2645,25 @@
     "badge_key": "mv_squat",
     "active": true,
     "version": 2
+  },
+  {
+    "id": "ghd_hip_extension",
+    "name": "GHD Hip Extensions",
+    "family": "gym",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "ghd_sit_up",
@@ -818,6 +2685,44 @@
     "version": 2
   },
   {
+    "id": "glute_bridge",
+    "name": "Glute Bridge",
+    "family": "bodyweight",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "glute_kickback",
+    "name": "Glute Kickback (câble)",
+    "family": "cable",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "kb_goblet_squat",
     "name": "Goblet Squat",
     "family": "kettlebell",
@@ -835,6 +2740,44 @@
     "badge_key": "mv_goblet_squat",
     "active": true,
     "version": 2
+  },
+  {
+    "id": "good_morning",
+    "name": "Good Morning",
+    "family": "barbell",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "hack_squat",
+    "name": "Hack Squat",
+    "family": "machine",
+    "pattern": [
+      "squat"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "half_wall_walk",
@@ -855,6 +2798,63 @@
     "badge_key": null,
     "active": true,
     "version": 2
+  },
+  {
+    "id": "hammer_curl",
+    "name": "Hammer Curl",
+    "family": "dumbbell",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "hand_release_push_up",
+    "name": "Hand Release Push-ups",
+    "family": "bodyweight",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "handstand_hold",
+    "name": "Handstand Hold",
+    "family": "bodyweight",
+    "pattern": [
+      "push_v"
+    ],
+    "modality": "G",
+    "unit_default": "s",
+    "units_allowed": [
+      "s"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "handstand_push_up",
@@ -916,6 +2916,26 @@
     "version": 2
   },
   {
+    "id": "hang_clean",
+    "name": "Hang Clean",
+    "family": "barbell",
+    "pattern": [
+      "hinge",
+      "squat"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "hang_clean_and_jerk",
     "name": "Hang Clean & Jerk",
     "family": "barbell",
@@ -934,6 +2954,46 @@
     "badge_key": "mv_cj",
     "active": true,
     "version": 2
+  },
+  {
+    "id": "hang_l_sit",
+    "name": "Hang L-Sit",
+    "family": "gym",
+    "pattern": [
+      "core",
+      "pull_v"
+    ],
+    "modality": "G",
+    "unit_default": "s",
+    "units_allowed": [
+      "s"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "hang_muscle_snatch",
+    "name": "Hang Muscle Snatch",
+    "family": "barbell",
+    "pattern": [
+      "hinge",
+      "pull_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "hang_power_clean",
@@ -976,6 +3036,86 @@
     "version": 2
   },
   {
+    "id": "hang_snatch",
+    "name": "Hang Snatch",
+    "family": "barbell",
+    "pattern": [
+      "hinge",
+      "squat"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "hang_snatch_high_pull",
+    "name": "Hang Snatch High Pull",
+    "family": "barbell",
+    "pattern": [
+      "hinge",
+      "pull_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "hang_squat_clean",
+    "name": "Hang Squat Clean",
+    "family": "barbell",
+    "pattern": [
+      "hinge",
+      "squat"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "hang_squat_snatch",
+    "name": "Hang Squat Snatch",
+    "family": "barbell",
+    "pattern": [
+      "hinge",
+      "squat"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "hanging_knee_raise",
     "name": "Hanging Knee Raises",
     "family": "gym",
@@ -994,6 +3134,259 @@
     "badge_key": null,
     "active": true,
     "version": 2
+  },
+  {
+    "id": "hanging_leg_raise",
+    "name": "Hanging Leg Raise",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "hanging_oblique_raise",
+    "name": "Hanging Oblique Knee Raise",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "step_up_high",
+    "name": "High Box Step-Up",
+    "family": "dumbbell",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "high_hang_muscle_snatch",
+    "name": "High Hang Muscle Snatch",
+    "family": "barbell",
+    "pattern": [
+      "hinge",
+      "pull_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "high_hang_power_snatch",
+    "name": "High Hang Power Snatch",
+    "family": "barbell",
+    "pattern": [
+      "hinge",
+      "pull_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "high_hang_snatch",
+    "name": "High Hang Snatch",
+    "family": "barbell",
+    "pattern": [
+      "hinge",
+      "squat"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "high_hang_squat_clean",
+    "name": "High Hang Squat Clean",
+    "family": "barbell",
+    "pattern": [
+      "hinge",
+      "squat"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "high_hang_squat_snatch",
+    "name": "High Hang Squat Snatch",
+    "family": "barbell",
+    "pattern": [
+      "hinge",
+      "squat"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "hip_abduction_machine",
+    "name": "Hip Abduction Machine",
+    "family": "machine",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "hip_thrust",
+    "name": "Hip Thrust",
+    "family": "barbell",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "hip_thrust_machine",
+    "name": "Hip Thrust Machine",
+    "family": "machine",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "hips_to_bar",
+    "name": "Hips-to-Bar",
+    "family": "gym",
+    "pattern": [
+      "core",
+      "pull_v"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "hollow_hold",
+    "name": "Hollow Hold",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "s",
+    "units_allowed": [
+      "s"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "hollow_rock",
@@ -1035,6 +3428,139 @@
     "version": 2
   },
   {
+    "id": "incline_bench_press",
+    "name": "Incline Bench Press",
+    "family": "barbell",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "incline_db_curl",
+    "name": "Incline DB Curl",
+    "family": "dumbbell",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "incline_db_fly",
+    "name": "Incline DB Fly",
+    "family": "dumbbell",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "incline_db_press",
+    "name": "Incline DB Press",
+    "family": "dumbbell",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "one_arm_incline_lateral_raise",
+    "name": "Incline One-Arm Lateral Raise",
+    "family": "dumbbell",
+    "pattern": [
+      "push_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "incline_push_up",
+    "name": "Incline Push-Ups",
+    "family": "bodyweight",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "internal_rotation",
+    "name": "Internal Rotation",
+    "family": "cable",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "kb_clean",
     "name": "KB Clean",
     "family": "kettlebell",
@@ -1074,6 +3600,25 @@
     "version": 2
   },
   {
+    "id": "kb_cyclist_squat",
+    "name": "KB Cyclist Squat",
+    "family": "kettlebell",
+    "pattern": [
+      "squat"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "kb_deadlift",
     "name": "KB Deadlift",
     "family": "kettlebell",
@@ -1088,7 +3633,7 @@
     "load_unit": "kg",
     "weight_functional": 4,
     "weight_hybrid": 4,
-    "badge_key": null,
+    "badge_key": "mv_deadlifts",
     "active": true,
     "version": 2
   },
@@ -1107,9 +3652,47 @@
     "load_unit": "kg",
     "weight_functional": 5,
     "weight_hybrid": 3,
-    "badge_key": null,
+    "badge_key": "mv_squat",
     "active": true,
     "version": 2
+  },
+  {
+    "id": "kb_goblet_spanish_squat",
+    "name": "KB Goblet Spanish Squat",
+    "family": "kettlebell",
+    "pattern": [
+      "squat"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "kb_plank_pull_through",
+    "name": "KB Plank Pull Through",
+    "family": "kettlebell",
+    "pattern": [
+      "core"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "kb_snatch",
@@ -1170,6 +3753,44 @@
     "version": 2
   },
   {
+    "id": "kb_z_press",
+    "name": "KB Z Press",
+    "family": "kettlebell",
+    "pattern": [
+      "push_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "kipping_chest_to_ring",
+    "name": "Kipping Chest-to-Ring",
+    "family": "gym",
+    "pattern": [
+      "pull_v"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "knee_push_up",
     "name": "Knee Push-Ups",
     "family": "bodyweight",
@@ -1187,6 +3808,198 @@
     "badge_key": null,
     "active": true,
     "version": 2
+  },
+  {
+    "id": "knees_to_elbow",
+    "name": "Knees-to-Elbows",
+    "family": "gym",
+    "pattern": [
+      "core",
+      "pull_v"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "l_sit_hold",
+    "name": "L-Sit",
+    "family": "gym",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "s",
+    "units_allowed": [
+      "s"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "landmine_press",
+    "name": "Landmine Press",
+    "family": "barbell",
+    "pattern": [
+      "push_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "lat_pulldown",
+    "name": "Lat Pulldown",
+    "family": "machine",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "lateral_burpee_box_jump_over",
+    "name": "Lateral Burpee Box Jump Over",
+    "family": "bodyweight",
+    "pattern": [
+      "core",
+      "mono"
+    ],
+    "modality": "M",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "cm",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "lateral_push_up",
+    "name": "Lateral Push-ups",
+    "family": "bodyweight",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "lateral_raise",
+    "name": "Lateral Raise",
+    "family": "dumbbell",
+    "pattern": [
+      "push_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "leg_curl",
+    "name": "Leg Curl",
+    "family": "machine",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "leg_extension",
+    "name": "Leg Extension",
+    "family": "machine",
+    "pattern": [
+      "squat"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "leg_press",
+    "name": "Leg Press",
+    "family": "machine",
+    "pattern": [
+      "squat"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "legless_rope_climb",
@@ -1208,6 +4021,183 @@
     "version": 2
   },
   {
+    "id": "low_hang_clean_pull",
+    "name": "Low Hang Clean Pull",
+    "family": "barbell",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "low_hang_power_clean_and_jerk",
+    "name": "Low Hang Power Clean & Jerk",
+    "family": "barbell",
+    "pattern": [
+      "hinge",
+      "push_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "low_hang_power_snatch",
+    "name": "Low Hang Power Snatch",
+    "family": "barbell",
+    "pattern": [
+      "hinge",
+      "pull_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "low_hang_snatch",
+    "name": "Low Hang Snatch",
+    "family": "barbell",
+    "pattern": [
+      "hinge",
+      "squat"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "low_hang_snatch_high_pull",
+    "name": "Low Hang Snatch High Pull",
+    "family": "barbell",
+    "pattern": [
+      "hinge",
+      "pull_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "low_hang_squat_clean",
+    "name": "Low Hang Squat Clean",
+    "family": "barbell",
+    "pattern": [
+      "hinge",
+      "squat"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "low_hang_squat_snatch",
+    "name": "Low Hang Squat Snatch",
+    "family": "barbell",
+    "pattern": [
+      "hinge",
+      "squat"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "low_cable_fly",
+    "name": "Low To High Cable Fly",
+    "family": "cable",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "lu_raise",
+    "name": "Lu Raises",
+    "family": "dumbbell",
+    "pattern": [
+      "push_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "walking_lunge",
     "name": "Lunges",
     "family": "bodyweight",
@@ -1225,6 +4215,502 @@
     "badge_key": "mv_lunge",
     "active": true,
     "version": 2
+  },
+  {
+    "id": "lying_cable_curl",
+    "name": "Lying Cable Curl",
+    "family": "cable",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "low_cable_skull_crusher",
+    "name": "Lying Cable Triceps Extension",
+    "family": "cable",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "machine_chest_press",
+    "name": "Machine Chest Press",
+    "family": "machine",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "machine_crunch",
+    "name": "Machine Crunch",
+    "family": "machine",
+    "pattern": [
+      "core"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "machine_dips",
+    "name": "Machine Dips",
+    "family": "machine",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "machine_incline_press",
+    "name": "Machine Incline Press",
+    "family": "machine",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "machine_preacher_curl",
+    "name": "Machine Preacher Curl",
+    "family": "machine",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "machine_pullover",
+    "name": "Machine Pullover",
+    "family": "machine",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "machine_row",
+    "name": "Machine Row",
+    "family": "machine",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "machine_shoulder_press",
+    "name": "Machine Shoulder Press",
+    "family": "machine",
+    "pattern": [
+      "push_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "machine_shrug",
+    "name": "Machine Shrug",
+    "family": "machine",
+    "pattern": [
+      "pull_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "machine_triceps_extension",
+    "name": "Machine Triceps Extension",
+    "family": "machine",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "single_leg_calf_raise",
+    "name": "Mollets unilatéraux",
+    "family": "bodyweight",
+    "pattern": [
+      "squat"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "mountain_climber",
+    "name": "Mountain Climbers",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": "mv_mtclimber",
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "muscle_clean",
+    "name": "Muscle Clean",
+    "family": "barbell",
+    "pattern": [
+      "hinge",
+      "pull_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "muscle_snatch",
+    "name": "Muscle Snatch",
+    "family": "barbell",
+    "pattern": [
+      "hinge",
+      "pull_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "neutral_grip_pull_up",
+    "name": "Neutral Grip Pull-Ups",
+    "family": "bodyweight",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "nordic_curl",
+    "name": "Nordic Curl",
+    "family": "bodyweight",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "nordic_curl_assisted",
+    "name": "Nordic Curl assisté",
+    "family": "bodyweight",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "oblique_crunch",
+    "name": "Oblique Crunch",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "oblique_bench_raise",
+    "name": "Oblique Raise On Roman Chair",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "one_arm_cable_row",
+    "name": "One-Arm Cable Row",
+    "family": "cable",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "one_arm_pulldown",
+    "name": "One-Arm Lat Pulldown",
+    "family": "cable",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "one_arm_machine_row",
+    "name": "One-Arm Machine Row",
+    "family": "machine",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "one_arm_overhead_extension",
+    "name": "One-Arm Overhead Triceps Extension",
+    "family": "dumbbell",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "one_arm_pushdown",
+    "name": "One-Arm Triceps Pushdown",
+    "family": "cable",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "overhead_squat",
@@ -1246,6 +4732,101 @@
     "version": 2
   },
   {
+    "id": "overhead_triceps_extension",
+    "name": "Overhead Triceps Extension",
+    "family": "dumbbell",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "pallof_press",
+    "name": "Pallof Press",
+    "family": "cable",
+    "pattern": [
+      "core"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "pallof_press_band",
+    "name": "Pallof Press à l'élastique",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "pec_deck",
+    "name": "Pec Deck",
+    "family": "machine",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "pendlay_row",
+    "name": "Pendlay Row",
+    "family": "barbell",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "pike_push_up",
     "name": "Pike Push-Ups",
     "family": "bodyweight",
@@ -1263,6 +4844,25 @@
     "badge_key": null,
     "active": true,
     "version": 2
+  },
+  {
+    "id": "pike_push_up_elevated",
+    "name": "Pike Push-Ups surélevées",
+    "family": "bodyweight",
+    "pattern": [
+      "push_v"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "pistol",
@@ -1322,6 +4922,177 @@
     "version": 2
   },
   {
+    "id": "plate_press",
+    "name": "Plate Press",
+    "family": "other",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "plate_row",
+    "name": "Plate Row",
+    "family": "other",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "hindu_push_up",
+    "name": "Pompes Hindu",
+    "family": "bodyweight",
+    "pattern": [
+      "push_v"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "archer_push_up",
+    "name": "Pompes archer",
+    "family": "bodyweight",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "diamond_push_up_decline",
+    "name": "Pompes diamant déclinées",
+    "family": "bodyweight",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "decline_push_up_wall",
+    "name": "Pompes déclinées pieds au mur",
+    "family": "bodyweight",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "weighted_bag_push_up",
+    "name": "Pompes lestées (sac)",
+    "family": "bodyweight",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "close_push_up_box",
+    "name": "Pompes serrées sur box",
+    "family": "bodyweight",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "fingertip_push_up",
+    "name": "Pompes sur les doigts",
+    "family": "bodyweight",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "power_clean",
     "name": "Power Clean",
     "family": "barbell",
@@ -1340,6 +5111,26 @@
     "badge_key": "mv_clean",
     "active": true,
     "version": 2
+  },
+  {
+    "id": "power_clean_and_jerk",
+    "name": "Power Clean & Jerk",
+    "family": "barbell",
+    "pattern": [
+      "hinge",
+      "push_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "power_jerk",
@@ -1379,6 +5170,121 @@
     "badge_key": "mv_snatch",
     "active": true,
     "version": 2
+  },
+  {
+    "id": "power_snatch_balance",
+    "name": "Power Snatch Balance",
+    "family": "barbell",
+    "pattern": [
+      "squat",
+      "push_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "preacher_barbell_curl",
+    "name": "Preacher Barbell Curl",
+    "family": "barbell",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "preacher_curl",
+    "name": "Preacher Curl",
+    "family": "machine",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "prone_ytw",
+    "name": "Prone Y-T-W",
+    "family": "bodyweight",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "prone_ytw_hold",
+    "name": "Prone Y-T-W tenu",
+    "family": "bodyweight",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "band_pull_apart",
+    "name": "Pull-apart à l'élastique",
+    "family": "bodyweight",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "pull_up",
@@ -1457,6 +5363,215 @@
     "version": 2
   },
   {
+    "id": "rack_pull",
+    "name": "Rack Pull",
+    "family": "barbell",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "rear_delt_fly",
+    "name": "Rear Delt Fly",
+    "family": "dumbbell",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "rear_delt_machine",
+    "name": "Rear Delt Machine",
+    "family": "machine",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "reverse_crunch",
+    "name": "Reverse Crunch",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "reverse_curl",
+    "name": "Reverse Curl",
+    "family": "barbell",
+    "pattern": [
+      "carry"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "reverse_grip_pushdown",
+    "name": "Reverse Grip Pushdown",
+    "family": "cable",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "bodyweight_reverse_lunge",
+    "name": "Reverse Lunge",
+    "family": "bodyweight",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "reverse_snow_angel",
+    "name": "Reverse Snow Angels",
+    "family": "bodyweight",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "ring_assisted_reverse_nordic_curl",
+    "name": "Ring Assisted Reverse Nordic Curls",
+    "family": "gym",
+    "pattern": [
+      "squat"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "ring_biceps_curl",
+    "name": "Ring Biceps Curls",
+    "family": "gym",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "ring_body_saw",
+    "name": "Ring Body Saw",
+    "family": "gym",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "ring_dip",
     "name": "Ring Dips",
     "family": "gym",
@@ -1474,6 +5589,25 @@
     "badge_key": "mv_ring_dip",
     "active": true,
     "version": 2
+  },
+  {
+    "id": "ring_face_pull",
+    "name": "Ring Face Pull",
+    "family": "gym",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "ring_muscle_up",
@@ -1496,6 +5630,64 @@
     "version": 2
   },
   {
+    "id": "ring_plank",
+    "name": "Ring Plank",
+    "family": "gym",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "s",
+    "units_allowed": [
+      "s"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "ring_pullover",
+    "name": "Ring Pull-over",
+    "family": "gym",
+    "pattern": [
+      "pull_v",
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "ring_push_up",
+    "name": "Ring Push-ups",
+    "family": "gym",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "ring_row",
     "name": "Ring Rows",
     "family": "gym",
@@ -1513,6 +5705,63 @@
     "badge_key": "mv_ring_row",
     "active": true,
     "version": 2
+  },
+  {
+    "id": "ring_triceps_extension",
+    "name": "Ring Triceps Extensions",
+    "family": "gym",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "romanian_deadlift",
+    "name": "Romanian Deadlift",
+    "family": "barbell",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "romanian_deadlift_snatch_grip",
+    "name": "Romanian Deadlift Snatch Grip",
+    "family": "barbell",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "rope_climb",
@@ -1534,6 +5783,25 @@
     "version": 2
   },
   {
+    "id": "rope_hammer_curl",
+    "name": "Rope Hammer Curl",
+    "family": "cable",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "rope_pull_from_floor",
     "name": "Rope Pulls From Floor",
     "family": "gym",
@@ -1551,6 +5819,63 @@
     "badge_key": null,
     "active": true,
     "version": 2
+  },
+  {
+    "id": "rope_pushdown",
+    "name": "Rope Triceps Pushdown",
+    "family": "cable",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "band_external_rotation",
+    "name": "Rotations externes à l'élastique",
+    "family": "bodyweight",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "prone_external_rotation",
+    "name": "Rotations externes à plat ventre",
+    "family": "bodyweight",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "row",
@@ -1574,6 +5899,120 @@
     "version": 2
   },
   {
+    "id": "rower_hamstring_curl",
+    "name": "Rower Hamstring Curls",
+    "family": "bodyweight",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "inverted_row_feet_elevated",
+    "name": "Rowing inversé pieds surélevés",
+    "family": "bodyweight",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "inverted_row_table",
+    "name": "Rowing inversé sous table",
+    "family": "bodyweight",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "towel_row_post",
+    "name": "Rowing serviette autour d'un poteau",
+    "family": "bodyweight",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "band_row",
+    "name": "Rowing à l'élastique",
+    "family": "bodyweight",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "band_bent_over_row",
+    "name": "Rowing élastique buste penché",
+    "family": "bodyweight",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "run",
     "name": "Run",
     "family": "run",
@@ -1591,6 +6030,25 @@
     "badge_key": "mv_run",
     "active": true,
     "version": 2
+  },
+  {
+    "id": "russian_twist",
+    "name": "Russian Twist",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "sandbag_carry",
@@ -1669,6 +6127,121 @@
     "version": 2
   },
   {
+    "id": "scapular_pull_floor",
+    "name": "Scapular Pull au sol",
+    "family": "bodyweight",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "scapular_pull_up",
+    "name": "Scapular Pull-Ups",
+    "family": "gym",
+    "pattern": [
+      "pull_v"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "scapular_push_up",
+    "name": "Scapular Push-Ups",
+    "family": "bodyweight",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "seated_box_jump",
+    "name": "Seated Box Jumps",
+    "family": "box",
+    "pattern": [
+      "squat",
+      "mono"
+    ],
+    "modality": "M",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "cm",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "seated_cable_row",
+    "name": "Seated Cable Row",
+    "family": "cable",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "seated_calf_raise",
+    "name": "Seated Calf Raise",
+    "family": "machine",
+    "pattern": [
+      "mono"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "shoulder_to_overhead",
     "name": "Shoulder To Overhead",
     "family": "barbell",
@@ -1686,6 +6259,44 @@
     "badge_key": "mv_press",
     "active": true,
     "version": 2
+  },
+  {
+    "id": "shrimp_squat",
+    "name": "Shrimp Squat",
+    "family": "bodyweight",
+    "pattern": [
+      "squat"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "bar_hang_shrug",
+    "name": "Shrugs suspendus à la barre",
+    "family": "gym",
+    "pattern": [
+      "pull_v"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "shuttle_run",
@@ -1707,6 +6318,139 @@
     "version": 2
   },
   {
+    "id": "side_clamshell_plank",
+    "name": "Side Clamshell Plank",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "s",
+    "units_allowed": [
+      "s"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "side_plank",
+    "name": "Side Plank",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "s",
+    "units_allowed": [
+      "s"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "side_plank_rotation",
+    "name": "Side Plank avec rotation",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "side_star_plank",
+    "name": "Side Star Plank",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "s",
+    "units_allowed": [
+      "s"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "single_arm_kb_turkish_sit_up",
+    "name": "Single Arm KB Turkish Sit-ups",
+    "family": "kettlebell",
+    "pattern": [
+      "core"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "single_arm_plank",
+    "name": "Single Arm Plank",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "s",
+    "units_allowed": [
+      "s"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "single_leg_wall_sit",
+    "name": "Single Leg Wall Sit",
+    "family": "bodyweight",
+    "pattern": [
+      "squat"
+    ],
+    "modality": "G",
+    "unit_default": "s",
+    "units_allowed": [
+      "s"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "single_under",
     "name": "Single Unders",
     "family": "jump_rope",
@@ -1724,6 +6468,82 @@
     "badge_key": "mv_su",
     "active": true,
     "version": 2
+  },
+  {
+    "id": "single_leg_glute_bridge",
+    "name": "Single-Leg Glute Bridge",
+    "family": "bodyweight",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "single_leg_hip_thrust",
+    "name": "Single-Leg Hip Thrust",
+    "family": "bodyweight",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "bodyweight_single_leg_rdl",
+    "name": "Single-Leg RDL (bodyweight)",
+    "family": "bodyweight",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "sissy_squat",
+    "name": "Sissy Squat",
+    "family": "bodyweight",
+    "pattern": [
+      "squat"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "sit_up",
@@ -1765,6 +6585,25 @@
     "badge_key": "mv_ski",
     "active": true,
     "version": 2
+  },
+  {
+    "id": "skull_crusher",
+    "name": "Skull Crushers",
+    "family": "barbell",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "sled_pull",
@@ -1847,6 +6686,64 @@
     "version": 1
   },
   {
+    "id": "snatch_pull",
+    "name": "Snatch Pull",
+    "family": "barbell",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "sots_press",
+    "name": "Sots Press",
+    "family": "barbell",
+    "pattern": [
+      "squat",
+      "push_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "spider_curl",
+    "name": "Spider Curl",
+    "family": "barbell",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "split_jerk",
     "name": "Split Jerk",
     "family": "barbell",
@@ -1863,6 +6760,26 @@
     "weight_hybrid": 0,
     "badge_key": "mv_press",
     "active": false,
+    "version": 1
+  },
+  {
+    "id": "sprint",
+    "name": "Sprint",
+    "family": "run",
+    "pattern": [
+      "mono"
+    ],
+    "modality": "M",
+    "unit_default": "m",
+    "units_allowed": [
+      "m",
+      "cal"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
     "version": 1
   },
   {
@@ -1907,6 +6824,25 @@
     "version": 1
   },
   {
+    "id": "squat_hold",
+    "name": "Squat Hold",
+    "family": "bodyweight",
+    "pattern": [
+      "squat"
+    ],
+    "modality": "G",
+    "unit_default": "s",
+    "units_allowed": [
+      "s"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "squat_snatch",
     "name": "Squat Snatch",
     "family": "barbell",
@@ -1925,6 +6861,120 @@
     "badge_key": "mv_snatch",
     "active": true,
     "version": 2
+  },
+  {
+    "id": "jump_squat",
+    "name": "Squat sauté",
+    "family": "bodyweight",
+    "pattern": [
+      "squat"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "standing_rotation",
+    "name": "Standing Broomstick Rotation",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "standing_calf_raise",
+    "name": "Standing Calf Raise",
+    "family": "machine",
+    "pattern": [
+      "mono"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "chair_step_up",
+    "name": "Step-up sur chaise",
+    "family": "bodyweight",
+    "pattern": [
+      "lunge"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "vacuum",
+    "name": "Stomach Vacuum",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "s",
+    "units_allowed": [
+      "s"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "straight_arm_pulldown",
+    "name": "Straight Arm Pulldown",
+    "family": "cable",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "strict_handstand_push_up",
@@ -1965,6 +7015,63 @@
     "version": 1
   },
   {
+    "id": "strict_pull_up",
+    "name": "Strict Pull-Ups",
+    "family": "bodyweight",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": "mv_pullup",
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "suitcase_carry",
+    "name": "Suitcase Carry",
+    "family": "carry",
+    "pattern": [
+      "core"
+    ],
+    "modality": "W",
+    "unit_default": "m",
+    "units_allowed": [
+      "m"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "sumo_deadlift",
+    "name": "Sumo Deadlift",
+    "family": "barbell",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "sumo_deadlift_high_pull",
     "name": "Sumo Deadlift High Pull",
     "family": "barbell",
@@ -1985,6 +7092,158 @@
     "version": 2
   },
   {
+    "id": "superman",
+    "name": "Superman Hold",
+    "family": "bodyweight",
+    "pattern": [
+      "hinge"
+    ],
+    "modality": "G",
+    "unit_default": "s",
+    "units_allowed": [
+      "s"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "superman_pull",
+    "name": "Superman Pull",
+    "family": "bodyweight",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "superman_push_up",
+    "name": "Superman Push-ups",
+    "family": "bodyweight",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "supinated_barbell_row",
+    "name": "Supinated Barbell Row",
+    "family": "barbell",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "supinated_pulldown",
+    "name": "Supinated Lat Pulldown",
+    "family": "machine",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "dead_hang",
+    "name": "Suspension passive",
+    "family": "gym",
+    "pattern": [
+      "pull_v"
+    ],
+    "modality": "G",
+    "unit_default": "s",
+    "units_allowed": [
+      "s"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "swiss_ball_crunch",
+    "name": "Swiss Ball Crunch",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "t_bar_row",
+    "name": "T-Bar Row",
+    "family": "barbell",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "tall_clean",
     "name": "Tall Clean",
     "family": "barbell",
@@ -2001,6 +7260,82 @@
     "weight_hybrid": 0,
     "badge_key": "mv_clean",
     "active": false,
+    "version": 1
+  },
+  {
+    "id": "tall_jerk",
+    "name": "Tall Jerk",
+    "family": "barbell",
+    "pattern": [
+      "push_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "tall_snatch",
+    "name": "Tall Snatch",
+    "family": "barbell",
+    "pattern": [
+      "squat"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "tall_split_jerk",
+    "name": "Tall Split Jerk",
+    "family": "barbell",
+    "pattern": [
+      "push_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "tate_press",
+    "name": "Tate Press",
+    "family": "dumbbell",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
     "version": 1
   },
   {
@@ -2024,6 +7359,63 @@
     "version": 2
   },
   {
+    "id": "band_lat_pulldown",
+    "name": "Tirage vertical à l'élastique",
+    "family": "bodyweight",
+    "pattern": [
+      "pull_v"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "band_lat_pulldown_kneeling",
+    "name": "Tirage vertical élastique à genoux",
+    "family": "bodyweight",
+    "pattern": [
+      "pull_v"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "band_single_arm_pulldown",
+    "name": "Tirage élastique un bras",
+    "family": "bodyweight",
+    "pattern": [
+      "pull_v"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "toes_to_bar",
     "name": "Toes-to-Bar",
     "family": "gym",
@@ -2042,6 +7434,121 @@
     "badge_key": "mv_t2b",
     "active": true,
     "version": 2
+  },
+  {
+    "id": "floor_toes_to_bar",
+    "name": "Toes-to-Bar au sol",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "rotation_machine",
+    "name": "Torso Rotation Machine",
+    "family": "machine",
+    "pattern": [
+      "core"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "chin_up_supine",
+    "name": "Tractions supination",
+    "family": "gym",
+    "pattern": [
+      "pull_v"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "cable_triceps_pushdown",
+    "name": "Triceps Pushdown",
+    "family": "cable",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "tuck_pull_up",
+    "name": "Tuck Pull-Ups",
+    "family": "gym",
+    "pattern": [
+      "pull_v",
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "upright_row",
+    "name": "Upright Row",
+    "family": "barbell",
+    "pattern": [
+      "push_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "v_ups",
@@ -2083,6 +7590,82 @@
     "version": 2
   },
   {
+    "id": "wall_dead_bug",
+    "name": "Wall Deadbugs",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "wall_push_up",
+    "name": "Wall Push-Ups",
+    "family": "bodyweight",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "wall_sit",
+    "name": "Wall Sit",
+    "family": "bodyweight",
+    "pattern": [
+      "squat"
+    ],
+    "modality": "G",
+    "unit_default": "s",
+    "units_allowed": [
+      "s"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "wall_triceps_extension",
+    "name": "Wall Triceps Extension",
+    "family": "bodyweight",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "wall_walk",
     "name": "Wall Walk",
     "family": "gym",
@@ -2103,6 +7686,196 @@
     "version": 2
   },
   {
+    "id": "weighted_chin_up",
+    "name": "Weighted Chin-Ups",
+    "family": "gym",
+    "pattern": [
+      "pull_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "weighted_elbow_plank",
+    "name": "Weighted Elbow Plank",
+    "family": "bodyweight",
+    "pattern": [
+      "core"
+    ],
+    "modality": "W",
+    "unit_default": "s",
+    "units_allowed": [
+      "s"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "weighted_pull_up",
+    "name": "Weighted Pull-Ups",
+    "family": "gym",
+    "pattern": [
+      "pull_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "weighted_ring_dip",
+    "name": "Weighted Ring Dips",
+    "family": "gym",
+    "pattern": [
+      "push_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "wide_grip_pull_up",
+    "name": "Wide Grip Pull-Ups",
+    "family": "bodyweight",
+    "pattern": [
+      "pull_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "wide_push_up",
+    "name": "Wide Push-Ups",
+    "family": "bodyweight",
+    "pattern": [
+      "push_h"
+    ],
+    "modality": "G",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": null,
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "wrist_curl",
+    "name": "Wrist Curl",
+    "family": "barbell",
+    "pattern": [
+      "carry"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "wrist_extension",
+    "name": "Wrist Extension",
+    "family": "barbell",
+    "pattern": [
+      "carry"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "wrist_roller",
+    "name": "Wrist Roller",
+    "family": "other",
+    "pattern": [
+      "carry"
+    ],
+    "modality": "W",
+    "unit_default": "s",
+    "units_allowed": [
+      "s"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
+    "id": "yates_row",
+    "name": "Yates Row",
+    "family": "barbell",
+    "pattern": [
+      "pull_v"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "zercher_squat",
     "name": "Zercher Squat",
     "family": "barbell",
@@ -2119,6 +7892,25 @@
     "weight_hybrid": 0,
     "badge_key": "mv_squat",
     "active": false,
+    "version": 1
+  },
+  {
+    "id": "zombie_squat",
+    "name": "Zombie Squat",
+    "family": "barbell",
+    "pattern": [
+      "squat"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
     "version": 1
   }
 ]

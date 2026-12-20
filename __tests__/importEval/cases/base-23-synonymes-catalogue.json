@@ -1,0 +1,105 @@
+{
+  "id": "base-23-synonymes-catalogue",
+  "ce_que_le_cas_teste": "Synonymes du lot 15 (K+ Perf), valeurs fictives. Séance 1 : abréviations de gymnastique (CTB, SHSPU, BOBAR, Ring MU), pluriels et tirets (Box Jumps Over, Wall-Walks), AR Shuttle Run, Paliers HSW (« Paliers » gardé en note). Séance 2 : renforcement (Bar Dips, Ab Roll Out, Bent Over Row et sa version supination, élévation latérale avec et sans accents, Shoulder Lateral Raises, Hamstring Curls, Curl Biceps DB, Biceps Curls). Séance 3 : Sysy Squat, GDH (typo corrigée), DB Walking Lunges, Deadbugs, Dual KB Swings, préfixe Dual DB / Double DB / 2XDB normalisé en DB avec le nombre d'haltères en note ; « Rowing » seul reste non résolu.",
+  "piege": null,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nlundi\n🎯 METCON\nAMRAP 12'\n- 10 CTB\n- 5 SHSPU\n- 10 BOBAR\n- 10 Box Jumps Over\n- 4 Wall-Walks\n- 3 Ring MU\n- 200m AR Shuttle Run\n- 10m Paliers HSW"
+    },
+    {
+      "index": 3,
+      "text": "DELOAD\nmardi\n🎯 RENFO\n3 Rounds :\n- 10 Bar Dips\n- 10 Ab Roll Out\n- 10 Bent Over Row\n- 10 Supinated Bent Over Row\n- 10 élévation latérale\n- 10 elevation laterale\n- 10 Shoulder Lateral Raises\n- 10 Hamstring Curls\n- 10 Curl Biceps DB\n- 10 Biceps Curls"
+    },
+    {
+      "index": 4,
+      "text": "DELOAD\nmercredi\n🎯 RENFO\n3 Rounds :\n- 10 Sysy Squat\n- 10 GDH Sit-Ups\n- 10 DB Walking Lunges\n- 10 Deadbugs\n- 10 Dual KB Swings\n- 10 Dual DB Bench Press\n- 10 Double DB Romanian Deadlift\n- 10 2XDB Row\n- 10 Rowing"
+    }
+  ],
+  "expected": [
+    {
+      "time_cap_seconds": 720,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Handstand Walk : Paliers",
+      "scheduled_date": "2027-01-04",
+      "block_name": "wod",
+      "wod_type": "amrap",
+      "title": "METCON — Chest-to-Bar & Strict Handstand Push-Ups & Burpees Over the Bar (AMRAP 12')",
+      "leaderboard_enabled": true,
+      "score_type": "rounds_reps",
+      "description": [
+        "10 Chest-to-Bar",
+        "5 Strict Handstand Push-Ups",
+        "10 Burpees Over the Bar",
+        "10 Box Jump-overs",
+        "4 Wall Walk",
+        "3 Ring Muscle-ups",
+        "200 m Shuttle Run",
+        "10 m Handstand Walk"
+      ]
+    },
+    {
+      "time_cap_seconds": null,
+      "rounds": 3,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-05",
+      "block_name": "post-wod",
+      "wod_type": "custom",
+      "title": "RENFO — Dips & Ab Wheel Rollout & Barbell Row",
+      "leaderboard_enabled": false,
+      "score_type": null,
+      "description": [
+        "10 Dips",
+        "10 Ab Wheel Rollout",
+        "10 Barbell Row",
+        "10 Supinated Barbell Row",
+        "10 Lateral Raise",
+        "10 Lateral Raise",
+        "10 Lateral Raise",
+        "10 Leg Curl",
+        "10 DB Curl",
+        "10 DB Curl"
+      ]
+    },
+    {
+      "time_cap_seconds": null,
+      "rounds": 3,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "DB Bench Press : Dual DB\nDB Romanian Deadlift : Double DB\nDB Row : 2XDB",
+      "scheduled_date": "2027-01-06",
+      "block_name": "post-wod",
+      "wod_type": "custom",
+      "title": "RENFO — Sissy Squat & GHD Sit-Ups & DB Lunges",
+      "leaderboard_enabled": false,
+      "score_type": null,
+      "description": [
+        "10 Sissy Squat",
+        "10 GHD Sit-Ups",
+        "10 DB Lunges",
+        "10 Dead Bug",
+        "10 KB Swing",
+        "10 DB Bench Press",
+        "10 DB Romanian Deadlift",
+        "10 DB Row",
+        "10 Rowing"
+      ]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import type { ParsedStrength } from './types';
-import { EXEC_QUALIFIER_RE, resolveMovementName, splitAlternative } from './movements';
+import { EXEC_QUALIFIER_RE, resolveLineName, resolveRmRef, splitAlternative } from './movements';
 import { applyTypoFixes, normalizeQuotes } from './text';
 
 /**
@@ -152,7 +152,9 @@ export function parseStrengthLine(rawLine: string, opts: StrengthParseOptions): 
   // `Back Squat ou Front Squat` : la 1re option sur la ligne, les autres en note (lot 12).
   const alt = exercise ? splitAlternative(exercise) : null;
   if (alt) exercise = alt.first;
-  const res = exercise ? resolveMovementName(exercise, opts.synonyms) : { name: '', resolved: false };
+  const line_ = exercise ? resolveLineName(exercise, opts.synonyms) : { res: { name: '', resolved: false }, notes: [] };
+  const res = line_.res;
+  notes.push(...line_.notes);
 
   // % du RM d'un autre mouvement : charge libre, jamais un %1RM du mouvement lui-même.
   // Le mouvement lui-même (`Back Squat @75% (RM Back Squat)`) garde sa charge structurée.
@@ -161,7 +163,7 @@ export function parseStrengthLine(rawLine: string, opts: StrengthParseOptions): 
   const range = load.note?.match(/^(\d+)-(\d+)%$/);
   if (rmRef) {
     // Résolu par le catalogue et les synonymes du profil ; sinon tel qu'écrit.
-    const resolvedRef = resolveMovementName(rmRef, opts.synonyms);
+    const resolvedRef = resolveRmRef(rmRef, opts.synonyms);
     const ref = resolvedRef.resolved ? resolvedRef.name : rmRef;
     const pct = percent != null ? String(percent) : range ? `${range[1]}-${range[2]}` : null;
     if (ref.toLowerCase() === res.name.toLowerCase()) { /* décision 2 : rien de plus */ }

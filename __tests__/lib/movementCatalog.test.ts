@@ -27,9 +27,14 @@ describe('movementCatalog (snapshot + Supabase)', () => {
 
   it('démarre sur le snapshot embarqué, inactifs compris', () => {
     expect(getMovementCatalogSource()).toBe('snapshot');
-    expect(MOVEMENT_CATALOG_SNAPSHOT.length).toBeGreaterThanOrEqual(109);
+    // Régénéré depuis la prod au lot 15 de #521 (scripts/export-movement-catalog.mjs) : il porte
+    // les mouvements ajoutés par athlex-app #737.
+    expect(MOVEMENT_CATALOG_SNAPSHOT.length).toBeGreaterThanOrEqual(412);
+    for (const id of ['snatch_pull', 'l_sit_hold', 'dead_bug', 'kb_swing_american']) {
+      expect(MOVEMENT_CATALOG_SNAPSHOT.some(r => r.id === id)).toBe(true);
+    }
     const inactive = getMovementCatalog().filter(m => !m.active);
-    expect(inactive.length).toBe(14);
+    expect(inactive.length).toBe(15);
     expect(findCatalogMovement('Zercher Squat')?.active).toBe(false);
     expect(isWeightedMovement('Zercher Squat')).toBe(true);
   });

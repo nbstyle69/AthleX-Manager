@@ -1,6 +1,6 @@
 {
   "id": "base-21-alternatives",
-  "ce_que_le_cas_teste": "Alternatives « A ou B » (lot 12) : 1re option sur la ligne (charge en %1RM, charges ♂/♀), les autres en note « <1re> : ou … » ; trois options ; seule la 2e au catalogue (ordre gardé) ; « 2 ou 3 séries », « 8 ou 10 reps » et une alternative entre parenthèses ne sont pas des alternatives. Valeurs fictives. La 3e séance fige le comportement actuel de ces faux « ou » ; la ligne entre parenthèses de la 2e séance est un témoin : son attendu est la forme de l'éditeur sans perte (ligne + consigne en note), la sortie garde le comportement actuel (décision 4).",
+  "ce_que_le_cas_teste": "Alternatives « A ou B » (lot 12) : 1re option sur la ligne (charge en %1RM, charges ♂/♀), les autres en note « <1re> : ou … » ; trois options ; seule la 2e au catalogue (ordre gardé) ; « 2 ou 3 séries » et « 8 ou 10 reps » ne sont pas des alternatives ; depuis le lot 15, « 8 ou 10 Burpees » garde la 1re quantité sur la ligne et l'autre en note, et une alternative entre parenthèses va en note de séance. Valeurs fictives. La 3e séance fige le comportement actuel de ces faux « ou » ; la ligne entre parenthèses de la 2e séance est un témoin : son attendu est la forme de l'éditeur sans perte (ligne + consigne en note), la sortie garde le comportement actuel (décision 4).",
   "piege": null,
   "profile": "kplus-perf",
   "week_start": "2027-01-04",
@@ -71,15 +71,15 @@
       "tabata_work_seconds": null,
       "tabata_rest_seconds": null,
       "text_mode": "lines",
-      "notes": null,
+      "notes": "8 Burpees : ou 10",
       "scheduled_date": "2027-01-08",
       "block_name": "wod",
       "wod_type": "for-time",
-      "title": "METCON — ou 10 Burpees & ou 3 series de 10 Box Jumps & Wall Balls 8 ou 10 reps (4 Rounds For Time)",
+      "title": "METCON — Burpees & ou 3 series de 10 Box Jumps & Wall Balls 8 ou 10 reps (4 Rounds For Time)",
       "leaderboard_enabled": true,
       "score_type": "time",
       "description": [
-        "8 ou 10 Burpees",
+        "8 Burpees",
         "2 ou 3 series de 10 Box Jumps",
         "12 Wall Balls 8 ou 10 reps"
       ],

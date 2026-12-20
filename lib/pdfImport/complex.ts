@@ -1,5 +1,5 @@
 import { COMPLEX_NAME } from '@/lib/strengthBlock';
-import { resolveMovementName } from './movements';
+import { resolveMovementName, resolveRmRef } from './movements';
 import { parseStrengthLine } from './strength';
 import { normalizeQuotes } from './text';
 import type { ParsedStrength } from './types';
@@ -82,7 +82,7 @@ export function buildComplex(
   let refOutside = false;
   let loadNote: string | null = null;
   if (refRaw) {
-    const res = resolveMovementName(stripRm(refRaw), opts.synonyms);
+    const res = (refIsRm ? resolveRmRef : resolveMovementName)(stripRm(refRaw), opts.synonyms);
     const hit = movements.find(m => m.name.toLowerCase() === res.name.toLowerCase());
     if (hit && percent != null && !/-/.test(pctText ?? '')) refName = hit.name;
     // Décision 3 (lot 6) : un mouvement nommé hors du complexe → charge libre, ni note ni badge.
