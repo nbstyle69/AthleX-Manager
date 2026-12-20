@@ -1213,6 +1213,26 @@
     "version": 1
   },
   {
+    "id": "clean",
+    "name": "Clean",
+    "family": "barbell",
+    "pattern": [
+      "hinge",
+      "squat"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
+  },
+  {
     "id": "clean_and_jerk",
     "name": "Clean & Jerk",
     "family": "barbell",
@@ -6644,6 +6664,26 @@
     "badge_key": null,
     "active": true,
     "version": 2
+  },
+  {
+    "id": "snatch",
+    "name": "Snatch",
+    "family": "barbell",
+    "pattern": [
+      "hinge",
+      "squat"
+    ],
+    "modality": "W",
+    "unit_default": "reps",
+    "units_allowed": [
+      "reps"
+    ],
+    "load_unit": "kg",
+    "weight_functional": 0,
+    "weight_hybrid": 0,
+    "badge_key": null,
+    "active": true,
+    "version": 1
   },
   {
     "id": "snatch_balance",

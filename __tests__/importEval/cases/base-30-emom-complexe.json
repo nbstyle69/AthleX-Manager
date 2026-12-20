@@ -1,0 +1,84 @@
+{
+  "id": "base-30-emom-complexe",
+  "ce_que_le_cas_teste": "Complexe dans un EMOM (lot 17), valeurs fictives : « EMOM N' » à une seule ligne « - R Complexe … » et sa définition « Complexe = … » donnent la ligne Complexe du lot 5, N séries (les minutes) × R, format EMOM gardé ; % sans mouvement de référence : règle B du lot 5 (sans charge, % en notes, signalement) ; RM d'un autre mouvement : charge relative du lot 6. Rotations « Min N : … » : hors lot, comportement actuel.",
+  "piege": null,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nlundi\n🎯 HALTERO\n1) EMOM\nEMOM 7' :\n- 2 Complexe @64% (RM Hang Power Clean)\nComplexe = 2 Thruster + 1 Hang Power Clean"
+    },
+    {
+      "index": 3,
+      "text": "DELOAD\nmardi\n🎯 HALTERO\n1) EMOM\nEMOM 9'\n- 1 Complexe @57%\nComplexe = 2 Sots Press + 1 Muscle Snatch"
+    },
+    {
+      "index": 4,
+      "text": "DELOAD\nmercredi\n🎯 HALTERO\n1) EMOM\nEMOM 6'\n- 1 Complexe @61% (RM Squat Clean)\nComplexe = 2 Push Jerk + 2 Power Clean"
+    }
+  ],
+  "expected": [
+    {
+      "time_cap_seconds": 420,
+      "rounds": null,
+      "emom_interval_minutes": 1,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-04",
+      "block_name": "skill-haltero",
+      "wod_type": "emom",
+      "title": "HALTERO — EMOM",
+      "leaderboard_enabled": false,
+      "score_type": "reps",
+      "description": [
+        "Complexe — 2 Thruster + 1 Hang Power Clean — 7 × 2 @ 64 %1RM Hang Power Clean"
+      ],
+      "a_verifier": false
+    },
+    {
+      "time_cap_seconds": 540,
+      "rounds": null,
+      "emom_interval_minutes": 1,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Complexe : 57 % (mouvement de référence non précisé)",
+      "scheduled_date": "2027-01-05",
+      "block_name": "skill-haltero",
+      "wod_type": "emom",
+      "title": "HALTERO — EMOM",
+      "leaderboard_enabled": false,
+      "score_type": "reps",
+      "description": [
+        "Complexe — 2 Sots Press + 1 Muscle Snatch — 9 × 1"
+      ],
+      "a_verifier": true
+    },
+    {
+      "time_cap_seconds": 360,
+      "rounds": null,
+      "emom_interval_minutes": 1,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-06",
+      "block_name": "skill-haltero",
+      "wod_type": "emom",
+      "title": "HALTERO — EMOM",
+      "leaderboard_enabled": false,
+      "score_type": "reps",
+      "description": [
+        "Complexe — 2 Push Jerk + 2 Power Clean — 6 × 1 — charge 61 % du RM Squat Clean"
+      ],
+      "a_verifier": false
+    }
+  ]
+}
