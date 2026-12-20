@@ -47,7 +47,7 @@ describe('ligne de force : % du RM d’un autre mouvement', () => {
 
   it('les autres notes restent où elles étaient', () => {
     expect(write('- 5X2 Snatch Balance @70% (RM Clean) (départ du rack)')).toMatchObject({
-      lines: ['Snatch Balance — 5 × 2 — charge 70 % du RM Squat Clean'],
+      lines: ['Snatch Balance — 5 × 2 — charge 70 % du RM Clean'],
       instructionNotes: ['Snatch Balance : départ du rack'],
     });
   });

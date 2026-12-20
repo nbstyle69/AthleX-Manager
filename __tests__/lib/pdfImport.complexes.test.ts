@@ -110,3 +110,23 @@ describe('signalement « à vérifier »', () => {
     expect(haltero('- 5X1 1 Clean Pull + 1 Power Clean').warnings).not.toContain('complex-reference-missing');
   });
 });
+
+// Lot 17 de nbstyle69/AthleX-Manager#521 : complexe dans un EMOM à une seule ligne de travail.
+// Les rotations (« Min N : … ») restent hors lot : l'éditeur n'a pas de forme par minute.
+describe('complexe en EMOM (lot 17)', () => {
+  const lines = (...l: string[]) => (row(...l).description ?? '').split('\n');
+  it("EMOM N' + « - R Complexe » : N séries (les minutes) × R, format EMOM gardé", () => {
+    const r = row("EMOM 5' :", '- 2 Complexe @66% (RM Power Clean)', 'Complexe = 2 Front Squat + 1 Power Clean');
+    expect(r).toMatchObject({ wod_type: 'emom', emom_interval_minutes: 1, time_cap_seconds: 300 });
+    expect(lines("EMOM 5' :", '- 2 Complexe @66% (RM Power Clean)', 'Complexe = 2 Front Squat + 1 Power Clean'))
+      .toEqual(['Complexe — 2 Front Squat + 1 Power Clean — 5 × 2 @ 66 %1RM Power Clean']);
+  });
+  it('rotation : deux lignes de travail, comportement actuel (aucune ligne Complexe écrite)', () => {
+    for (const l of [['- Min 1 : 1 Complexe @58%', '- Min 2 : 9 Burpees'], ['- 1 Complexe @58%', '- 9 Burpees']]) {
+      expect(lines("EMOM 6'", ...l, 'Complexe = 2 Push Jerk + 2 Power Clean').some(x => x.startsWith('Complexe —'))).toBe(false);
+    }
+  });
+  it('E2MOM, hors lot : comportement actuel', () => {
+    expect(lines('E2MOM X 4 :', '- 2 Complexe @58%', 'Complexe = 2 Push Jerk + 2 Power Clean').some(x => x.startsWith('Complexe —'))).toBe(false);
+  });
+});

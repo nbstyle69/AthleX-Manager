@@ -1646,6 +1646,133 @@
         "notes": true
       }
     },
+    "base-29-clean-snatch-seuls/1": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-29-clean-snatch-seuls/2": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": null,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-30-emom-complexe/1": {
+      "prete": true,
+      "lignes": [
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-30-emom-complexe/2": {
+      "prete": false,
+      "lignes": [
+        "canonique"
+      ],
+      "notes": 1,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-30-emom-complexe/3": {
+      "prete": true,
+      "lignes": [
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
     "piege-01-charge-relative/1": {
       "prete": true,
       "lignes": [
@@ -2122,14 +2249,14 @@
   ],
   "retraits": [],
   "indicateurs": {
-    "seances": 83,
-    "pct_pretes": 69.9,
-    "pct_pretes_hors_C": 69.9,
-    "lignes": 187,
-    "pct_canoniques": 97.9,
-    "pct_structurees": 2.1,
+    "seances": 88,
+    "pct_pretes": 70.5,
+    "pct_pretes_hors_C": 70.5,
+    "lignes": 199,
+    "pct_canoniques": 98,
+    "pct_structurees": 2,
     "pct_brutes": 0,
-    "lignes_notes": 36,
+    "lignes_notes": 37,
     "pct_score_type": 100,
     "pct_text_mode": 100,
     "pct_a_verifier": 100,
@@ -2137,7 +2264,7 @@
     "exactitude": {
       "block_name": 100,
       "wod_type": 100,
-      "title": 95.2,
+      "title": 95.5,
       "time_cap_seconds": 100,
       "rounds": 100,
       "emom_interval_minutes": 100,
@@ -2146,8 +2273,8 @@
       "leaderboard_enabled": 100,
       "score_type": 100,
       "text_mode": 100,
-      "description": 94,
-      "notes": 95.2
+      "description": 94.3,
+      "notes": 95.5
     },
     "manquantes": 0,
     "inventees": 0,
@@ -5990,6 +6117,301 @@
           "ready": true,
           "readyButC": true,
           "flag": null,
+          "lost": []
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "base-29-clean-snatch-seuls",
+      "piege": null,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "base-29-clean-snatch-seuls/1",
+          "caseId": "base-29-clean-snatch-seuls",
+          "piege": null,
+          "date": "2027-01-04",
+          "page": 2,
+          "lines": [
+            {
+              "line": "3 Clean (61/43 kg)",
+              "kind": "mouvement",
+              "verdict": "canonique",
+              "rewritten": "3 Clean (61/43 kg)",
+              "horsCatalogue": false
+            },
+            {
+              "line": "3 Snatch (43/29 kg)",
+              "kind": "mouvement",
+              "verdict": "canonique",
+              "rewritten": "3 Snatch (43/29 kg)",
+              "horsCatalogue": false
+            },
+            {
+              "line": "11 Box Jumps",
+              "kind": "mouvement",
+              "verdict": "canonique",
+              "rewritten": "11 Box Jumps",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": true,
+            "text_mode": true
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": true,
+            "text_mode": true,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 3,
+            "total": 3,
+            "first": null
+          },
+          "ready": true,
+          "readyButC": true,
+          "flag": null,
+          "lost": []
+        },
+        {
+          "id": "base-29-clean-snatch-seuls/2",
+          "caseId": "base-29-clean-snatch-seuls",
+          "piege": null,
+          "date": "2027-01-05",
+          "page": 3,
+          "lines": [
+            {
+              "line": "Clean — 5 × 2 @ 67 %1RM",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Clean — 5 × 2 @ 67 %1RM",
+              "horsCatalogue": false
+            },
+            {
+              "line": "Snatch — 4 × 1 @ 63 %1RM",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Snatch — 4 × 1 @ 63 %1RM",
+              "horsCatalogue": false
+            },
+            {
+              "line": "Power Clean — 3 × 2 @ 58 %1RM",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Power Clean — 3 × 2 @ 58 %1RM",
+              "horsCatalogue": false
+            },
+            {
+              "line": "Hang Snatch — 3 × 1 @ 54 %1RM",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Hang Snatch — 3 × 1 @ 54 %1RM",
+              "horsCatalogue": false
+            },
+            {
+              "line": "Squat Clean — 2 × 2 @ 71 %1RM",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Squat Clean — 2 × 2 @ 71 %1RM",
+              "horsCatalogue": false
+            },
+            {
+              "line": "Muscle Snatch — 3 × 1 @ 46 %1RM",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Muscle Snatch — 3 × 1 @ 46 %1RM",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": true,
+            "text_mode": true
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": true,
+            "text_mode": true,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 6,
+            "total": 6,
+            "first": null
+          },
+          "ready": true,
+          "readyButC": true,
+          "flag": null,
+          "lost": []
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "base-30-emom-complexe",
+      "piege": null,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "base-30-emom-complexe/1",
+          "caseId": "base-30-emom-complexe",
+          "piege": null,
+          "date": "2027-01-04",
+          "page": 2,
+          "lines": [
+            {
+              "line": "Complexe — 2 Thruster + 1 Hang Power Clean — 7 × 2 @ 64 %1RM Hang Power Clean",
+              "kind": "complexe",
+              "verdict": "canonique",
+              "rewritten": "Complexe — 2 Thruster + 1 Hang Power Clean — 7 × 2 @ 64 %1RM Hang Power Clean",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": true,
+            "text_mode": true
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": true,
+            "text_mode": true,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 1,
+            "total": 1,
+            "first": null
+          },
+          "ready": true,
+          "readyButC": true,
+          "flag": true,
+          "lost": []
+        },
+        {
+          "id": "base-30-emom-complexe/2",
+          "caseId": "base-30-emom-complexe",
+          "piege": null,
+          "date": "2027-01-05",
+          "page": 3,
+          "lines": [
+            {
+              "line": "Complexe — 2 Sots Press + 1 Muscle Snatch — 9 × 1",
+              "kind": "complexe",
+              "verdict": "canonique",
+              "rewritten": "Complexe — 2 Sots Press + 1 Muscle Snatch — 9 × 1",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 1,
+          "columns": {
+            "score_type": true,
+            "text_mode": true
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": true,
+            "text_mode": true,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 1,
+            "total": 1,
+            "first": null
+          },
+          "ready": false,
+          "readyButC": false,
+          "flag": true,
+          "lost": []
+        },
+        {
+          "id": "base-30-emom-complexe/3",
+          "caseId": "base-30-emom-complexe",
+          "piege": null,
+          "date": "2027-01-06",
+          "page": 4,
+          "lines": [
+            {
+              "line": "Complexe — 2 Push Jerk + 2 Power Clean — 6 × 1 — charge 61 % du RM Squat Clean",
+              "kind": "complexe",
+              "verdict": "canonique",
+              "rewritten": "Complexe — 2 Push Jerk + 2 Power Clean — 6 × 1 — charge 61 % du RM Squat Clean",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": true,
+            "text_mode": true
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": true,
+            "text_mode": true,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 1,
+            "total": 1,
+            "first": null
+          },
+          "ready": true,
+          "readyButC": true,
+          "flag": true,
           "lost": []
         }
       ],

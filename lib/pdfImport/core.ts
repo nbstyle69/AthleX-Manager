@@ -252,10 +252,18 @@ function gymSets(minuteNote: string | null, header: number | null, format: Forma
   if (header != null) return header;
   if (format.type === 'tabata') return null; // 8 rounds par défaut quand rien n'est écrit
   if (format.rounds != null) return format.rounds;
-  const emomMinutes = format.type === 'emom' && format.emomIntervalMin === 1 && format.intervalNote == null
-    && format.timecapSec != null && format.timecapSec % 60 === 0 ? format.timecapSec / 60 : null;
-  return emomMinutes != null && workLines === 1 ? emomMinutes : null;
+  return singleEmomMinutes(format, workLines);
 }
+
+/** Minutes d'un EMOM de N minutes (intervalle 1) à une seule ligne de travail ; sinon `null` (rotation, autre format). */
+function singleEmomMinutes(format: FormatDetection, workLines: number): number | null {
+  const minutes = format.type === 'emom' && format.emomIntervalMin === 1 && format.intervalNote == null
+    && format.timecapSec != null && format.timecapSec % 60 === 0 ? format.timecapSec / 60 : null;
+  return minutes != null && workLines === 1 ? minutes : null;
+}
+
+/** `- 2 Complexe @64% (RM …)` : N complexes par minute, sans séries écrites (EMOM, lot 17). */
+const EMOM_COMPLEX_USE_RE = /^\s*[-•·]?\s*(\d+)\s+Complexe\s*(\**)\s*(.*)$/i;
 
 /**
  * `35% T2B` sur un des 11 mouvements de gymnastique → ligne de force en % du max
@@ -449,7 +457,7 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
   const temporal = format.matched && format.type != null && format.type !== 'strength';
   // Les parts d'un `Complexe :` seul sur sa ligne (lot 16) ne comptent pas comme lignes de metcon.
   const strengthMode = isStrengthEntry(block, section.title, joinComplexHeaders(lines), temporal);
-  /** Bloc de musculation pour les complexes du lot 16 : force, ou haltéro hors format temporel (EMOM… : hors lot). */
+  /** Bloc de musculation pour les complexes du lot 16 : force, ou haltéro hors format temporel (complexe en EMOM : lot 17, `complexUse`). */
   const complexStrength = strengthMode || (block === 'skill-haltero' && !temporal);
   const movements: ParsedMovement[] = [];
   const musculation: ParsedStrength[] = [];
@@ -491,9 +499,19 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
 
   // Complexes (lot 5) : `Complexe = …`, renvois `*` / `**` rattachés à leur usage `S×R Complexe*`.
   const complexOpts = { synonyms: profile.synonyms, typoFixes: profile.typoFixes, defaultSets: format.rounds ?? 1, strength: complexStrength };
+  const workLines = lines.filter(l => looksLikeMovementLine(l) && !SETS_HEADER_RE.test(l) && !REST_LINE_RE.test(normalizeQuotes(l))).length;
+  // `EMOM N'` à une seule ligne `- 2 Complexe …` (lot 17) : N séries (les minutes) × 2. Rotation : hors lot.
+  const emomComplexSets = singleEmomMinutes(format, workLines);
+  /** Usage d'un complexe défini : `S×R Complexe*` (lot 5) ou, en EMOM, `N Complexe` ; [séries, reps, marque, fin]. */
+  const complexUse = (l: string): [number, number, string, string] | null => {
+    const u = l.match(COMPLEX_USE_RE);
+    if (u) return [parseInt(u[1], 10), parseInt(u[2], 10), u[3], u[4]];
+    const e = emomComplexSets != null ? l.match(EMOM_COMPLEX_USE_RE) : null;
+    return e ? [emomComplexSets!, parseInt(e[1], 10), e[2], e[3]] : null;
+  };
   const usedMarks = new Set(allLines.flatMap((l, i) => {
-    const u = i === rmIdx ? null : normalizeQuotes(l).match(COMPLEX_USE_RE);
-    return u ? [u[3]] : [];
+    const u = i === rmIdx ? null : complexUse(normalizeQuotes(l));
+    return u ? [u[2]] : [];
   }));
   const complexDefs = new Map([...complexDefinitions(allLines, profile.synonyms)]
     .filter(([mark, d]) => usedMarks.has(mark) && d.idx !== rmIdx && d.idx !== footIdx));
@@ -501,7 +519,6 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
   let complexRefMissing = false;
 
   const explicitLevel = section.levelLines ?? [];
-  const workLines = lines.filter(l => looksLikeMovementLine(l) && !SETS_HEADER_RE.test(l) && !REST_LINE_RE.test(normalizeQuotes(l))).length;
   let setsHeader: number | null = null;
   /**
    * En-têtes `N Rounds :` après le premier, tels qu'écrits, avec les mouvements qui les suivent
@@ -533,10 +550,10 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
     // Complexe `1 Power Clean + 1 Push Press + 1 Power Jerk @50% (RM JERK)` : une ligne force
     // par mouvement, `(complexe)` sur chacune ; une seule ligne non structurée si la charge
     // n'est pas représentable en %1RM.
-    const use = line.match(COMPLEX_USE_RE);
-    const def = use ? complexDefs.get(use[3]) : undefined;
+    const use = complexUse(line);
+    const def = use ? complexDefs.get(use[2]) : undefined;
     const cx = use && def
-      ? buildComplex(def.moves, parseInt(use[1], 10), parseInt(use[2], 10), use[4].trim(), null, complexOpts)
+      ? buildComplex(def.moves, use[0], use[1], use[3].trim(), null, complexOpts)
       : parseInlineComplex(line, complexOpts);
     if (cx) {
       musculation.push(cx);
