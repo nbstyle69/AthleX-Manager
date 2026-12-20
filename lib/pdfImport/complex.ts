@@ -1,5 +1,5 @@
 import { COMPLEX_NAME } from '@/lib/strengthBlock';
-import { resolveMovementName, resolveRmRef } from './movements';
+import { resolveMovementName } from './movements';
 import { parseStrengthLine } from './strength';
 import { normalizeQuotes } from './text';
 import type { ParsedStrength } from './types';
@@ -19,19 +19,58 @@ export interface ComplexOptions {
   typoFixes: Record<string, string>;
   /** Séries d'un complexe écrit sans `S×R` (rounds du format). */
   defaultSets: number | null;
+  /**
+   * Bloc de musculation (lot 16) : `COMPLEXE : 1 A + 1 B` lu en complexe, et une part sans reps
+   * (`Clean + Split Jerk`) compte une rep si son nom est au catalogue.
+   */
+  strength?: boolean;
 }
 
 export type ComplexMoves = { reps: number; name: string }[];
 
-/** `1 Clean Pull + 1 Power Clean` → mouvements résolus ; `null` si une part n'a pas ses reps. */
-export function complexMoves(text: string, synonyms: Record<string, string>): ComplexMoves | null {
+/**
+ * `1 Clean Pull + 1 Power Clean` → mouvements résolus ; `null` si une part n'a pas ses reps
+ * (sauf `oneRepWhenMissing` : une rep, nom au catalogue exigé, lot 16). La marque `*` d'un
+ * renvoi ne gêne pas la résolution (`normKey`).
+ */
+export function complexMoves(text: string, synonyms: Record<string, string>, oneRepWhenMissing = false): ComplexMoves | null {
   const parts = text.split(/\s*\+\s*/).map(p => p.trim()).filter(Boolean);
   if (parts.length < 2) return null;
   const out: ComplexMoves = [];
   for (const p of parts) {
     const m = p.match(/^(\d+)\s+(\p{L}.*)$/u);
-    if (!m || parseInt(m[1], 10) < 1) return null;
-    out.push({ reps: parseInt(m[1], 10), name: resolveMovementName(m[2].trim(), synonyms).name });
+    if (m && parseInt(m[1], 10) >= 1) {
+      out.push({ reps: parseInt(m[1], 10), name: resolveMovementName(m[2].trim(), synonyms).name });
+      continue;
+    }
+    const bare = oneRepWhenMissing && !/^\d/.test(p) ? resolveMovementName(p.trim(), synonyms) : null;
+    if (!bare?.resolved) return null;
+    out.push({ reps: 1, name: bare.name });
+  }
+  return out;
+}
+
+/**
+ * `Complexe :` (ou `COMPLEXE`, `Complexe*`, `complex :`) seul sur sa ligne, suivi de lignes
+ * `N A` / `+ N B` (lot 16) : rendu sur une ligne `Complexe = N A + N B`, lignes lues vidées.
+ * Moins de deux parts : rien ne change.
+ */
+export function joinComplexHeaders(lines: string[]): string[] {
+  const out = [...lines];
+  for (let i = 0; i < out.length; i++) {
+    const h = normalizeQuotes(out[i]).trim().match(/^[-•·]?\s*complexe?\s*(\**)\s*:?\s*$/i);
+    if (!h) continue;
+    const parts: string[] = [];
+    let j = i + 1;
+    for (; j < out.length; j++) {
+      const p = normalizeQuotes(out[j]).trim().match(/^[-•·]?\s*\+?\s*(\d+\s+\p{L}.*)$/u);
+      if (!p || /\+/.test(p[1])) break;
+      parts.push(p[1].trim());
+    }
+    if (parts.length < 2) continue;
+    out[i] = `Complexe${h[1]} = ${parts.join(' + ')}`;
+    for (let k = i + 1; k < j; k++) out[k] = '';
+    i = j - 1;
   }
   return out;
 }
@@ -82,7 +121,7 @@ export function buildComplex(
   let refOutside = false;
   let loadNote: string | null = null;
   if (refRaw) {
-    const res = (refIsRm ? resolveRmRef : resolveMovementName)(stripRm(refRaw), opts.synonyms);
+    const res = resolveMovementName(stripRm(refRaw), opts.synonyms);
     const hit = movements.find(m => m.name.toLowerCase() === res.name.toLowerCase());
     if (hit && percent != null && !/-/.test(pctText ?? '')) refName = hit.name;
     // Décision 3 (lot 6) : un mouvement nommé hors du complexe → charge libre, ni note ni badge.
@@ -110,14 +149,18 @@ export function buildComplex(
  */
 export function parseInlineComplex(raw: string, opts: ComplexOptions): ParsedStrength | null {
   // `*` n'est pas une puce ici : c'est la marque d'un renvoi (`*1 A + 1 B`).
-  const body = normalizeQuotes(raw).replace(/^\s*[-•·]\s*/, '').trim();
+  let body = normalizeQuotes(raw).replace(/^\s*[-•·]\s*/, '').trim();
   const sr = body.match(/^(\d+)\s*[xX×]\s*(\d+)\s+(.+)$/);
+  if (sr) body = sr[3];
+  // `1 COMPLEXE : 1 A + 1 B`, `Complexe = 1 A + 1 B` en musculation (lot 16) : N complexes par série.
+  const named = opts.strength ? body.match(/^(?:(\d+)\s+)?complexe?\s*\**\s*[:=]\s*(.+)$/i) : null;
+  if (named) body = named[2];
   const sets = sr ? parseInt(sr[1], 10) : opts.defaultSets ?? 1;
-  const reps = sr ? parseInt(sr[2], 10) : 1;
-  const [head, tail] = cutTail(sr ? sr[3] : body);
+  const reps = sr ? parseInt(sr[2], 10) : named?.[1] ? parseInt(named[1], 10) : 1;
+  const [head, tail] = cutTail(body);
   const drop = head.match(/^(\p{L}[^/]*?)\s*\/\s*DROP\s*\/\s*(.+)$/iu);
   const first = drop ? resolveMovementName(drop[1].trim(), opts.synonyms).name : null;
-  const rest = complexMoves(drop ? drop[2] : head, opts.synonyms);
+  const rest = complexMoves(drop ? drop[2] : head, opts.synonyms, !!opts.strength);
   if (!rest) return null;
   const movements = first ? [{ reps: 1, name: first }, ...rest] : rest;
   const note = first

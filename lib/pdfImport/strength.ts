@@ -1,6 +1,6 @@
 import type { ParsedStrength } from './types';
-import { EXEC_QUALIFIER_RE, resolveLineName, resolveRmRef, splitAlternative } from './movements';
-import { applyTypoFixes, normalizeQuotes } from './text';
+import { EXEC_QUALIFIER_RE, isFormatScrap, resolveLineName, resolveMovementName, splitAlternative } from './movements';
+import { applyTypoFixes, normalizeQuotes, stripAccents } from './text';
 
 /**
  * Lignes de musculation (§5) : séries × reps × charge. `percent` est un nombre
@@ -144,6 +144,8 @@ export function parseStrengthLine(rawLine: string, opts: StrengthParseOptions): 
     return null;
   }
 
+  // `N répétitions @ P %` : pas de mouvement écrit, la ligne reste en notes telle qu'écrite (lot 16).
+  if (exercise && isFormatScrap(stripAccents(exercise))) return null;
   const qual = exercise?.match(EXEC_QUALIFIER_RE);
   if (qual && exercise) { exercise = exercise.replace(EXEC_QUALIFIER_RE, ' ').trim(); notes.push(qual[1]); }
 
@@ -163,7 +165,7 @@ export function parseStrengthLine(rawLine: string, opts: StrengthParseOptions): 
   const range = load.note?.match(/^(\d+)-(\d+)%$/);
   if (rmRef) {
     // Résolu par le catalogue et les synonymes du profil ; sinon tel qu'écrit.
-    const resolvedRef = resolveRmRef(rmRef, opts.synonyms);
+    const resolvedRef = resolveMovementName(rmRef, opts.synonyms);
     const ref = resolvedRef.resolved ? resolvedRef.name : rmRef;
     const pct = percent != null ? String(percent) : range ? `${range[1]}-${range[2]}` : null;
     if (ref.toLowerCase() === res.name.toLowerCase()) { /* décision 2 : rien de plus */ }

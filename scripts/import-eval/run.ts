@@ -4,6 +4,7 @@
 //     (une baisse sur une séance existante n'est acceptée que si une exception nommée
 //      de la référence la couvre ; un cas ajouté n'est jamais une baisse — lot 13)
 //   (interne) --local <pages.json> <lundi>               → vrai PDF, appelé par local.mjs
+//   (interne) --dossier <dir> <lundi> <pdf> <doublons> <illisibles> → dossier de vrais PDF, appelé par local-dossier.mjs
 // Aucun réseau, aucune base, aucune clé.
 import fs from 'fs';
 import os from 'os';
@@ -49,6 +50,54 @@ function local(pagesFile: string, monday: string) {
   copyToCaptures(dir, base);
 }
 
+/** Agrégats d'un dossier de vrais PDF (lot 16) : jamais le texte, sauf les noms non résolus, qui restent sur le poste. */
+function dossier(dir: string, monday: string, total: number, doublons: number, illisibles: number) {
+  const runs = fs.readdirSync(dir).filter(f => f.endsWith('.pages.json')).sort()
+    .map(f => runImport(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), monday));
+  const kept = runs.filter(r => r.profile !== 'generic');
+  const sessions = kept.flatMap((r, i) => scoreWithoutExpected(`pdf-${i + 1}`, r));
+  const ind = indicators([{ id: 'dossier', piege: null, profileOk: true, sessions, missing: [] }]);
+  const names = new Map<string, { occurrences: number; fichiers: Set<number> }>();
+  kept.forEach((r, i) => {
+    for (const e of r.entries) {
+      for (const n of [...e.movements.filter(m => !m.resolved).map(m => m.name), ...e.musculation.filter(m => !m.resolved).map(m => m.exercise)]) {
+        const k = n.trim();
+        if (!k) continue;
+        const v = names.get(k) ?? { occurrences: 0, fichiers: new Set<number>() };
+        v.occurrences++;
+        v.fichiers.add(i);
+        names.set(k, v);
+      }
+    }
+  });
+  const nonResolus = [...names].map(([nom, v]) => ({ nom, occurrences: v.occurrences, fichiers: v.fichiers.size }))
+    .sort((a, b) => b.occurrences - a.occurrences || a.nom.localeCompare(b.nom));
+  const res = {
+    date, semaine: monday, pdf: total, doublons, illisibles, uniques: runs.length,
+    generic_exclus: runs.length - kept.length, mesures: kept.length, seances: sessions.length,
+    indicateurs: {
+      lignes: ind.lignes, pct_canoniques: ind.pct_canoniques, pct_structurees: ind.pct_structurees, pct_brutes: ind.pct_brutes,
+      lignes_notes: ind.lignes_notes, lignes_texte_perdu: ind.lignes_texte_perdu,
+    },
+    noms_non_resolus: { distincts: nonResolus.length, occurrences: nonResolus.reduce((n, x) => n + x.occurrences, 0), liste: nonResolus },
+  };
+  const out = path.join(process.cwd(), '.import-eval-local');
+  const base = `${date}-dossier`;
+  fs.writeFileSync(path.join(out, `${base}.json`), JSON.stringify(res, null, 2) + '\n');
+  fs.writeFileSync(path.join(out, `${base}.md`), [
+    `# Import PDF — dossier local (${date})`, '',
+    `${total} PDF, ${doublons} doublons exacts, ${illisibles} illisibles ; ${runs.length} uniques dont ${res.generic_exclus} au profil generic (exclus) ; ${kept.length} mesurés, ${sessions.length} séances.`, '',
+    '| Indicateur | Valeur |', '|---|---|',
+    `| Lignes | ${ind.lignes} |`, `| Lignes canoniques | ${ind.pct_canoniques} % |`, `| Lignes structurées | ${ind.pct_structurees} % |`,
+    `| Lignes brutes | ${ind.pct_brutes} % |`, `| Lignes rangées dans les notes | ${ind.lignes_notes} |`, `| Lignes avec texte perdu | ${ind.lignes_texte_perdu} |`,
+    `| Noms non résolus (distincts / occurrences) | ${nonResolus.length} / ${res.noms_non_resolus.occurrences} |`, '',
+    '## Noms non résolus (poste local seulement)', '', '| Nom | Occurrences | Fichiers |', '|---|---|---|',
+    ...nonResolus.map(x => `| ${x.nom.replace(/\|/g, '\\|')} | ${x.occurrences} | ${x.fichiers} |`), '',
+  ].join('\n'));
+  console.log(`Rapport : .import-eval-local/${base}.md (${kept.length} PDF mesurés, ${res.generic_exclus} generic exclus)`);
+  copyToCaptures(out, base);
+}
+
 function bench() {
   const update = process.argv.includes('--update');
   if (process.argv.includes('--accepter-baisse')) {
@@ -87,5 +136,7 @@ function bench() {
 }
 
 const i = process.argv.indexOf('--local');
+const d = process.argv.indexOf('--dossier');
 if (i >= 0) local(process.argv[i + 1], process.argv[i + 2]);
+else if (d >= 0) dossier(process.argv[d + 1], process.argv[d + 2], ...process.argv.slice(d + 3, d + 6).map(Number) as [number, number, number]);
 else bench();

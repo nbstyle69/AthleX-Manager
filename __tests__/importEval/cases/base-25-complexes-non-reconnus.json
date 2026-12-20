@@ -1,0 +1,126 @@
+{
+  "id": "base-25-complexes-non-reconnus",
+  "ce_que_le_cas_teste": "Complexes non reconnus (lot 16), valeurs fictives, blocs de musculation. Séance 1 : usage « S×R Complexe @% » puis « Complexe : » seul suivi de lignes « N Mvt » et « + N Mvt » (une ligne de l'éditeur). Séance 2 : « COMPLEXE » seul sous un en-tête de rounds, sans usage. Séance 3 : « N COMPLEXE : 1 A + 1 B » sur une ligne. Séance 4 : lignes « A + B » sans reps (une rep par part) et part marquée d'un astérisque, renvoi gardé en note. Séance 5 : forme non reconnue (une part hors catalogue) : comportement actuel.",
+  "piege": null,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nlundi\n🎯 HALTERO\n1) CLEAN\n- 4X1 Complexe @62%\nComplexe :\n1 Muscle Clean\n+ 2 Front Squat"
+    },
+    {
+      "index": 3,
+      "text": "DELOAD\nmardi\n🎯 HALTERO\n1) SNATCH\n3 Rounds :\nCOMPLEXE\n- 1 Snatch Pull\n- 1 Power Snatch"
+    },
+    {
+      "index": 4,
+      "text": "DELOAD\nmercredi\n🎯 HALTERO\n1) JERK\n- 2 COMPLEXE : 1 Push Press + 1 Split Jerk"
+    },
+    {
+      "index": 5,
+      "text": "DELOAD\njeudi\n🎯 HALTERO\n1) C&J\n- 4X2 Power Clean + Push Jerk @66%\n- 3X1 Hang Power Clean* + 1 Front Squat @58%\n*départ au-dessus du genou"
+    },
+    {
+      "index": 6,
+      "text": "DELOAD\nvendredi\n🎯 HALTERO\n1) CLEAN\n- 4X2 Power Clean + Pause Démo @66%"
+    }
+  ],
+  "expected": [
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Complexe : 62 % (mouvement de référence non précisé)",
+      "scheduled_date": "2027-01-04",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "HALTERO — CLEAN",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": [
+        "Complexe — 1 Muscle Clean + 2 Front Squat — 4 × 1"
+      ]
+    },
+    {
+      "time_cap_seconds": null,
+      "rounds": 3,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-05",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "HALTERO — SNATCH",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": [
+        "Complexe — 1 Snatch Pull + 1 Power Snatch — 3 × 1"
+      ]
+    },
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-06",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "HALTERO — JERK",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": [
+        "Complexe — 1 Push Press + 1 Split Jerk — 1 × 2"
+      ]
+    },
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "*départ au-dessus du genou\n\nComplexe : 66 % (mouvement de référence non précisé)\nComplexe : 58 % (mouvement de référence non précisé)",
+      "scheduled_date": "2027-01-07",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "HALTERO — C&J",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": [
+        "Complexe — 1 Power Clean + 1 Push Jerk — 4 × 2",
+        "Complexe — 1 Hang Power Clean + 1 Front Squat — 3 × 1"
+      ]
+    },
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-08",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "HALTERO — CLEAN",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": [
+        "Power Clean + Pause Demo — 4 × 2 @ 66 %1RM"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "base-27-second-en-tete",
+  "ce_que_le_cas_teste": "Second en-tête « N Rounds : » (lot 16), valeurs fictives : il est gardé en note « N Rounds : <mouvements> » avec toutes les lignes ordinaires qui le suivent, jusqu'à l'en-tête suivant ; plus aucun texte perdu.",
+  "piege": null,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nlundi\n🎯 METCON\n5 Rounds :\n- 9 Air Squats\n2 Rounds :\n- 7 Push-ups\n- 5 Sit-ups\n1 Round :\n- 11 Burpees"
+    }
+  ],
+  "expected": [
+    {
+      "time_cap_seconds": null,
+      "rounds": 5,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "2 Rounds : Push-ups, Sit-ups\n1 Round : Burpees",
+      "scheduled_date": "2027-01-04",
+      "block_name": "wod",
+      "wod_type": "custom",
+      "title": "METCON — Air Squats & Push-ups & Sit-ups",
+      "leaderboard_enabled": false,
+      "score_type": null,
+      "description": [
+        "9 Air Squats",
+        "7 Push-ups",
+        "5 Sit-ups",
+        "11 Burpees"
+      ]
+    }
+  ]
+}

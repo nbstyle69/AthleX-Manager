@@ -1,0 +1,64 @@
+{
+  "id": "base-28-jerk-seul",
+  "ce_que_le_cas_teste": "« Jerk » seul (lot 16), valeurs fictives : non résolu en metcon comme en musculation (en cas de doute, rien) ; Split Jerk, Push Jerk, Power Jerk et Tall Jerk restent résolus.",
+  "piege": null,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nlundi\n🎯 METCON\nAMRAP 9'\n- 4 Jerk @45/65kg\n- 9 Burpees"
+    },
+    {
+      "index": 3,
+      "text": "DELOAD\nmardi\n🎯 HALTERO\n1) JERK\n- 5X2 Jerk @68%\n- 4X2 Push Jerk @62%\n- 4X1 Power Jerk @64%\n- 3X1 Split Jerk @72%\n- 3X2 Tall Jerk @48%"
+    }
+  ],
+  "expected": [
+    {
+      "time_cap_seconds": 540,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-04",
+      "block_name": "wod",
+      "wod_type": "amrap",
+      "title": "METCON — Jerk & Burpees (AMRAP 9')",
+      "leaderboard_enabled": true,
+      "score_type": "rounds_reps",
+      "description": [
+        "4 Jerk (65/45 kg)",
+        "9 Burpees"
+      ]
+    },
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-05",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "HALTERO — JERK",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": [
+        "Jerk — 5 × 2 @ 68 %1RM",
+        "Push Jerk — 4 × 2 @ 62 %1RM",
+        "Power Jerk — 4 × 1 @ 64 %1RM",
+        "Split Jerk — 3 × 1 @ 72 %1RM",
+        "Tall Jerk — 3 × 2 @ 48 %1RM"
+      ]
+    }
+  ]
+}

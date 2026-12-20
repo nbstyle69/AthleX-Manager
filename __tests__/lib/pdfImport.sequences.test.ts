@@ -77,8 +77,9 @@ describe('décision 4 — deux en-têtes `N Rounds :` successifs', () => {
     expect(row.description).toBe('Ring Muscle-ups — 3 × 30 % du max\n12 m Handstand Walk');
     expect(row.notes).toBe('1 Round : Ring Muscle-ups\nRing Muscle-ups : 15" de pause entre les séries\nHandstand Walk : en 2 × 6 m, 10" de pause');
   });
-  it('sinon : comportement actuel, aucune note d\'en-tête', () => {
-    expect(day('GYM', '3 Rounds :', '- 10 Burpees', '2 Rounds :', '- 10 Air Squats').notes ?? '').not.toMatch(/Rounds? :/);
+  it('lignes ordinaires : en-tête gardé en note avec ses mouvements (lot 16)', () => {
+    expect(day('GYM', '3 Rounds :', '- 10 Burpees', '2 Rounds :', '- 10 Air Squats', '- 8 Sit-ups').notes).toBe('2 Rounds : Air Squats, Sit-ups');
+    expect(lost('GYM', '3 Rounds :', '- 10 Burpees', '2 Rounds :', '- 10 Air Squats')).toEqual([]);
   });
 });
 

@@ -118,12 +118,6 @@ export function resolveLineName(name: string, synonyms: Record<string, string>):
   return { res, notes };
 }
 
-/** Référence d'un « RM X » : `Jerk` seul ne dit pas lequel, il reste tel qu'écrit (lot 15). */
-export function resolveRmRef(raw: string, synonyms: Record<string, string>): Resolution {
-  if (normKey(cleanMovementName(raw)) === 'jerk') return { name: raw.trim(), resolved: false };
-  return resolveMovementName(raw, synonyms);
-}
-
 /** Similarité de Levenshtein normalisée (1 = identique). */
 export function similarity(a: string, b: string): number {
   if (a === b) return 1;
@@ -275,6 +269,14 @@ export function parsePauseSequence(line: string): { line: string; count: number;
  * Analyse une ligne de mouvement selon les regex §4.2 (premier qui matche).
  * Rend `null` si la ligne n'est pas un mouvement.
  */
+/**
+ * Bouts de format lus à tort comme nom (lot 16) : repos (`rest`), `reps` ou `répétitions` sans
+ * mouvement, `OFF` isolé ou suivi de sa consigne, en-tête `W" ON / R" OFF X N`.
+ */
+const FORMAT_SCRAP_RE = /^(?:rest|repos|reps?|r[ée]p[ée]titions?|repetiton|kg|x|\*+|rounds?\s*:?)$/i;
+const ON_OFF_RE = /(?:^|\s)(?:ON|OFF)(?:\s|$)/;
+export const isFormatScrap = (name: string) => FORMAT_SCRAP_RE.test(name.trim()) || ON_OFF_RE.test(name);
+
 export function parseMovementLine(rawLine: string, opts: MovementParseOptions): MovementParse | null {
   let line = normalizeQuotes(applyTypoFixes(rawLine, opts.typoFixes)).replace(LINE_PREFIX, '').trim();
   if (!line) return null;
@@ -403,6 +405,8 @@ export function parseMovementLine(rawLine: string, opts: MovementParseOptions): 
 
   // `3 Rounds de :`, `5 Rounds For Time`, `2 Rounds` : entête de format, pas un mouvement.
   if (/^(?:rounds?|tours?|rds?)\b/i.test(name) || /^s[ée]ries?\s*(?:de\s*)?:?$/i.test(name)) return null;
+  // Bout de format : la ligne reste en notes telle qu'écrite, jamais un nom de mouvement (lot 16).
+  if (isFormatScrap(name)) return null;
 
   // « … sur deux Row en relais libre » : le nom s'arrête au premier mot de liaison
   const tail = name.match(/^(.+?)\s+(sur|avec|en|puis|then|same time)\s+(.+)$/i);

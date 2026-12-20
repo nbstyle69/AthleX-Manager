@@ -1,0 +1,165 @@
+{
+  "id": "base-26-bouts-de-format",
+  "ce_que_le_cas_teste": "Bouts de format lus comme mouvements (lot 16), valeurs fictives. Séance 1 : en-tête d'intervalle coupé sur deux lignes (« 25\" » puis « ON / 35\" OFF X 5 Rounds : »), recollé. Séance 2 : en-tête en minutes (« 3' ON / 1' OFF X 4 Rounds : »), lu comme en secondes (custom, note, rounds). Séance 3 : « 1'30 OFF each rounds » et « 25'' rest » en notes. Séance 4 : « N reps @% » sans mouvement en musculation et « 15\" OFF » entre deux lignes : en notes telles qu'écrites. Séance 5 : lignes « Min N : » sans tiret, « Min 3 : repos » en note. Aucun bout n'est un nom de mouvement, rien n'est perdu. Séance 6 (bloc force) : « N répétitions @ P % » sans mouvement, en notes telles qu'écrites. La séance « Min N : » garde la forme actuelle « N Mvt (Min N) » (hors lot) : son attendu est la forme de l'éditeur, elle reste non prête.",
+  "piege": null,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nlundi\n🎯 GYM\n1) SKILL\n25\"\nON / 35\" OFF X 5 Rounds :\n- 4 Wall Walk"
+    },
+    {
+      "index": 3,
+      "text": "DELOAD\nmardi\n🎯 METCON\n1) MIXT\n3' ON / 1' OFF X 4 Rounds :\n- 9 Burpees\n- 11 Cal Row"
+    },
+    {
+      "index": 4,
+      "text": "DELOAD\nmercredi\n🎯 RENFO\n3 Rounds de :\n- 9 Push-ups\n- 25'' rest\n- 11 Sit-ups\n1'30 OFF each rounds"
+    },
+    {
+      "index": 5,
+      "text": "DELOAD\njeudi\n🎯 HALTERO\n1) BENCH PRESS\nCharge progressive, puis 3 rounds de :\n- 7 reps @63%\n2) CLEAN\n- 2X1 Squat Clean @68%\n15\" OFF\n- 2X1 Squat Clean @68%"
+    },
+    {
+      "index": 6,
+      "text": "DELOAD\nvendredi\n🎯 RENFO\nEMOM 9' :\nMin 1 : 9 Push-ups\nMin 2 : 11 Air Squats\nMin 3 : repos"
+    },
+    {
+      "index": 7,
+      "text": "DELOAD\nsamedi\n🎯 FORCE\n1) BACK SQUAT : VAGUES\n8 répétitions @ 62 %\n6 répétitions @ 67 %"
+    }
+  ],
+  "expected": [
+    {
+      "time_cap_seconds": 300,
+      "rounds": 5,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "25\" on / 35\" off × 5\n\n25\" ON / 35\" OFF X 5 Rounds :",
+      "scheduled_date": "2027-01-04",
+      "block_name": "skill-gym",
+      "wod_type": "custom",
+      "title": "GYM — SKILL",
+      "leaderboard_enabled": false,
+      "score_type": null,
+      "description": [
+        "4 Wall Walk"
+      ]
+    },
+    {
+      "time_cap_seconds": 960,
+      "rounds": 4,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "3' on / 1' off × 4\n\n3' ON / 1' OFF X 4 Rounds :",
+      "scheduled_date": "2027-01-05",
+      "block_name": "wod",
+      "wod_type": "custom",
+      "title": "METCON — MIXT",
+      "leaderboard_enabled": false,
+      "score_type": null,
+      "description": [
+        "9 Burpees",
+        "11 cal Row"
+      ]
+    },
+    {
+      "time_cap_seconds": null,
+      "rounds": 3,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Repos : 25\"\n\n25\" rest\n1'30 OFF each rounds",
+      "scheduled_date": "2027-01-06",
+      "block_name": "post-wod",
+      "wod_type": "custom",
+      "title": "RENFO — Push-ups & Sit-ups",
+      "leaderboard_enabled": false,
+      "score_type": null,
+      "description": [
+        "9 Push-ups",
+        "11 Sit-ups"
+      ]
+    },
+    {
+      "time_cap_seconds": null,
+      "rounds": 3,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Charge progressive, puis 3 rounds de :\n7 reps @63%",
+      "scheduled_date": "2027-01-07",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "HALTERO — BENCH PRESS",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": []
+    },
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "15\" OFF",
+      "scheduled_date": "2027-01-07",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "HALTERO — CLEAN",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": [
+        "Squat Clean — 2 × 1 @ 68 %1RM",
+        "Squat Clean — 2 × 1 @ 68 %1RM"
+      ]
+    },
+    {
+      "time_cap_seconds": 540,
+      "rounds": null,
+      "emom_interval_minutes": 1,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "Min 3 : repos",
+      "scheduled_date": "2027-01-08",
+      "block_name": "post-wod",
+      "wod_type": "emom",
+      "title": "RENFO — Push-ups & Air Squats (EMOM 9')",
+      "leaderboard_enabled": false,
+      "score_type": "reps",
+      "description": [
+        "9 Push-ups",
+        "11 Air Squats"
+      ]
+    },
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "8 répétitions @ 62 %\n6 répétitions @ 67 %",
+      "scheduled_date": "2027-01-09",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "FORCE — BACK SQUAT : VAGUES",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": []
+    }
+  ]
+}

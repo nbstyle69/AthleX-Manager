@@ -66,7 +66,6 @@ describe('resolveMovementName (§7)', () => {
     ['Strict Press', 'Strict Press'],
     ['WW', 'Wall Walk'],
     ['Wall Walk', 'Wall Walk'],
-    ['Jerk', 'Split Jerk'],
     ['Split jerk', 'Split Jerk'],
     ['Snatch Pull', 'Snatch Pull'],
     ['Snatch High Pull', 'Snatch High Pull'],
@@ -85,7 +84,8 @@ describe('resolveMovementName (§7)', () => {
     expect(r.resolved).toBe(false);
     expect(r.name).toBe('Copenhagen Plank Hold');
   });
-  it.each(['Chin up'])('%s → non résolu (pas de mapping arbitraire)', raw => {
+  // `Jerk` seul ne dit pas lequel (lot 16) : non résolu, en metcon comme en musculation.
+  it.each(['Chin up', 'Jerk'])('%s → non résolu (pas de mapping arbitraire)', raw => {
     expect(resolveMovementName(raw, kplusPerf.synonyms).resolved).toBe(false);
   });
   it('2DB / Dual DB → DB (lot 15), Erg non résolu', () => {
