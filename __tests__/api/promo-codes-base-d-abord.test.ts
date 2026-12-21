@@ -1,6 +1,7 @@
-// #541 — codes promo : la base d'abord, Stripe ensuite, retour à l'état
-// d'avant si Stripe échoue. Stripe et Supabase simulés ; un journal commun
-// garde l'ordre exact des écritures.
+// #541 — codes promo : tout écart entre Stripe et la base reste du côté sûr
+// (code inutilisable). Création et réactivation : la base d'abord ;
+// désactivation : Stripe d'abord. Stripe et Supabase simulés ; un journal
+// commun garde l'ordre exact des écritures.
 
 process.env.STRIPE_SECRET_KEY = 'sk_test_dummy';
 
@@ -169,7 +170,7 @@ describe('PATCH — réactivation', () => {
     expect(journal).toEqual([
       'base.update:{"is_active":true}', 'stripe.promotionCodes.update:true', 'base.update:{"is_active":false}',
     ]);
-    expect(errSpy).toHaveBeenCalledWith('promo-codes PATCH : échec Stripe', expect.objectContaining({
+    expect(errSpy).toHaveBeenCalledWith('promo-codes PATCH : échec Stripe à la réactivation', expect.objectContaining({
       promo_id: 'pc-1', stripe_code: 'api_error', base_restauree: true,
     }));
     journalSansDonneePersonnelle();
@@ -182,27 +183,56 @@ describe('PATCH — réactivation', () => {
     const res: any = await patch(true);
     expect(res._status).toBe(502);
     expect(res._data.error).toMatch(/son état n’a pas pu être rétabli/);
-    expect(errSpy).toHaveBeenCalledWith('promo-codes PATCH : échec Stripe', expect.objectContaining({ base_restauree: false }));
+    expect(errSpy).toHaveBeenCalledWith('promo-codes PATCH : échec Stripe à la réactivation', expect.objectContaining({ base_restauree: false }));
   });
 });
 
 describe('PATCH — désactivation', () => {
   const ACTIF = { ...ROW, is_active: true };
 
-  it('nominal : la base puis Stripe', async () => {
+  it('nominal : Stripe puis la base, réponse ok', async () => {
     setup(ACTIF);
     const res: any = await patch(false);
+    expect(res._status).toBe(200);
     expect(res._data).toEqual({ ok: true, is_active: false });
-    expect(journal).toEqual(['base.update:{"is_active":false}', 'stripe.promotionCodes.update:false']);
+    expect(journal).toEqual(['stripe.promotionCodes.update:false', 'base.update:{"is_active":false}']);
+    expect(mockPromoUpdate).toHaveBeenCalledWith('promo_1', { active: false }, { stripeAccount: 'acct_1' });
   });
 
-  it('échec Stripe : le code redevient actif en base (comme chez Stripe), 502', async () => {
+  it('échec Stripe : aucune écriture en base, 502, journal sans donnée personnelle', async () => {
     setup(ACTIF);
     mockPromoUpdate.mockRejectedValue(ECHEC_STRIPE);
     const res: any = await patch(false);
     expect(res._status).toBe(502);
-    expect(res._data.error).toBe('Stripe n’a pas pu désactiver le code. Rien n’a changé, réessaie dans un instant.');
-    expect(journal[2]).toBe('base.update:{"is_active":true}');
+    expect(res._data).toEqual({ error: 'Stripe n’a pas pu désactiver le code. Rien n’a changé, réessaie dans un instant.' });
+    expect(journal).toEqual(['stripe.promotionCodes.update:false']);
+    expect(promo.writes).toEqual([]);
+    expect(errSpy).toHaveBeenCalledWith('promo-codes PATCH : échec Stripe à la désactivation', {
+      promo_id: 'pc-1', stripe_code: 'api_error', stripe_type: 'StripeAPIError',
+    });
+    journalSansDonneePersonnelle();
+  });
+
+  it('échec de la base après Stripe : erreur qui le dit, le code reste inactif chez Stripe', async () => {
+    setup(ACTIF);
+    promo.answers.update.push({ data: null, error: { code: '08006', message: 'connexion perdue owner-1' } });
+    const res: any = await patch(false);
+    expect(res._status).toBe(500);
+    expect(res._data).toEqual({ error: 'Le code est désactivé chez Stripe, l’écran n’a pas pu être mis à jour : recharge.' });
+    // Un seul appel Stripe, à inactif : jamais réactivé derrière.
+    expect(journal).toEqual(['stripe.promotionCodes.update:false', 'base.update:{"is_active":false}']);
+    expect(errSpy).toHaveBeenCalledWith('promo-codes PATCH : écriture refusée', {
+      promo_id: 'pc-1', code: '08006', stripe_inactif: true,
+    });
+    journalSansDonneePersonnelle();
+  });
+
+  it('échec de la base sans promotion code Stripe : « rien n’a changé », sans parler de Stripe', async () => {
+    setup({ ...ACTIF, stripe_promotion_code_id: null });
+    promo.answers.update.push({ data: null, error: { code: '08006', message: 'x' } });
+    const res: any = await patch(false);
+    expect(res._status).toBe(500);
+    expect(res._data.error).toBe('Le code n’a pas pu être modifié. Rien n’a changé.');
   });
 
   it('code sans promotion code Stripe : la base seule', async () => {
