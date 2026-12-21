@@ -64,9 +64,13 @@ export function resolveMovementName(raw: string, profileSynonyms: Record<string,
   for (const [k, name] of CATALOG_BY_KEY) {
     if (k.replace(/s\b/g, '') === sing) return { name, resolved: true };
   }
+  // Pluriel d'un synonyme (`Élévations latérales`), même règle sur les deux clés (lot 18).
+  const viaPlural = lookupSyn(key, profileSynonyms, singularKey) ?? lookupSyn(key, GLOBAL_SYN, singularKey);
+  if (viaPlural) return viaPlural;
 
   let best: { name: string; score: number } | null = null;
   for (const [k, name] of CATALOG_BY_KEY) {
+    if (!sameImplement(key, k)) continue;
     const score = similarity(key, k);
     if (!best || score > best.score) best = { name, score };
   }
@@ -74,9 +78,19 @@ export function resolveMovementName(raw: string, profileSynonyms: Record<string,
   return { name: cleaned, resolved: false };
 }
 
-function lookupSyn(key: string, table: Record<string, string>): Resolution | null {
+/** Singulier d'une clé : `s` / `x` final des mots de 4 lettres ou plus (`dus`, `box`, `bs` ne bougent pas). */
+const singularKey = (key: string) => key.replace(/([a-z]{3,})[sx](?![a-z0-9])/g, '$1');
+
+/**
+ * KB et DB ne sont pas interchangeables (lot 18) : à une lettre près, le rapprochement flou
+ * lisait `KB Push Press` comme `DB Push Press`. Un nom KB ne va que vers une entrée KB,
+ * un nom DB jamais vers une entrée KB.
+ */
+const sameImplement = (key: string, entry: string) => (/\bkb\b/.test(key) ? /\bkb\b/.test(entry) : !(/\bdb\b/.test(key) && /\bkb\b/.test(entry)));
+
+function lookupSyn(key: string, table: Record<string, string>, norm: (k: string) => string = k => k): Resolution | null {
   for (const [from, to] of Object.entries(table)) {
-    if (normKey(from) === key) {
+    if (norm(normKey(from)) === norm(key)) {
       const cat = catalogIndex().get(normKey(to));
       return cat ? { name: cat, resolved: true } : { name: to, resolved: false };
     }
@@ -90,7 +104,10 @@ export const EXEC_QUALIFIER_RE = /\s*\b(P&[A-Z])\b\s*/;
 /** Préfixe `Dual DB`, `Double DB`, `2DB`, `2XDB` : nombre d'haltères, résolu comme `DB` (lot 15 de #521). */
 const DB_COUNT_RE = /^(?:dual|double|2\s*x?)\s*DB\b/i;
 
-/** Retire les qualificatifs entre parenthèses de type `(technique)` ; préfixe `Dual DB` / `2DB` → `DB`, `2DB` ailleurs → `Dual DB`. */
+/** Mot répété par le PDF (`Deadlift Deadlift`) : écrit une seule fois (lot 18). */
+const DOUBLED_WORD_RE = /(?<!\S)(\p{L}[\p{L}'-]*)(?:\s+\1)+(?!\S)/giu;
+
+/** Retire les qualificatifs entre parenthèses de type `(technique)` et le mot répété ; préfixe `Dual DB` / `2DB` → `DB`, `2DB` ailleurs → `Dual DB`. */
 export function cleanMovementName(raw: string): string {
   return stripAccents(raw)
     .replace(/\((?:technique|resistance|résistance|skill)\)/gi, '')
@@ -98,6 +115,7 @@ export function cleanMovementName(raw: string): string {
     .replace(DB_COUNT_RE, 'DB')
     .replace(/\b2\s*DB\b/gi, 'Dual DB')
     .replace(/\s+/g, ' ')
+    .replace(DOUBLED_WORD_RE, '$1')
     .trim();
 }
 
@@ -224,6 +242,25 @@ export function splitAlternative(name: string): { first: string; note: string } 
   const parts = name.split(/\s+(?:ou|or)\s+/i).map(p => p.trim());
   if (parts.length < 2 || !parts.every(p => MOVE_NAME_RE.test(p) && !/^(?:reps?|s[ée]ries?|sets?|rounds?|tours?)\b/i.test(p))) return null;
   return { first: parts[0], note: `${parts[0]} : ou ${parts.slice(1).join(' ou ')}` };
+}
+
+const IMPLEMENT = '(?:KB|DB|(?:ODD\\s+)?objects?|objets?)';
+const IMPLEMENTS_RE = new RegExp(`^(${IMPLEMENT}(?:\\s*[/,]\\s*${IMPLEMENT}|\\s+(?:ou|or)\\s+${IMPLEMENT})+)\\s+(\\p{L}.*)$`, 'iu');
+
+/**
+ * Matériel au choix pour un même mouvement (lot 18) : `DB / KB or ODD objects <Mvt>`.
+ * Le nom devient l'entrée exacte du catalogue pour un matériel écrit (DB, puis KB), sinon le
+ * nom seul ; le choix va en note (« DB, KB ou objet »). `null` sans « ou » / « or », ou si une
+ * autre alternative suit : comportement actuel.
+ */
+export function splitImplements(name: string): { name: string; note: string } | null {
+  const m = name.match(IMPLEMENTS_RE);
+  if (!m || !/\s(?:ou|or)\s/i.test(m[1]) || /(?:^|\s)(?:ou|or)\s|^[/,]/i.test(m[2])) return null;
+  const items = m[1].split(/\s*[/,]\s*|\s+(?:ou|or)\s+/i).map(i => (/^(?:kb|db)$/i.test(i) ? i.toUpperCase() : 'objet'));
+  const move = m[2].trim();
+  const entry = ['DB', 'KB'].filter(i => items.includes(i))
+    .map(i => catalogIndex().get(normKey(`${i} ${move}`))).find(Boolean);
+  return { name: entry ?? move, note: `${items.slice(0, -1).join(', ')} ou ${items[items.length - 1]}` };
 }
 
 const PAUSE_RE = /^(\d+\s*["'])\s*pause$/i;
@@ -433,6 +470,8 @@ export function parseMovementLine(rawLine: string, opts: MovementParseOptions): 
   const { charge_h, charge_f, ambiguous } = sexedCharge
     ? { charge_h: sexedCharge.charge_h, charge_f: sexedCharge.charge_f, ambiguous: false }
     : assignCharges(charge, opts.chargeOrder);
+  const gear = splitImplements(name);
+  if (gear) name = gear.name;
   const alt = splitAlternative(name);
   if (alt) name = alt.first;
   const { res, notes: nameNotes } = resolveLineName(name, opts.synonyms);
@@ -440,7 +479,8 @@ export function parseMovementLine(rawLine: string, opts: MovementParseOptions): 
   const qualifiers = [palier?.[1], ...nameNotes].filter(Boolean);
   const qualNote = qualifiers.length ? `${res.name} : ${qualifiers.join(', ')}` : null;
   const parenNote = parenAlts.length ? `${res.name} : ${parenAlts.join(' · ')}` : null;
-  const sessionNote = [qualNote, qtyNote, parenNote, alt?.note, seq?.note(res.name)].filter(Boolean).join('\n');
+  const gearNote = gear ? `${res.name} : ${gear.note}` : null;
+  const sessionNote = [qualNote, gearNote, qtyNote, parenNote, alt?.note, seq?.note(res.name)].filter(Boolean).join('\n');
 
   return {
     movement: {

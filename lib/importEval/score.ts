@@ -232,6 +232,8 @@ export function conservationTokens(s: string): string[] {
   return stripAccents(s).toLowerCase()
     // `20/20 cal`, `24/24kg` : deux valeurs égales s'écrivent une fois.
     .replace(/(\d+(?:[.,]\d+)?)\s*\/\s*\1(?![\d.,])/g, '$1')
+    // Matériel au choix : `ODD objects` s'écrit « objet » dans la note (lot 18).
+    .replace(/\b(?:odd\s+)?objects?\b/g, 'objet')
     .replace(/%/g, ' % ')
     .replace(/(\d)([a-z])/g, '$1 $2').replace(/([a-z])(\d)/g, '$1 $2')
     .replace(/[^a-z0-9%]+/g, ' ')

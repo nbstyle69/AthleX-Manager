@@ -715,7 +715,12 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
   if (draft.alternativeWith) notes.push(`Au choix avec ${normalizeSectionTitle(draft.alternativeWith)}`);
   if (section.preamble?.length && order === 1) notes.push(mergeWrappedLines(section.preamble).join('\n'));
   if (composite?.kind === 'window') notes.push(composite.notes.map(n => n.text).join('\n'));
-  if (composite?.kind === 'oddeven') notes.push(composite.groups.map(g => oddEvenNote(g.label, g.idx.map(i => allLines[i]))).join('\n'));
+  if (composite?.kind === 'oddeven') {
+    notes.push([
+      ...(composite.range ? [composite.range.note] : []),
+      ...composite.groups.map(g => oddEvenNote(g.label, g.idx.map(i => allLines[i]))),
+    ].join('\n'));
+  }
   if (composite?.kind === 'intervals') notes.push([...rotationNote(composite.ints), ...uniq(intervalNotes)].join('\n'));
   if (advice.length) notes.push(uniq(advice).join('\n'));
   if (format.intervalNote) notes.push(format.intervalNote);
@@ -732,7 +737,7 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
 
   // Lot 10 : le suffixe décrit le format de la séance importée, avec les mots du PDF.
   const label = composite?.kind === 'window' ? `Fenêtre ${composite.windowSec / 60}'`
-    : composite?.kind === 'oddeven' && composite.roundSec != null ? `${composite.rounds} × ${composite.roundSec / 60}' ON`
+    : composite?.kind === 'oddeven' && composite.roundSec != null ? `${composite.range?.label ?? composite.rounds} × ${composite.roundSec / 60}' ON`
     : composite?.kind === 'intervals' ? `Tabata ${composite.workSec}/${composite.restSec} × ${composite.rounds}`
     : formatLabel(bodyText);
   const title = buildTitle({

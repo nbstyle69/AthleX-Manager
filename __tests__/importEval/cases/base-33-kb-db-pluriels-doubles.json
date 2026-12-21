@@ -1,0 +1,90 @@
+{
+  "id": "base-33-kb-db-pluriels-doubles",
+  "ce_que_le_cas_teste": "KB et DB non interchangeables, pluriels des synonymes, nom doublé (lot 18), valeurs fictives : « KB Push Press » et « KB Floor Press » n'ont pas d'entrée KB → non résolus, jamais en DB ; « Élévations latérales » → Lateral Raise ; « Deadlift Deadlift » → Deadlift ; un nom de deux mots différents ne change pas.",
+  "piege": null,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nlundi\n🎯 METCON\nAMRAP 16' :\n- 11 KB Push Press\n- 9 KB Floor Press\n- 12 DB Push Press\n- 14 KB Snatch"
+    },
+    {
+      "index": 3,
+      "text": "DELOAD\nmardi\n🎯 METCON\nAMRAP 13' :\n- 17 Élévations latérales\n- 8 Deadlift Deadlift\n- 6 Push Press"
+    },
+    {
+      "index": 4,
+      "text": "DELOAD\nmercredi\n🎯 RENFO\n- 4X13 Élévations latérales\n- 3X7 Deadlift Deadlift @41%"
+    }
+  ],
+  "expected": [
+    {
+      "time_cap_seconds": 960,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-04",
+      "block_name": "wod",
+      "wod_type": "amrap",
+      "title": "METCON — KB Push Press & KB Floor Press & DB Push Press (AMRAP 16')",
+      "leaderboard_enabled": true,
+      "score_type": "rounds_reps",
+      "description": [
+        "11 KB Push Press",
+        "9 KB Floor Press",
+        "12 DB Push Press",
+        "14 KB Snatch"
+      ],
+      "a_verifier": false
+    },
+    {
+      "time_cap_seconds": 780,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-05",
+      "block_name": "wod",
+      "wod_type": "amrap",
+      "title": "METCON — Lateral Raise & Deadlift & Push Press (AMRAP 13')",
+      "leaderboard_enabled": true,
+      "score_type": "rounds_reps",
+      "description": [
+        "17 Lateral Raise",
+        "8 Deadlift",
+        "6 Push Press"
+      ],
+      "a_verifier": false
+    },
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-06",
+      "block_name": "post-wod",
+      "wod_type": "strength",
+      "title": "RENFO — Lateral Raise & Deadlift",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": [
+        "Lateral Raise — 4 × 13",
+        "Deadlift — 3 × 7 @ 41 %1RM"
+      ],
+      "a_verifier": false
+    }
+  ]
+}

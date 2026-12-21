@@ -1,5 +1,5 @@
 import type { ParsedStrength } from './types';
-import { EXEC_QUALIFIER_RE, isFormatScrap, resolveLineName, resolveMovementName, splitAlternative } from './movements';
+import { EXEC_QUALIFIER_RE, isFormatScrap, resolveLineName, resolveMovementName, splitAlternative, splitImplements } from './movements';
 import { applyTypoFixes, normalizeQuotes, stripAccents } from './text';
 
 /**
@@ -152,6 +152,8 @@ export function parseStrengthLine(rawLine: string, opts: StrengthParseOptions): 
   const load = interpretLoad(loadRaw);
   if (load.rpe) rpe = load.rpe;
   // `Back Squat ou Front Squat` : la 1re option sur la ligne, les autres en note (lot 12).
+  const gear = exercise ? splitImplements(exercise) : null;
+  if (gear) exercise = gear.name;
   const alt = exercise ? splitAlternative(exercise) : null;
   if (alt) exercise = alt.first;
   const line_ = exercise ? resolveLineName(exercise, opts.synonyms) : { res: { name: '', resolved: false }, notes: [] };
@@ -188,6 +190,6 @@ export function parseStrengthLine(rawLine: string, opts: StrengthParseOptions): 
     rest: restRes.restNote,
     ...(rm ?? {}),
     ...(relLoad ? { rel_load: relLoad } : {}),
-    ...(alt ? { alt_note: alt.note } : {}),
+    ...(alt ? { alt_note: alt.note } : gear ? { alt_note: `${res.name} : ${gear.note}` } : {}),
   };
 }
