@@ -1,0 +1,43 @@
+{
+  "id": "base-31-impairs-pairs-imbriques",
+  "ce_que_le_cas_teste": "Rounds impairs / pairs avec AMRAP imbriqué (lot 18), valeurs fictives : « N à M Rounds de 3' ON : », sous-formats « AMRAP 3' : (…) », « AMRAP : » et « AMRAP » sans deux-points. Une seule séance, borne haute en rounds, l'en-tête et la structure de chaque groupe en notes telle qu'écrite, aucun texte perdu. L'attendu écrit « 60 s Row » (forme de l'éditeur) ; l'import garde sa lecture actuelle « 1' Row (RPE 6) ».",
+  "piege": null,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nlundi\n🎯 METCON\n7 à 9 Rounds de 3' ON :\nROUNDS IMPAIRES :\nAMRAP 3' : (2' SOUPLE / 1' VITE)\n- 1' Row (RPE 6)\nAMRAP :\n- 7 Wall Balls\n- 13 Sit-ups\nROUNDS PAIRES :\nAMRAP 3' : (1' SOUPLE / 2' VITE)\n- 1' Echo Bike (RPE 8)\nAMRAP\n- 9 Box Jumps\n- 11 Push Press @25/40kg"
+    }
+  ],
+  "expected": [
+    {
+      "time_cap_seconds": 1620,
+      "rounds": 9,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "7 à 9 Rounds de 3' ON\nRounds impairs : AMRAP 3' : (2' SOUPLE / 1' VITE) · 1' Row (RPE 6) · AMRAP · 7 Wall Balls · 13 Sit-ups\nRounds pairs : AMRAP 3' : (1' SOUPLE / 2' VITE) · 1' Echo Bike (RPE 8) · AMRAP · 9 Box Jumps · 11 Push Press @25/40kg",
+      "scheduled_date": "2027-01-04",
+      "block_name": "wod",
+      "wod_type": "custom",
+      "title": "METCON — Row & Wall Balls & Sit-ups (7 à 9 × 3' ON)",
+      "leaderboard_enabled": false,
+      "score_type": null,
+      "description": [
+        "60 s Row",
+        "7 Wall Balls",
+        "13 Sit-ups",
+        "60 s Echo Bike",
+        "9 Box Jumps",
+        "11 Push Press (40/25 kg)"
+      ],
+      "a_verifier": false
+    }
+  ]
+}
