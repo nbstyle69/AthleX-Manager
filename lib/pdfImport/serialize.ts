@@ -6,6 +6,8 @@ import { gymPrLabel } from '@/lib/gymMovements';
 import { proposedScoreType, type ScoreType } from '@/lib/wodScoreType';
 import { isCardioMovement } from '@/lib/movements';
 import { countOf } from '@/lib/plural';
+import { parsePctText } from '@/lib/wodEditorLines';
+import { takesPctList } from './strength';
 import { serializeMovementRow, type MovementRow } from '@/lib/wodMovementRows';
 
 /**
@@ -20,6 +22,8 @@ import { serializeMovementRow, type MovementRow } from '@/lib/wodMovementRows';
  *   Lot 8 : la charge libre réunit fourchette et RPE (`— charge 75-80 % · RPE 8`),
  *   le qualificatif d'une gymnastique en % du max y va aussi (`… % du max UBK`),
  *   et toute autre consigne devient une ligne de notes « <Mvt> : <consigne> » ;
+ * - un % par série (`loads`, nbstyle69/athlex-app#746) → `Mvt — 3 × 1 @ 30 / 50 / 60 %1RM`,
+ *   jamais répété dans les notes ;
  * - RM du jour / charge relative → pas de ligne structurée, ligne complète en
  *   notes sous `Musculation (non structurée) :`, carte orange ;
  * - RPE (décision de Nab, option A) : `Mvt — S × R — charge RPE N`, la
@@ -199,12 +203,25 @@ export function rmLoadNote(s: Pick<ParsedStrength, 'rm_ref' | 'rm_pct'>): string
   return s.rm_ref && s.rm_pct ? `${s.rm_pct} % du RM ${s.rm_ref}` : null;
 }
 
+/** Champ % de la preview : la liste d'une montée, sinon le % de la ligne. */
+export function importPctText(s: Pick<ParsedStrength, 'percent' | 'loads'>): string {
+  return s.loads?.join(' / ') ?? (s.percent == null ? '' : String(s.percent));
+}
+
+/** Saisie dans ce champ ; `null` si elle est illisible (la ligne garde alors sa dernière valeur). */
+export function importPctPatch(text: string): Pick<ParsedStrength, 'percent' | 'loads'> | null {
+  const values = parsePctText(text);
+  if (!values) return null;
+  return { percent: values.length === 1 ? values[0] : null, loads: values.length > 1 ? values : undefined };
+}
+
 function describeStrength(s: ParsedStrength): string {
   const bits: string[] = [];
   if (s.sets != null && s.reps != null) bits.push(`${s.sets}×${s.reps}`);
   else if (s.reps != null) bits.push(`${s.reps}`);
   bits.push(s.exercise);
   if (s.percent != null) bits.push(gymPrLabel(s.exercise) ? `${s.percent} % du max` : `@ ${s.percent} %`);
+  else if (s.loads) bits.push(`@ ${s.loads.join(' / ')} %`);
   const rm = rmLoadNote(s);
   if (rm) bits.push(`@ ${rm}`);
   if (s.rel_load) bits.push(`@ ${s.rel_load}`);
@@ -264,8 +281,10 @@ export function serializeImportStrength(items: ParsedStrength[]): StrengthSerial
     if (!gym) loadNote = [rangeText ? `${rangeText} %` : null, s.rel_load ?? null, s.rpe ? `RPE ${s.rpe}` : null].filter(Boolean).join(' · ') || null;
     else if (pctOfMax != null && (rangeText || qual)) loadNote = `${rangeText ?? pctOfMax} % du max${qualText}`;
     else if (pctOfMax == null && rangeText) loadNote = `${rangeText} % du max${qualText}`;
-    const structurable = s.sets != null && (s.reps != null || pctOfMax != null) && s.exercise
-      && (pctOfMax != null || !!s.rpe || !!s.rel_load || s.percent != null || range != null || !s.charge_note || setsNote);
+    // Compte ou mouvement changés dans la preview : la liste entière part en notes, jamais une charge fausse.
+    const loads = s.loads && s.loads.length === s.sets && takesPctList(s.exercise) ? s.loads : undefined;
+    const structurable = (!s.loads || !!loads) && s.sets != null && (s.reps != null || pctOfMax != null) && s.exercise
+      && (pctOfMax != null || !!s.rpe || !!s.rel_load || s.percent != null || !!loads || range != null || !s.charge_note || setsNote);
     if (!structurable) { out.unstructured.push(describeStrength(s)); continue; }
     const entry: StrengthEntry = {
       name: s.exercise,
@@ -273,6 +292,7 @@ export function serializeImportStrength(items: ParsedStrength[]): StrengthSerial
       reps: s.reps ?? 0,
       load: gym ? null : s.percent ?? (range ? parseInt(range[2], 10) : null),
       unit: '%1RM',
+      ...(loads ? { loads } : {}),
       restSec: restToSeconds(s.rest),
       tempo: s.tempo,
       ...(pctOfMax != null ? { pctOfMax } : {}),

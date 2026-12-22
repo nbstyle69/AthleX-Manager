@@ -81,6 +81,11 @@ export interface ParsedStrength {
   reps: number | null;
   /** %1RM ; sur un mouvement de gymnastique sans `reps`, % du max (« 3 × 15 % du max »). */
   percent: number | null;
+  /**
+   * Un % du 1RM par série (nbstyle69/athlex-app#746) : autant de valeurs que de `sets`,
+   * deux au moins ; `percent` reste alors `null`.
+   */
+  loads?: number[];
   rpe: string | null;
   charge_note: string | null;
   tempo: string | null;

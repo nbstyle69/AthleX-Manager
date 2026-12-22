@@ -1,5 +1,7 @@
 import type { ParsedStrength } from './types';
 import { EXEC_QUALIFIER_RE, isFormatScrap, resolveLineName, resolveMovementName, splitAlternative, splitImplements } from './movements';
+import { gymPrLabel } from '@/lib/gymMovements';
+import { parsePctList } from '@/lib/strengthBlock';
 import { applyTypoFixes, normalizeQuotes, stripAccents } from './text';
 
 /**
@@ -13,6 +15,8 @@ export interface StrengthParseOptions {
   typoFixes: Record<string, string>;
   /** Rounds du sous-bloc : `sets` par défaut d'une ligne `- 15 2DB Floor Press`. */
   defaultSets?: number | null;
+  /** Nom du titre de sous-bloc, donné ensuite à une ligne sans mouvement (`- 1X1 @60%/70%`). */
+  titleExercise?: string;
 }
 
 const LINE_PREFIX = /^\s*[-•·*]\s*/;
@@ -65,6 +69,14 @@ export function interpretLoad(raw: string | null): { percent: number | null; rpe
   const kgDelta = c.match(/^([+-])\s*([\d,.]+(?:\s*à\s*[\d,.]+)?)\s*kg/i);
   if (kgDelta) return { percent: null, rpe: null, note: `${kgDelta[1]}${kgDelta[2]} kg vs série précédente` };
   return { percent: null, rpe: null, note: c };
+}
+
+/**
+ * Un % du 1RM par série n'a de sens que sur un mouvement chargé seul : une liste reste en notes
+ * sur de la gymnastique (% du max) et dans un complexe (nbstyle69/athlex-app#746).
+ */
+export function takesPctList(name: string): boolean {
+  return !gymPrLabel(name) && !/\+|^\s*complexe?\b/i.test(name);
 }
 
 export function parseStrengthLine(rawLine: string, opts: StrengthParseOptions): ParsedStrength | null {
@@ -122,12 +134,15 @@ export function parseStrengthLine(rawLine: string, opts: StrengthParseOptions): 
   let sets: number | null = null;
   let reps: number | null = null;
   let exercise: string | null = null;
+  /** Séries écrites (`S X R`), sans fourchette : seul cas où une liste de % se lit. */
+  let setsWritten = false;
   let m: RegExpMatchArray | null;
 
   if ((m = line.match(/^(\d+)(?:\s*à\s*(\d+))?\s*[xX×]\s*(\d+)\s*(.*)$/))) {
     sets = parseInt(m[2] ?? m[1], 10);
     if (m[2]) notes.unshift(`${m[1]} à ${m[2]} séries`);
     reps = parseInt(m[3], 10);
+    setsWritten = !m[2];
     exercise = m[4].trim();
   } else if ((m = line.match(/^1\s*RM\s+(.+?)\s+du\s+jour$/i)) || (m = line.match(/^1\s*RM\s+(.+)$/i))) {
     sets = 1; reps = 1; exercise = m[1].trim();
@@ -164,17 +179,25 @@ export function parseStrengthLine(rawLine: string, opts: StrengthParseOptions): 
   // Le mouvement lui-même (`Back Squat @75% (RM Back Squat)`) garde sa charge structurée.
   let rm: { rm_ref: string; rm_pct: string } | null = null;
   let percent = load.percent;
+  let otherRm = false;
   const range = load.note?.match(/^(\d+)-(\d+)%$/);
   if (rmRef) {
     // Résolu par le catalogue et les synonymes du profil ; sinon tel qu'écrit.
     const resolvedRef = resolveMovementName(rmRef, opts.synonyms);
     const ref = resolvedRef.resolved ? resolvedRef.name : rmRef;
     const pct = percent != null ? String(percent) : range ? `${range[1]}-${range[2]}` : null;
-    if (ref.toLowerCase() === res.name.toLowerCase()) { /* décision 2 : rien de plus */ }
+    otherRm = ref.toLowerCase() !== res.name.toLowerCase();
+    if (!otherRm) { /* décision 2 : rien de plus */ }
     else if (pct) { rm = { rm_ref: ref, rm_pct: pct }; percent = null; }
     else notes.push(`RM ${rmRef}`);
   }
-  if (load.note && !(rm && range)) notes.unshift(load.note);
+  // `1X2 Mvt @30% / 50% / 60%` : montée, une série par % (3 × 2) ; `3X2 …` : un % par série.
+  // Tout autre compte reste en notes, tel qu'écrit.
+  const loads = setsWritten && loadRaw && !otherRm && takesPctList(exercise ?? '') && takesPctList(res.name || (opts.titleExercise ?? ''))
+    ? parsePctList(`@ ${loadRaw}`, sets === 1 ? loadRaw.split('/').length : sets!)
+    : null;
+  if (loads) sets = loads.length;
+  if (load.note && !loads && !(rm && range)) notes.unshift(load.note);
 
   const chargeNote = notes.length ? Array.from(new Set(notes)).join(' ') : null;
 
@@ -184,6 +207,7 @@ export function parseStrengthLine(rawLine: string, opts: StrengthParseOptions): 
     sets,
     reps,
     percent,
+    ...(loads ? { loads } : {}),
     rpe,
     charge_note: chargeNote,
     tempo: tempoRes.tempo,

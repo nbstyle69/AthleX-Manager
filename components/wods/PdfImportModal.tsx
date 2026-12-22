@@ -7,7 +7,7 @@ import { messageErreur } from '@/lib/erreurs';
 import { BLOCKS, DAY_LABELS, WOD_TYPES, TYPE_COLOR } from '@/lib/wodFields';
 import { PROFILES } from '@/lib/pdfImport/profiles';
 import { stripWodJson, withWodJson, writeWithWodJsonFallback } from '@/lib/wodJson';
-import { entryToBoxWod, validateEntry, hasUnstructuredStrength } from '@/lib/pdfImport/serialize';
+import { entryToBoxWod, validateEntry, hasUnstructuredStrength, importPctPatch, importPctText } from '@/lib/pdfImport/serialize';
 import {
   ANCRE_IMPORT_PROGRAMME, caseDepuisDate, dateFictive, entryToProgramWod, rangsParCase, recalerSurSemaine, semainesCouvertes,
 } from '@/lib/pdfImport/programme';
@@ -92,6 +92,25 @@ function NotesTextarea({ value, onChange }: { value: string; onChange: (v: strin
       rows={NOTES_MIN_ROWS}
       className={`${INPUT} w-full resize-y leading-5`}
       placeholder="Notes coach"
+    />
+  );
+}
+
+/** % d'une ligne de musculation : un seul, ou un par série (« 30 / 50 / 60 »). Le texte tapé reste tel quel jusqu'à la sortie du champ. */
+function PctInput({ value, placeholder, onPatch }: { value: Pick<ParsedStrength, 'percent' | 'loads'>; placeholder: string; onPatch: (p: Partial<ParsedStrength>) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <input
+      value={draft ?? importPctText(value)}
+      onChange={ev => {
+        setDraft(ev.target.value);
+        const p = importPctPatch(ev.target.value);
+        if (p) onPatch(p);
+      }}
+      onBlur={() => setDraft(null)}
+      className={`${INPUT} ${value.loads ? 'w-44' : 'w-14'}`}
+      placeholder={placeholder}
+      title={importPctText(value)}
     />
   );
 }
@@ -437,7 +456,7 @@ export default function PdfImportModal({ file, boxId, userId, target, onClose, o
                         <input value={s.sets ?? ''} onChange={ev => patchStrength(e.key, i, { sets: ev.target.value ? parseInt(ev.target.value, 10) : null })} className={`${INPUT} w-12`} placeholder="Sér." />
                         <span className="text-ax-text-muted text-xs">×</span>
                         <input value={s.reps ?? ''} onChange={ev => patchStrength(e.key, i, { reps: ev.target.value ? parseInt(ev.target.value, 10) : null })} className={`${INPUT} w-12`} placeholder="Reps" />
-                        <input value={s.percent ?? ''} onChange={ev => patchStrength(e.key, i, { percent: ev.target.value ? parseFloat(ev.target.value) : null })} className={`${INPUT} w-14`} placeholder={gymPrLabel(s.exercise) ? '% max' : '%1RM'} />
+                        <PctInput value={s} onPatch={p => patchStrength(e.key, i, p)} placeholder={gymPrLabel(s.exercise) ? '% max' : '%1RM'} />
                         <input value={s.rpe ?? s.charge_note ?? ''} onChange={ev => patchStrength(e.key, i, { charge_note: ev.target.value || null, rpe: null })} className={`${INPUT} w-24`} placeholder="RPE / note" />
                         <button onClick={() => patchStrength(e.key, i, null)} className="text-ax-text-muted hover:text-ax-danger"><Trash2 size={12} /></button>
                       </div>

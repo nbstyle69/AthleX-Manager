@@ -210,7 +210,7 @@ const PCT_LIST_RE = /^\s*@\s*(\d+(?:[.,]\d+)?(?:\s*%)?(?:\s*\/\s*\d+(?:[.,]\d+)?
  * n'y a pas de % en fin, ou si une valeur est nulle : la ligne reste du texte.
  * Miroir de `parsePctList` côté app (nbstyle69/athlex-app#748).
  */
-function parsePctList(text: string, sets: number): number[] | null {
+export function parsePctList(text: string, sets: number): number[] | null {
   const m = text.match(PCT_LIST_RE);
   if (!m || !m[1].trim().endsWith('%')) return null;
   const loads = m[1].split('/').map(v => parseFloat(v.replace(',', '.')));

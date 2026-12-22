@@ -625,13 +625,13 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
 
     if (looksLikeMovementLine(line)) {
       if (strengthMode) {
-        const s = parseStrengthLine(line, { synonyms: profile.synonyms, typoFixes: profile.typoFixes, defaultSets: format.rounds });
+        const titled = resolveMovementName(lastExercise || titleCaseExercise(subTitle), profile.synonyms);
+        const s = parseStrengthLine(line, { synonyms: profile.synonyms, typoFixes: profile.typoFixes, defaultSets: format.rounds, titleExercise: titled.name });
         if (s) {
           // `- 6X1 @RPE9` sous `3) TALL CLEAN` : l'exercice est le titre du sous-bloc.
           if (!s.exercise) {
-            const res = resolveMovementName(lastExercise || titleCaseExercise(subTitle), profile.synonyms);
-            s.exercise = res.name;
-            s.resolved = res.resolved;
+            s.exercise = titled.name;
+            s.resolved = titled.resolved;
           }
           if (s.exercise) lastExercise = s.exercise;
           musculation.push(s);
