@@ -38,6 +38,7 @@ import {
   TransformUndo,
   addComplexMove,
   cardioRowsFromLines,
+  PCT_HELP,
   changeStrengthUnit,
   complexRefName,
   emptyComplexEntry,
@@ -50,6 +51,9 @@ import {
   rowsFromFreeText,
   serializeCardioRow,
   serializeStrengthRow,
+  setStrengthPct,
+  strengthPctError,
+  strengthPctText,
   strengthRowError,
   strengthRowsFromLines,
   strengthUnitChoice,
@@ -679,7 +683,8 @@ export default function WodEditor({
                 }
                 const choice = strengthUnitChoice(e);
                 const pct = choice === 'pctOfMax';
-                const unitError = strengthRowError(e);
+                const pctError = strengthPctError(e);
+                const unitError = pctError ? null : strengthRowError(e);
                 return (
                 <div key={i} className="bg-ax-surface-secondary border border-ax-border rounded-ax-control p-3 space-y-2">
                   <div className="flex gap-2 items-center">
@@ -715,11 +720,22 @@ export default function WodEditor({
                           onChange={ev => updateStrength(i, { reps: parseInt(ev.target.value, 10) || 1 })}
                           placeholder="3" aria-label="Répétitions par série" />
                         <span className="text-ax-text-muted text-sm">@</span>
-                        <input type="number" min={0} step={0.5} inputMode="decimal"
-                          className={`${inp} !w-24 shrink-0 text-center !px-2`}
-                          value={e.load ?? ''}
-                          onChange={ev => updateStrength(i, { load: ev.target.value === '' ? null : parseFloat(ev.target.value) })}
-                          placeholder="Charge" aria-label="Charge par série" />
+                        {choice === '%1RM' ? (
+                          // Un % ou une liste (#746) : champ texte, clavier complet pour taper « / ».
+                          <input type="text"
+                            className={`${inp} flex-1 min-w-[10rem] sm:flex-none sm:!w-80 text-center !px-2`}
+                            value={strengthPctText(e)}
+                            onChange={ev => setStrength(setStrengthPct(strengthRows, i, ev.target.value))}
+                            placeholder="Charge" aria-label="Charge par série"
+                            aria-invalid={pctError ? true : undefined}
+                            aria-describedby={`strength-pct-${i}`} />
+                        ) : (
+                          <input type="number" min={0} step={0.5} inputMode="decimal"
+                            className={`${inp} !w-24 shrink-0 text-center !px-2`}
+                            value={e.load ?? ''}
+                            onChange={ev => updateStrength(i, { load: ev.target.value === '' ? null : parseFloat(ev.target.value) })}
+                            placeholder="Charge" aria-label="Charge par série" />
+                        )}
                       </>
                     )}
                     <select className={`${inp} ${pct ? '!w-32' : '!w-24'} shrink-0 !px-2`} value={choice}
@@ -732,6 +748,9 @@ export default function WodEditor({
                       ))}
                     </select>
                   </div>
+                  {choice === '%1RM' && (
+                    <p id={`strength-pct-${i}`} className={`text-[11px] ${pctError ? 'text-ax-danger' : 'text-ax-text-muted'}`}>{pctError ?? PCT_HELP}</p>
+                  )}
                   {unitError && (
                     <p id={`strength-unit-error-${i}`} className="text-[11px] text-ax-danger">{unitError}</p>
                   )}
@@ -752,7 +771,7 @@ export default function WodEditor({
                       onChange={ev => updateStrength(i, { loadNote: ev.target.value || null })}
                       placeholder="Charge libre (RPE 9, RM du jour…)" aria-label="Charge libre" />
                   </div>
-                  <p className="text-[11px] text-ax-text-muted break-words">{serializeStrengthRow(e) || 'Nomme l’exercice pour enregistrer cette série.'}</p>
+                  {!pctError && <p className="text-[11px] text-ax-text-muted break-words">{serializeStrengthRow(e) || 'Nomme l’exercice pour enregistrer cette série.'}</p>}
                 </div>
                 );
               })}

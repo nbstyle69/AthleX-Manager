@@ -17,13 +17,13 @@ const contract = JSON.parse(bytes.toString('utf8')) as {
   cases: Array<{ line: string; expected: Expected | null; serialize: boolean }>;
 };
 type Expected = {
-  name: string; sets: number; reps?: number; load?: number; unit?: string; pctOfMax?: number;
+  name: string; sets: number; reps?: number; load?: number; loads?: number[]; unit?: string; pctOfMax?: number;
   restSec?: number; tempo?: string; loadNote?: string; complex?: StrengthComplex;
 };
 const FIELDS = ['name', 'sets', 'reps', 'pctOfMax', 'restSec', 'tempo', 'loadNote', 'complex'] as const;
 
 /**
- * Champs comparés (version 2) ; absent = non défini ou null, des reps à 0
+ * Champs comparés (version 3) ; absent = non défini ou null, des reps à 0
  * comptent comme absentes, `unit` n'est comparée qu'avec une charge.
  */
 function pick(e: Partial<StrengthEntry>) {
@@ -34,22 +34,24 @@ function pick(e: Partial<StrengthEntry>) {
     out[f] = v;
   }
   if (e.load != null) { out.load = e.load; out.unit = e.unit; }
+  if (e.loads != null) { out.loads = e.loads; out.unit = e.unit; }
   return out;
 }
 
 describe('contrat de format des lignes de force (partagé avec l’app)', () => {
   it('le fichier est celui de l’app, octet pour octet', () => {
-    // nbstyle69/athlex-app#621 (39972d1), src/__tests__/fixtures/strength-line-contract.json
-    expect(bytes.length).toBe(4216);
+    // nbstyle69/athlex-app#748 (da8565fe), src/__tests__/fixtures/strength-line-contract.json
+    expect(bytes.length).toBe(5511);
     expect(createHash('sha256').update(bytes).digest('hex'))
-      .toBe('ee8ae5cca55ecb8abe95592814f03298c2c0566877e9cd6893db15e1e286373f');
+      .toBe('0c9f6cbf098fce8c134db7e1a3203f2cb83e7403b80d5f43122baba56f6843d9');
   });
 
-  it('version 2 : cinq cas d’origine, quatre complexes, six lignes refusées', () => {
-    expect(contract.version).toBe(2);
-    expect(contract.cases).toHaveLength(15);
+  it('version 3 : quatre complexes, trois listes de %, huit lignes refusées', () => {
+    expect(contract.version).toBe(3);
+    expect(contract.cases).toHaveLength(20);
     expect(contract.cases.filter(c => c.expected?.complex)).toHaveLength(4);
-    expect(contract.cases.filter(c => c.expected === null)).toHaveLength(6);
+    expect(contract.cases.filter(c => c.expected?.loads)).toHaveLength(3);
+    expect(contract.cases.filter(c => c.expected === null)).toHaveLength(8);
   });
 
   it.each(contract.cases.map(c => [c.line, c] as const))('%s', (_line, c) => {
@@ -68,6 +70,7 @@ describe('contrat de format des lignes de force (partagé avec l’app)', () => 
         sets: x.sets,
         reps: x.reps ?? 0,
         load: x.load ?? null,
+        ...(x.loads != null ? { loads: x.loads } : {}),
         unit: (x.unit as StrengthEntry['unit']) ?? 'kg',
         restSec: x.restSec ?? null,
         tempo: x.tempo ?? null,
