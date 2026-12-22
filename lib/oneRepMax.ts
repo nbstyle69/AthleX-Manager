@@ -21,6 +21,18 @@ export const DERIVED_1RM_MOVEMENTS = [
   'Jerk', 'Tall Jerk',
 ] as const;
 
+/**
+ * Mouvements sans record à eux : premier record sur lequel l'app calcule leur charge
+ * (première valeur de `BASES`, `oneRepMaxBase.ts`).
+ */
+const FIRST_RECORD: Record<(typeof DERIVED_1RM_MOVEMENTS)[number], (typeof WEIGHTLIFTING_PR_MOVEMENTS)[number]> = {
+  'Snatch': 'Squat Snatch', 'Tall Snatch': 'Squat Snatch', 'Snatch Pull': 'Squat Snatch', 'Snatch High Pull': 'Squat Snatch',
+  'Hang Snatch': 'Hang Squat Snatch', 'High Hang Snatch': 'Hang Squat Snatch', 'Low Hang Snatch': 'Hang Squat Snatch',
+  'Clean': 'Squat Clean', 'Tall Clean': 'Squat Clean', 'Clean Pull': 'Squat Clean', 'Clean High Pull': 'Squat Clean',
+  'Hang Clean': 'Hang Squat Clean', 'High Hang Clean': 'Hang Squat Clean', 'Low Hang Clean': 'Hang Squat Clean',
+  'Jerk': 'Split Jerk', 'Tall Jerk': 'Split Jerk',
+};
+
 const NAME_BY_KEY: ReadonlyMap<string, string> = new Map(
   [...WEIGHTLIFTING_PR_MOVEMENTS, ...DERIVED_1RM_MOVEMENTS].map(m => [movementMatchKey(m), m] as [string, string]),
 );
@@ -28,4 +40,17 @@ const NAME_BY_KEY: ReadonlyMap<string, string> = new Map(
 /** Libellé d'un mouvement à 1RM, casse, tirets, espaces et pluriel ignorés ; sinon `null`. */
 export function oneRepMaxMovement(name: string): string | null {
   return NAME_BY_KEY.get(movementMatchKey(name ?? '')) ?? null;
+}
+
+/**
+ * `Clean Pull @80 % (RM Clean)` : vrai si l'exercice n'a pas de record à lui et si l'app
+ * calcule déjà son « %1RM » d'abord sur le record de la référence (ici Squat Clean).
+ */
+export function computedOnReference(exercise: string, reference: string): boolean {
+  const first = (name: string) => {
+    const known = oneRepMaxMovement(name);
+    return known && ((FIRST_RECORD as Record<string, string>)[known] ?? known);
+  };
+  const known = oneRepMaxMovement(exercise);
+  return known != null && known in FIRST_RECORD && first(known) === first(reference);
 }

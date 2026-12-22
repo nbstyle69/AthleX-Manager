@@ -1,0 +1,113 @@
+{
+  "id": "base-35-complexes-marques",
+  "ce_que_le_cas_teste": "Références et marques des complexes (nbstyle69/athlex-app#752), valeurs fictives. Séance 1 : « Complexe », « Complexe* » et « Complexe** » reliés chacun à sa définition (« Complexe : », « *Complexe = » coupée sur deux lignes, « **Complexe = »). Séance 2 : « Complexe* = » portant la charge, « ** 1 A + 1 B », référence « 1RM » hors du complexe. Séance 3 : marque sans définition (ligne et définition d'une autre marque en note, carte signalée), référence inconnue et fourchette en charge libre. Séance 4 : lignes simples « Clean Pull (RM Clean) » calculée, « Muscle Clean » et « Hang Snatch » en charge libre.",
+  "piege": null,
+  "profile": "kplus-perf",
+  "week_start": "2027-01-04",
+  "pages": [
+    {
+      "index": 1,
+      "text": "PROFIL B\nBox Démo — semaine type\n« Régularité avant intensité »"
+    },
+    {
+      "index": 2,
+      "text": "DELOAD\nlundi\n🎯 HALTERO\n1) DÉMO\n- 5X1 Complexe @36% (RM Clean)\n- 2X1 Complexe* @77% (RM Squat Clean)\n- 2X1 Complexe** @81%\nComplexe : 1 Tall Clean + 2 Front Squat\n*Complexe = 3 Muscle Clean + 2 Hang\nSquat Clean + 4 Push Jerk\n**Complexe = 3 Squat Clean + 4 Push Press"
+    },
+    {
+      "index": 3,
+      "text": "DELOAD\nmardi\n🎯 HALTERO\n1) DÉMO\n- 6X1 Complexe*\n- 3X2 Complexe** @72% (1RM Power Snatch)\nComplexe* = 1 Hang Clean + 3 Push Press @63%\n** 2 Muscle Snatch + 1 Overhead Squat"
+    },
+    {
+      "index": 4,
+      "text": "DELOAD\nmercredi\n🎯 HALTERO\n1) DÉMO\n- 4X1 Complexe* @67%\n**Complexe = 1 Tall Snatch + 2 Overhead Squat\n- 3X1 1 Muscle Clean + 2 Push Press @59% (RM Presse Démo)\n- 3X1 1 Muscle Clean + 2 Push Press @59-64% (RM Clean)"
+    },
+    {
+      "index": 5,
+      "text": "DELOAD\njeudi\n🎯 HALTERO\n1) DÉMO\n- 4X4 Clean Pull @83% (RM Clean)\n- 4X4 Muscle Clean @43% (RM Clean)\n- 4X4 Hang Snatch @53% (RM Snatch)"
+    }
+  ],
+  "expected": [
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-04",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "HALTERO — DÉMO",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": [
+        "Complexe — 1 Tall Clean + 2 Front Squat — 5 × 1 @ 36 %1RM Clean",
+        "Complexe — 3 Muscle Clean + 2 Hang Squat Clean + 4 Push Jerk — 2 × 1 @ 77 %1RM Squat Clean",
+        "Complexe — 3 Squat Clean + 4 Push Press — 2 × 1 @ 81 %1RM le moins lourd"
+      ],
+      "a_verifier": false
+    },
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-05",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "HALTERO — DÉMO",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": [
+        "Complexe — 1 Hang Clean + 3 Push Press — 6 × 1 @ 63 %1RM le moins lourd",
+        "Complexe — 2 Muscle Snatch + 1 Overhead Squat — 3 × 2 @ 72 %1RM Power Snatch"
+      ],
+      "a_verifier": false
+    },
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": "4X1 Complexe* @67%\n**Complexe = 1 Tall Snatch + 2 Overhead Squat",
+      "scheduled_date": "2027-01-06",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "HALTERO — DÉMO",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": [
+        "Complexe — 1 Muscle Clean + 2 Push Press — 3 × 1 — charge 59 % du RM Presse Démo",
+        "Complexe — 1 Muscle Clean + 2 Push Press — 3 × 1 — charge 59-64 % du RM Clean"
+      ],
+      "a_verifier": true
+    },
+    {
+      "time_cap_seconds": null,
+      "rounds": null,
+      "emom_interval_minutes": null,
+      "tabata_work_seconds": null,
+      "tabata_rest_seconds": null,
+      "text_mode": "lines",
+      "notes": null,
+      "scheduled_date": "2027-01-07",
+      "block_name": "skill-haltero",
+      "wod_type": "strength",
+      "title": "HALTERO — DÉMO",
+      "leaderboard_enabled": false,
+      "score_type": "weight",
+      "description": [
+        "Clean Pull — 4 × 4 @ 83 %1RM",
+        "Muscle Clean — 4 × 4 — charge 43 % du RM Clean",
+        "Hang Snatch — 4 × 4 — charge 53 % du RM Snatch"
+      ],
+      "a_verifier": false
+    }
+  ]
+}

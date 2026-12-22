@@ -124,12 +124,12 @@ E2MOM X5
 - 15 à 25' Mobilité
 ` }];
 
-  it('complexe A + B + C → un complexe de l’éditeur ; RM JERK hors du complexe → charge libre, ni note ni badge (lot 6)', () => {
+  it('complexe A + B + C → un complexe de l’éditeur ; RM JERK hors du complexe → charge sur Jerk, ni note ni badge', () => {
     const r = parseDocument(pages, kplusPerf, '2026-09-07');
     const skill = r.entries.find(e => e.title.includes('JERK SKILL'))!;
     expect(skill.movements).toEqual([]);
     expect(serializeImportStrength(skill.musculation).lines)
-      .toEqual(['Complexe — 1 Power Clean + 1 Push Press + 1 Power Jerk — 1 × 1 — charge 50 % du RM JERK']);
+      .toEqual(['Complexe — 1 Power Clean + 1 Push Press + 1 Power Jerk — 1 × 1 @ 50 %1RM Jerk']);
     expect(serializeImportStrength(skill.musculation).complexNotes).toEqual([]);
     expect(skill.warnings).not.toContain('complex-reference-missing');
     expect(r.unresolved_movements.some(n => n.includes('+'))).toBe(false);

@@ -408,7 +408,7 @@
           "resolved": true,
           "sets": 1,
           "reps": 1,
-          "percent": null,
+          "percent": 50,
           "rpe": null,
           "charge_note": null,
           "tempo": null,
@@ -432,12 +432,11 @@
                 "name": "Split Jerk"
               }
             ],
-            "refName": null,
+            "refName": "Jerk",
             "loadKg": null,
             "unrefLoad": null,
             "refOutside": false,
-            "note": null,
-            "loadNote": "50 % du RM JERK"
+            "note": null
           }
         }
       ],

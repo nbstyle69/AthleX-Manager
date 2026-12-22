@@ -22,7 +22,7 @@
       "tabata_work_seconds": null,
       "tabata_rest_seconds": null,
       "text_mode": "lines",
-      "notes": "Complexe : 65 % (mouvement de référence non précisé)\nComplexe : 70 % (mouvement de référence non précisé)",
+      "notes": null,
       "scheduled_date": "2027-01-07",
       "block_name": "skill-haltero",
       "wod_type": "strength",
@@ -30,10 +30,10 @@
       "leaderboard_enabled": false,
       "score_type": "weight",
       "description": [
-        "Complexe — 1 Snatch High Pull + 1 Power Snatch — 4 × 1",
-        "Complexe — 1 Power Snatch + 1 Overhead Squat — 3 × 1"
+        "Complexe — 1 Snatch High Pull + 1 Power Snatch — 4 × 1 @ 65 %1RM le moins lourd",
+        "Complexe — 1 Power Snatch + 1 Overhead Squat — 3 × 1 @ 70 %1RM le moins lourd"
       ],
-      "a_verifier": true
+      "a_verifier": false
     }
   ]
 }

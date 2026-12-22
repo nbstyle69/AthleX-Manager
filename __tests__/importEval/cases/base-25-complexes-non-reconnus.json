@@ -1,6 +1,6 @@
 {
   "id": "base-25-complexes-non-reconnus",
-  "ce_que_le_cas_teste": "Complexes non reconnus (lot 16), valeurs fictives, blocs de musculation. Séance 1 : usage « S×R Complexe @% » puis « Complexe : » seul suivi de lignes « N Mvt » et « + N Mvt » (une ligne de l'éditeur). Séance 2 : « COMPLEXE » seul sous un en-tête de rounds, sans usage. Séance 3 : « N COMPLEXE : 1 A + 1 B » sur une ligne. Séance 4 : lignes « A + B » sans reps (une rep par part) et part marquée d'un astérisque, renvoi gardé en note. Séance 5 : forme non reconnue (une part hors catalogue) : comportement actuel.",
+  "ce_que_le_cas_teste": "Complexes non reconnus (lot 16), valeurs fictives, blocs de musculation. Séance 1 : usage « S×R Complexe @% » puis « Complexe : » seul suivi de lignes « N Mvt » et « + N Mvt » (une ligne de l'éditeur). Séance 2 : « COMPLEXE » seul sous un en-tête de rounds, sans usage. Séance 3 : « N COMPLEXE : 1 A + 1 B » sur une ligne. Séance 4 : lignes « A + B » sans reps (une rep par part) et part marquée d'un astérisque, renvoi gardé en note. Séance 5 : forme non reconnue (une part hors catalogue) : comportement actuel. Un seul % sans référence écrite : « le moins lourd » (nbstyle69/athlex-app#752).",
   "piege": null,
   "profile": "kplus-perf",
   "week_start": "2027-01-04",
@@ -38,7 +38,7 @@
       "tabata_work_seconds": null,
       "tabata_rest_seconds": null,
       "text_mode": "lines",
-      "notes": "Complexe : 62 % (mouvement de référence non précisé)",
+      "notes": null,
       "scheduled_date": "2027-01-04",
       "block_name": "skill-haltero",
       "wod_type": "strength",
@@ -46,7 +46,7 @@
       "leaderboard_enabled": false,
       "score_type": "weight",
       "description": [
-        "Complexe — 1 Muscle Clean + 2 Front Squat — 4 × 1"
+        "Complexe — 1 Muscle Clean + 2 Front Squat — 4 × 1 @ 62 %1RM le moins lourd"
       ]
     },
     {
@@ -92,7 +92,7 @@
       "tabata_work_seconds": null,
       "tabata_rest_seconds": null,
       "text_mode": "lines",
-      "notes": "*départ au-dessus du genou\n\nComplexe : 66 % (mouvement de référence non précisé)\nComplexe : 58 % (mouvement de référence non précisé)",
+      "notes": "*départ au-dessus du genou",
       "scheduled_date": "2027-01-07",
       "block_name": "skill-haltero",
       "wod_type": "strength",
@@ -100,8 +100,8 @@
       "leaderboard_enabled": false,
       "score_type": "weight",
       "description": [
-        "Complexe — 1 Power Clean + 1 Push Jerk — 4 × 2",
-        "Complexe — 1 Hang Power Clean + 1 Front Squat — 3 × 1"
+        "Complexe — 1 Power Clean + 1 Push Jerk — 4 × 2 @ 66 %1RM le moins lourd",
+        "Complexe — 1 Hang Power Clean + 1 Front Squat — 3 × 1 @ 58 %1RM le moins lourd"
       ]
     },
     {

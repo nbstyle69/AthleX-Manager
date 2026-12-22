@@ -1,6 +1,6 @@
 {
   "id": "base-30-emom-complexe",
-  "ce_que_le_cas_teste": "Complexe dans un EMOM (lot 17), valeurs fictives : « EMOM N' » à une seule ligne « - R Complexe … » et sa définition « Complexe = … » donnent la ligne Complexe du lot 5, N séries (les minutes) × R, format EMOM gardé ; % sans mouvement de référence : règle B du lot 5 (sans charge, % en notes, signalement) ; RM d'un autre mouvement : charge relative du lot 6. Rotations « Min N : … » : hors lot, comportement actuel.",
+  "ce_que_le_cas_teste": "Complexe dans un EMOM (lot 17), valeurs fictives : « EMOM N' » à une seule ligne « - R Complexe … » et sa définition « Complexe = … » donnent la ligne Complexe du lot 5, N séries (les minutes) × R, format EMOM gardé ; % sans mouvement de référence : « le moins lourd » ; RM d'un autre mouvement à 1RM connu : charge structurée (nbstyle69/athlex-app#752). Rotations « Min N : … » : hors lot, comportement actuel.",
   "piege": null,
   "profile": "kplus-perf",
   "week_start": "2027-01-04",
@@ -49,7 +49,7 @@
       "tabata_work_seconds": null,
       "tabata_rest_seconds": null,
       "text_mode": "lines",
-      "notes": "Complexe : 57 % (mouvement de référence non précisé)",
+      "notes": null,
       "scheduled_date": "2027-01-05",
       "block_name": "skill-haltero",
       "wod_type": "emom",
@@ -57,9 +57,9 @@
       "leaderboard_enabled": false,
       "score_type": "reps",
       "description": [
-        "Complexe — 2 Sots Press + 1 Muscle Snatch — 9 × 1"
+        "Complexe — 2 Sots Press + 1 Muscle Snatch — 9 × 1 @ 57 %1RM le moins lourd"
       ],
-      "a_verifier": true
+      "a_verifier": false
     },
     {
       "time_cap_seconds": 360,
@@ -76,7 +76,7 @@
       "leaderboard_enabled": false,
       "score_type": "reps",
       "description": [
-        "Complexe — 2 Push Jerk + 2 Power Clean — 6 × 1 — charge 61 % du RM Squat Clean"
+        "Complexe — 2 Push Jerk + 2 Power Clean — 6 × 1 @ 61 %1RM Squat Clean"
       ],
       "a_verifier": false
     }

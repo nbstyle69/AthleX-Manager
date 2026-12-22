@@ -7,7 +7,7 @@ import { detectFormat, timecapOf, type FormatDetection } from './formats';
 import { looksLikeMovementLine, loneSexedCharges, parseMovementLine, resolveMovementName } from './movements';
 import { isWeightedMovement } from '@/lib/movements';
 import { parseStrengthLine } from './strength';
-import { buildComplex, complexDefinitions, COMPLEX_USE_RE, joinComplexHeaders, parseInlineComplex } from './complex';
+import { buildComplex, complexDefinitions, COMPLEX_USE_RE, definitionFor, joinComplexHeaders, parseInlineComplex } from './complex';
 import { parsedToMovementRow, serializeImportStrength, splitFemaleReps } from './serialize';
 import { detectComposite, oddEvenNote, rotationNote } from './composite';
 import { gymPrLabel } from '@/lib/gymMovements';
@@ -509,13 +509,32 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
     const e = emomComplexSets != null ? l.match(EMOM_COMPLEX_USE_RE) : null;
     return e ? [emomComplexSets!, parseInt(e[1], 10), e[2], e[3]] : null;
   };
-  const usedMarks = new Set(allLines.flatMap((l, i) => {
-    const u = i === rmIdx ? null : complexUse(normalizeQuotes(l));
-    return u ? [u[2]] : [];
-  }));
-  const complexDefs = new Map([...complexDefinitions(allLines, profile.synonyms)]
-    .filter(([mark, d]) => usedMarks.has(mark) && d.idx !== rmIdx && d.idx !== footIdx));
-  const defLines = new Set([...complexDefs.values()].map(d => d.idx));
+  const complexDefs = complexDefinitions(allLines, profile.synonyms, complexStrength)
+    .filter(d => !d.idxs.includes(rmIdx) && !d.idxs.includes(footIdx));
+  const uses = allLines.flatMap((l, idx) => {
+    const use = idx === rmIdx || complexDefs.some(d => d.idxs.includes(idx)) ? null : complexUse(normalizeQuotes(l).trim());
+    return use ? [{ idx, mark: use[2], use }] : [];
+  });
+  /** Usage → complexe relié à la définition de sa marque ; `null` : marque `*` sans définition. */
+  const complexAt = new Map<number, ParsedStrength | null>();
+  /** Lignes de définition lues : la 1re porte le texte à garder en note, `null` si un complexe l'a prise. */
+  const defLines = new Map<number, string | null>();
+  for (const { idx, mark, use } of uses) {
+    const def = definitionFor(complexDefs, mark, idx, uses.find(u => u.mark === mark)!.idx);
+    const tail = use[3].trim();
+    // Charge écrite sur l'usage ou dans la définition ; sur les deux : aucune n'est choisie.
+    const cx = def && !(tail && def.tail)
+      ? buildComplex(def.moves, use[0], use[1], tail || def.tail, null, complexOpts) : null;
+    if (cx) complexAt.set(idx, cx);
+    else if (mark && !def) complexAt.set(idx, null);
+    if (def) for (const i of def.idxs) defLines.set(i, cx || defLines.get(i) === null || i !== def.idxs[0] ? null : def.text);
+  }
+  const markLost = [...complexAt.values()].includes(null);
+  // Définition que personne n'a prise : en note, une fois, jamais un exercice.
+  for (const d of complexDefs) {
+    if (defLines.has(d.idxs[0]) || !(markLost || uses.some(u => u.mark === d.mark))) continue;
+    d.idxs.forEach((i, n) => defLines.set(i, n ? null : d.text));
+  }
   let complexRefMissing = false;
 
   const explicitLevel = section.levelLines ?? [];
@@ -526,7 +545,13 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
    */
   const nextHeaders: { header: string; names: string[]; first: ParsedMovement | ParsedStrength | null }[] = [];
   for (const [idx, raw] of allLines.entries()) {
-    if (idx === rmIdx || idx === footIdx || defLines.has(idx)) continue;
+    if (idx === rmIdx || idx === footIdx) continue;
+    if (defLines.has(idx)) {
+      const text = defLines.get(idx);
+      if (text) paragraphs.push(text);
+      continue;
+    }
+    if (complexAt.get(idx) === null) { paragraphs.push(normalizeQuotes(raw).trim().replace(/^[-•·]\s*/, '')); continue; }
     if (composite?.structural.has(idx)) continue;
     const int = composite?.kind === 'intervals' ? composite.ints.find(i => i.idx === idx) : undefined;
     // `INT 1 : Row` : un intervalle par mouvement, sans quantité (lue `1`, puis retirée).
@@ -550,11 +575,7 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
     // Complexe `1 Power Clean + 1 Push Press + 1 Power Jerk @50% (RM JERK)` : une ligne force
     // par mouvement, `(complexe)` sur chacune ; une seule ligne non structurée si la charge
     // n'est pas représentable en %1RM.
-    const use = complexUse(line);
-    const def = use ? complexDefs.get(use[2]) : undefined;
-    const cx = use && def
-      ? buildComplex(def.moves, use[0], use[1], use[3].trim(), null, complexOpts)
-      : parseInlineComplex(line, complexOpts);
+    const cx = complexAt.get(idx) ?? parseInlineComplex(line, complexOpts);
     if (cx) {
       musculation.push(cx);
       if (cx.complex?.unrefLoad) complexRefMissing = true;
@@ -698,6 +719,7 @@ export function buildEntry(draft: EntryDraft, profile: SourceProfile, weekStart:
   if (movements.some(m => !m.resolved) || musculation.some(m => !m.resolved)) warnings.add('movement-unresolved');
   if (movements.some(m => m.reps === 'selon niveau') && levelLines.length === 0) warnings.add('level-scale-missing');
   if (chargeAmbiguous) warnings.add('charge-order-ambiguous');
+  if (markLost) warnings.add('complex-definition-missing');
   if (complexRefMissing) warnings.add('complex-reference-missing');
   if (serializeImportStrength(musculation).unstructured.length > 0) warnings.add('strength-unstructured');
   if (profile.slug === 'generic') warnings.add('generic-profile');
