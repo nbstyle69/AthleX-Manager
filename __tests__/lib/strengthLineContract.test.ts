@@ -4,6 +4,7 @@ import path from 'path';
 import { isStrengthLine, parseStrengthLine, serializeStrength, type StrengthComplex, type StrengthEntry } from '@/lib/strengthBlock';
 import { gymPrLabel, GYM_PR_MOVEMENTS } from '@/lib/gymMovements';
 import { parseMovementRow } from '@/lib/movements';
+import { DERIVED_1RM_MOVEMENTS, WEIGHTLIFTING_PR_MOVEMENTS } from '@/lib/oneRepMax';
 
 /**
  * Contrat de format partagé avec athlex-app : `lib/__fixtures__/strength-line-contract.json`
@@ -23,7 +24,7 @@ type Expected = {
 const FIELDS = ['name', 'sets', 'reps', 'pctOfMax', 'restSec', 'tempo', 'loadNote', 'complex'] as const;
 
 /**
- * Champs comparés (version 3) ; absent = non défini ou null, des reps à 0
+ * Champs comparés (version 4) ; absent = non défini ou null, des reps à 0
  * comptent comme absentes, `unit` n'est comparée qu'avec une charge.
  */
 function pick(e: Partial<StrengthEntry>) {
@@ -40,16 +41,16 @@ function pick(e: Partial<StrengthEntry>) {
 
 describe('contrat de format des lignes de force (partagé avec l’app)', () => {
   it('le fichier est celui de l’app, octet pour octet', () => {
-    // nbstyle69/athlex-app#748 (da8565fe), src/__tests__/fixtures/strength-line-contract.json
-    expect(bytes.length).toBe(5511);
+    // nbstyle69/athlex-app#753, src/__tests__/fixtures/strength-line-contract.json
+    expect(bytes.length).toBe(8027);
     expect(createHash('sha256').update(bytes).digest('hex'))
-      .toBe('0c9f6cbf098fce8c134db7e1a3203f2cb83e7403b80d5f43122baba56f6843d9');
+      .toBe('5a8ec40bbc5950737c178ed3d633f833ec87b6eacf20a668c0f46045152510ea');
   });
 
-  it('version 3 : quatre complexes, trois listes de %, huit lignes refusées', () => {
-    expect(contract.version).toBe(3);
-    expect(contract.cases).toHaveLength(20);
-    expect(contract.cases.filter(c => c.expected?.complex)).toHaveLength(4);
+  it('version 4 : huit complexes, trois listes de %, huit lignes refusées', () => {
+    expect(contract.version).toBe(4);
+    expect(contract.cases).toHaveLength(24);
+    expect(contract.cases.filter(c => c.expected?.complex)).toHaveLength(8);
     expect(contract.cases.filter(c => c.expected?.loads)).toHaveLength(3);
     expect(contract.cases.filter(c => c.expected === null)).toHaveLength(8);
   });
@@ -79,6 +80,28 @@ describe('contrat de format des lignes de force (partagé avec l’app)', () => 
         ...(x.complex != null ? { complex: x.complex } : {}),
       })).toBe(c.line);
     }
+  });
+});
+
+describe('référence d’un complexe en %1RM (nbstyle69/athlex-app#752)', () => {
+  const ref = (r: string) => parseStrengthLine(`Complexe — 1 Push Press + 1 Push Jerk — 4 × 1 @ 65 %1RM ${r}`);
+
+  it('la liste des mouvements à 1RM est celle du contrat, nom par nom', () => {
+    const listes = (JSON.parse(bytes.toString('utf8')) as { description: string }).description
+      .match(/page Records \((.+?)\) ou (.+?) ; toute autre/)!;
+    expect([...WEIGHTLIFTING_PR_MOVEMENTS]).toEqual(listes[1].split(', '));
+    expect([...DERIVED_1RM_MOVEMENTS]).toEqual(listes[2].split(', '));
+    for (const m of [...WEIGHTLIFTING_PR_MOVEMENTS, ...DERIVED_1RM_MOVEMENTS]) expect(ref(m)?.complex?.refName).toBe(m);
+  });
+
+  it('casse, tirets, espaces et pluriel ignorés ; inconnue = ligne refusée', () => {
+    expect(ref('back-squats')?.complex?.refName).toBe('Back Squat');
+    expect(ref('CLEAN & JERK')?.complex?.refName).toBe('Clean & Jerk');
+    for (const r of ['Wall Ball', 'Snatch Deadlift', 'le plus lourd']) expect(ref(r)).toBeNull();
+  });
+
+  it('un mouvement du complexe passe avant la liste : son nom écrit est gardé', () => {
+    expect(parseStrengthLine('Complexe — 1 thrusters + 1 Push Jerk — 4 × 1 @ 65 %1RM Thrusters')?.complex?.refName).toBe('thrusters');
   });
 });
 

@@ -45,6 +45,12 @@ describe('readWeightliftingRecords', () => {
     })[0].date).toBe('12/09/2026');
   });
 
+  it('les cinq records ajoutés à l’onglet PR s’affichent (nbstyle69/athlex-app#752)', () => {
+    const added = ['Muscle Clean', 'Hang Power Clean', 'Hang Squat Clean', 'Hang Power Snatch', 'Hang Squat Snatch'];
+    const recs = readWeightliftingRecords(Object.fromEntries(added.map((m, i) => [`weightlifting_${m}`, String(60 + i)])));
+    expect(recs.map(r => r.movement).sort()).toEqual([...added].sort());
+  });
+
   it("n'affiche jamais un uuid de provenance comme une charge", () => {
     // Le bug évité : `_src` traité comme une valeur afficherait « abc-123 kg ».
     const recs = readWeightliftingRecords({

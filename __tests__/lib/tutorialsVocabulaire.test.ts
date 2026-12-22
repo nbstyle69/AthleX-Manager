@@ -39,7 +39,7 @@ describe('vocabulaire de l’Aide', () => {
       expect(nEn).toBe(nFr);
     });
 
-  it('complexes (#454) : créer, % du 1RM de référence, 1RM inchangé, « Transformer » (FR et EN)', () => {
+  it('complexes (#454) : créer, référence du % (nbstyle69/athlex-app#752), 1RM inchangé, « Transformer » (FR et EN)', () => {
     const fr = readFileSync(path.join(ROOT, 'fr', 'blocs-force-musculation-cardio.mdx'), 'utf8');
     const en = readFileSync(path.join(ROOT, 'en', 'blocs-force-musculation-cardio.mdx'), 'utf8');
     for (const t of [fr, en]) {
@@ -50,8 +50,11 @@ describe('vocabulaire de l’Aide', () => {
     }
     expect(fr).toContain('Un complexe ne change pas le 1RM');
     expect(en).toContain('A complex does not change the 1RM');
-    expect(fr).toContain('se calcule sur son 1RM du mouvement de référence');
-    expect(en).toContain("worked out from the athlete's 1RM of the reference movement");
+    expect(fr).toContain("Pour un complexe en %1RM, laisse « Le moins lourd (par athlète) » : la charge se calcule sur le plus petit 1RM de l'athlète parmi les mouvements. Tu peux aussi choisir un mouvement précis, même hors du complexe.");
+    expect(en).toContain("leave « Le moins lourd (par athlète) » (the lightest, per athlete): the load is worked out from the athlete's smallest 1RM among the movements.");
+    expect(fr).toContain('En %1RM, pour un exercice seul, tu peux donner un pourcentage par série : 60 / 70 / 80 pour 3 séries.');
+    expect(en).toContain('one percentage per set: 60 / 70 / 80 for 3 sets.');
+    for (const t of [fr, en]) expect(t).not.toMatch(/dernier du complexe|last one of the complex/);
     for (const l of ['fr', 'en']) {
       expect(readFileSync(path.join(ROOT, l, 'editeur-wod-formats-et-publication.mdx'), 'utf8')).toContain('**Transformer en bloc Musculation**');
     }

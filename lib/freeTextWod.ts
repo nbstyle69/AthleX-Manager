@@ -16,7 +16,8 @@
 // Les suggestions, raisons et regroupements de l'aperçu (`freeTextPreview`)
 // sont propres au Manager.
 import { DURATION_LINE, isFormatHeaderLine, isPercentLine } from '@/lib/movements';
-import { COMPLEX_NAME, isStrengthLine, parseStrengthLine, serializeStrength, type StrengthEntry } from '@/lib/strengthBlock';
+import { oneRepMaxMovement } from '@/lib/oneRepMax';
+import { COMPLEX_NAME, LIGHTEST, isStrengthLine, parseStrengthLine, serializeStrength, type StrengthEntry } from '@/lib/strengthBlock';
 import { isCardioLine } from '@/lib/cardioBlock';
 
 export type FreeTextUnit = 'reps' | 'm' | 'cal';
@@ -503,7 +504,8 @@ function loadOf(num: string | undefined, unit: string | undefined): { load: numb
  * - le format exact du bloc (`parseStrengthLine`, complexe compris), repris tel quel ;
  * - « Nom S×R [@ charge kg|%|%1RM] » ;
  * - « S × (r mouvement + r mouvement…) [@ charge kg|%|%1RM [référence]] » (deux
- *   mouvements au moins ; référence absente = le dernier, hors du complexe = refusée).
+ *   mouvements au moins ; référence absente = le dernier ; « le moins lourd » et un
+ *   autre mouvement à 1RM comme dans le bloc ; inconnue = refusée).
  * Noms ramenés au catalogue officiel quand ils y sont. Toute autre ligne : `null`.
  */
 export function strengthCandidate(rawLine: string, catalog: readonly string[] = []): StrengthCandidate | null {
@@ -535,12 +537,15 @@ export function strengthCandidate(rawLine: string, catalog: readonly string[] = 
   const l = loadOf(c[3], c[4]);
   const wanted = (c[5] ?? '').trim();
   if (wanted && l.unit === 'kg') return null;
-  const ref = l.load == null || l.unit === 'kg' ? null
-    : wanted ? movements.find(m => norm(m.name) === norm(officialName(wanted, catalog))) : movements[movements.length - 1];
-  if (l.load != null && l.unit === '%1RM' && !ref) return null;    // référence hors du complexe
+  const pct = l.load != null && l.unit === '%1RM';
+  const lightest = pct && wanted.toLowerCase() === LIGHTEST;
+  const refName = !pct || lightest ? null
+    : wanted ? movements.find(m => norm(m.name) === norm(officialName(wanted, catalog)))?.name ?? oneRepMaxMovement(wanted)
+      : movements[movements.length - 1].name;
+  if (pct && !lightest && !refName) return null;    // référence inconnue
   const entry: StrengthEntry = {
     name: COMPLEX_NAME, sets: parseInt(c[1], 10), reps: 1, load: l.load, unit: l.unit,
-    restSec: null, tempo: null, loadNote: null, complex: { movements, refName: ref?.name ?? null },
+    restSec: null, tempo: null, loadNote: null, complex: { movements, refName, ...(lightest ? { lightest } : {}) },
   };
   return { line, entry, label: label(entry), guessedPct: l.guessed };
 }

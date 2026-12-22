@@ -1,6 +1,6 @@
 {
-  "version": 3,
-  "description": "Contrat de format des lignes de bloc musculation, partagé entre athlex-app (src/__tests__/fixtures) et AthleX-Manager (lib/__fixtures__) : fichiers identiques octet pour octet. Champs vérifiés : name, sets, reps, load, loads, unit, pctOfMax, restSec, tempo, loadNote, complex. Un champ absent de expected doit être absent du résultat (non défini ou null) ; des reps à 0 (inconnues, % du max) comptent comme absentes ; unit n'est vérifiée qu'avec une charge (load ou loads). Un % par série (nbstyle69/athlex-app#746) : « séries × reps @ <pct> / <pct> / … %1RM », autant de valeurs que de séries, deux au moins, toutes > 0 ; loads porte la liste, load est absent, unit vaut %1RM ; % seul en fin et % répété après chaque valeur sont lus ; une liste au mauvais compte, en kg ou dans un complexe n'est pas reconnue. Complexe (nbstyle69/AthleX-Manager#454) : « Complexe — <reps> <mouvement> + … — séries × reps [@ <kg> kg | @ <pct> %1RM <mouvement de référence>] » puis charge / repos / tempo ; deux mouvements au moins, chacun avec ses reps ; sans mouvement nommé après %1RM, la référence est le dernier du complexe ; une référence hors du complexe est refusée. expected null : ligne non reconnue. serialize vrai : expected se sérialise exactement en line.",
+  "version": 4,
+  "description": "Contrat de format des lignes de bloc musculation, partagé entre athlex-app (src/__tests__/fixtures) et AthleX-Manager (lib/__fixtures__) : fichiers identiques octet pour octet. Champs vérifiés : name, sets, reps, load, loads, unit, pctOfMax, restSec, tempo, loadNote, complex. Un champ absent de expected doit être absent du résultat (non défini ou null) ; des reps à 0 (inconnues, % du max) comptent comme absentes ; unit n'est vérifiée qu'avec une charge (load ou loads). Un % par série (nbstyle69/athlex-app#746) : « séries × reps @ <pct> / <pct> / … %1RM », autant de valeurs que de séries, deux au moins, toutes > 0 ; loads porte la liste, load est absent, unit vaut %1RM ; % seul en fin et % répété après chaque valeur sont lus ; une liste au mauvais compte, en kg ou dans un complexe n'est pas reconnue. Complexe (nbstyle69/AthleX-Manager#454) : « Complexe — <reps> <mouvement> + … — séries × reps [@ <kg> kg | @ <pct> %1RM <mouvement de référence>] » puis charge / repos / tempo ; deux mouvements au moins, chacun avec ses reps ; sans mouvement nommé après %1RM, la référence est le dernier du complexe. Version 4 (nbstyle69/athlex-app#752) : « %1RM le moins lourd » (casse ignorée) : refName null et lightest vrai, le 1RM se choisit pour chaque athlète, la plus petite base des mouvements ; une référence hors du complexe est lue et écrite quand elle nomme un mouvement à 1RM, sous son libellé (casse, tirets, espaces et pluriel ignorés à la lecture) : un des 25 de la page Records (Back Squat, Front Squat, Deadlift, Bench Press, Strict Press, Push Press, Push Jerk, Split Jerk, Power Jerk, Squat Clean, Power Clean, Muscle Clean, Hang Power Clean, Hang Squat Clean, Squat Snatch, Snatch Balance, Muscle Snatch, Power Snatch, Hang Power Snatch, Hang Squat Snatch, Clean & Jerk, Power Clean & Jerk, Overhead Squat, Thruster, Hip Thrust) ou Snatch, Tall Snatch, Snatch Pull, Snatch High Pull, Hang Snatch, High Hang Snatch, Low Hang Snatch, Clean, Tall Clean, Clean Pull, Clean High Pull, Hang Clean, High Hang Clean, Low Hang Clean, Jerk, Tall Jerk ; toute autre référence est refusée. Un mouvement du complexe passe avant cette liste. expected null : ligne non reconnue. serialize vrai : expected se sérialise exactement en line.",
   "cases": [
     {
       "line": "Back Squat — 5 × 3 @ 80 %1RM — repos 2:00",
@@ -54,8 +54,8 @@
     },
     {
       "line": "Complexe — 1 Deadlift + 1 Power Clean — 5 × 1 @ 75 %1RM Back Squat",
-      "expected": null,
-      "serialize": false
+      "expected": { "name": "Complexe", "sets": 5, "reps": 1, "load": 75, "unit": "%1RM", "complex": {"movements": [{"reps": 1, "name": "Deadlift"}, {"reps": 1, "name": "Power Clean"}], "refName": "Back Squat"} },
+      "serialize": true
     },
     {
       "line": "Complexe — 1 Deadlift — 5 × 1 @ 75 %1RM Deadlift",
@@ -99,6 +99,26 @@
     },
     {
       "line": "Front Squat — 3 × 2 @ 60 / 70 / 80 kg",
+      "expected": null,
+      "serialize": false
+    },
+    {
+      "line": "Complexe — 1 Push Press + 1 Push Jerk — 4 × 1 @ 65 %1RM le moins lourd — repos 2:00",
+      "expected": { "name": "Complexe", "sets": 4, "reps": 1, "load": 65, "unit": "%1RM", "restSec": 120, "complex": {"movements": [{"reps": 1, "name": "Push Press"}, {"reps": 1, "name": "Push Jerk"}], "refName": null, "lightest": true} },
+      "serialize": true
+    },
+    {
+      "line": "Complexe — 1 Push Press + 1 Push Jerk — 4 × 1 @ 65 % 1RM Le Moins Lourd",
+      "expected": { "name": "Complexe", "sets": 4, "reps": 1, "load": 65, "unit": "%1RM", "complex": {"movements": [{"reps": 1, "name": "Push Press"}, {"reps": 1, "name": "Push Jerk"}], "refName": null, "lightest": true} },
+      "serialize": false
+    },
+    {
+      "line": "Complexe — 1 Squat Clean + 1 Thruster + 1 Split Jerk — 4 × 1 @ 75 %1RM Clean & Jerk — repos 2:30",
+      "expected": { "name": "Complexe", "sets": 4, "reps": 1, "load": 75, "unit": "%1RM", "restSec": 150, "complex": {"movements": [{"reps": 1, "name": "Squat Clean"}, {"reps": 1, "name": "Thruster"}, {"reps": 1, "name": "Split Jerk"}], "refName": "Clean & Jerk"} },
+      "serialize": true
+    },
+    {
+      "line": "Complexe — 1 Push Press + 1 Push Jerk — 4 × 1 @ 65 %1RM Bulgarian Split Squat",
       "expected": null,
       "serialize": false
     }
