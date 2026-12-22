@@ -89,7 +89,7 @@ export const PCT_HELP = 'Un seul % pour toutes les séries, ou un % par série s
 export const PCT_UNREADABLE = 'Écris des pourcentages séparés par « / » (ex. 60 / 70 / 80).';
 
 /** Valeurs du champ ; `[]` s'il est vide, `null` s'il est illisible (texte, case vide, valeur nulle). */
-function parsePctText(text: string): number[] | null {
+export function parsePctText(text: string): number[] | null {
   if (!text.trim()) return [];
   // « 55, » en cours de frappe vaut déjà 55.
   const values = text.split('/').map(v => (/^\s*\d+(?:[.,]\d*)?\s*%?\s*$/.test(v) ? parseFloat(v.replace(',', '.')) : 0));
