@@ -215,7 +215,7 @@ export function pairSessions(expected: ExpectedWod[], rows: ImportedRow[]): { pa
 }
 
 /** Motifs « à vérifier » de la preview contrôlés par `a_verifier`. */
-export const A_VERIFIER: readonly string[] = ['charge-order-ambiguous', 'complex-reference-missing'];
+export const A_VERIFIER: readonly string[] = ['charge-order-ambiguous', 'complex-reference-missing', 'complex-definition-missing'];
 
 // ── E. Conservation (lot 8) ─────────────────────────────────────────────────
 // Tout ce qui est écrit dans le PDF se retrouve dans la sortie (titre,

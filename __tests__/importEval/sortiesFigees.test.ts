@@ -1,7 +1,8 @@
 /**
- * L'éditeur lit plus de références de complexe (nbstyle69/athlex-app#752), l'import
- * PDF ne change pas : empreinte de tout ce qu'il écrit, calculée sur origin/main
- * d79519d, avant la lecture élargie. Une sortie changée exprès met à jour son empreinte.
+ * Empreinte de tout ce que l'import PDF écrit, calculée sur origin/main d79519d, avant
+ * nbstyle69/athlex-app#752. Une sortie changée exprès met à jour son empreinte : base-14,
+ * base-25, base-30, piege-02a, 02b, 02c et S37 pour la référence d'un complexe (« le moins
+ * lourd » sans référence écrite, 1RM connu hors du complexe). Les 43 autres n'ont pas bougé.
  */
 import { createHash } from 'crypto';
 import fs from 'fs';

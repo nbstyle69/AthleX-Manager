@@ -251,8 +251,13 @@ describe('« Transformer en bloc Musculation » : formes connues', () => {
       .toBe('Complexe · 2 Power Clean + 1 Push Jerk · 3 × 1 @ 80 kg');
   });
 
-  it('référence absente = le dernier ; inconnue = refusée ; nommée avec une charge en kg = refusée', () => {
-    expect(strengthCandidate('5 x (1 deadlift + 1 power clean) @70%', CATALOG)?.entry.complex?.refName).toBe('Power Clean');
+  it('référence absente = le moins lourd ; inconnue = refusée ; nommée avec une charge en kg = refusée', () => {
+    const bare = strengthCandidate('5 x (1 deadlift + 1 power clean) @70%', CATALOG)!;
+    expect(bare.entry.complex).toMatchObject({ refName: null, lightest: true });
+    expect(serializeStrength(bare.entry)).toMatch(/@ 70 %1RM le moins lourd$/);
+    // Le format exact déjà enregistré, sans nom, garde son sens : le dernier mouvement.
+    expect(strengthCandidate('Complexe — 1 Deadlift + 1 Power Clean — 5 × 1 @ 70 %1RM', CATALOG)?.entry.complex)
+      .toEqual({ movements: [{ reps: 1, name: 'Deadlift' }, { reps: 1, name: 'Power Clean' }], refName: 'Power Clean' });
     expect(strengthCandidate('5 x (1 deadlift + 1 power clean) @70% deadlift', CATALOG)?.entry.complex?.refName).toBe('Deadlift');
     expect(strengthCandidate('5 x (1 deadlift + 1 power clean) @70% bulgarian split squat', CATALOG)).toBeNull();
     // Comme dans le bloc : un autre mouvement à 1RM, ou le moins lourd.

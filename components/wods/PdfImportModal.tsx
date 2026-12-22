@@ -7,7 +7,7 @@ import { messageErreur } from '@/lib/erreurs';
 import { BLOCKS, DAY_LABELS, WOD_TYPES, TYPE_COLOR } from '@/lib/wodFields';
 import { PROFILES } from '@/lib/pdfImport/profiles';
 import { stripWodJson, withWodJson, writeWithWodJsonFallback } from '@/lib/wodJson';
-import { entryToBoxWod, validateEntry, hasUnstructuredStrength, importPctPatch, importPctText } from '@/lib/pdfImport/serialize';
+import { complexRefText, entryToBoxWod, validateEntry, hasUnstructuredStrength, importPctPatch, importPctText } from '@/lib/pdfImport/serialize';
 import {
   ANCRE_IMPORT_PROGRAMME, caseDepuisDate, dateFictive, entryToProgramWod, rangsParCase, recalerSurSemaine, semainesCouvertes,
 } from '@/lib/pdfImport/programme';
@@ -62,6 +62,7 @@ const WARNING_LABEL: Record<ImportWarning, string> = {
   'enum-fallback': 'Format → Custom',
   'charge-order-ambiguous': 'Ordre H/F ambigu',
   'complex-reference-missing': '% du complexe sans mouvement de référence',
+  'complex-definition-missing': 'Complexe sans définition trouvée',
   'strength-unstructured': 'Muscu non structurée',
   'generic-profile': 'Source générique',
 };
@@ -451,7 +452,8 @@ export default function PdfImportModal({ file, boxId, userId, target, onClose, o
                   <div className="space-y-1.5">
                     {e.musculation.length > 0 && <p className="text-[10px] font-black uppercase tracking-wider text-ax-text-muted">Musculation</p>}
                     {e.musculation.map((s, i) => (
-                      <div key={i} className="flex items-center gap-1">
+                      <div key={i}>
+                      <div className="flex items-center gap-1">
                         <input value={s.exercise} onChange={ev => patchStrength(e.key, i, { exercise: ev.target.value, resolved: false })} className={`${INPUT} flex-1 ${s.resolved ? '' : ORANGE}`} placeholder="Exercice" title={s.resolved ? '' : 'Hors catalogue — conservé tel quel'} />
                         <input value={s.sets ?? ''} onChange={ev => patchStrength(e.key, i, { sets: ev.target.value ? parseInt(ev.target.value, 10) : null })} className={`${INPUT} w-12`} placeholder="Sér." />
                         <span className="text-ax-text-muted text-xs">×</span>
@@ -459,6 +461,8 @@ export default function PdfImportModal({ file, boxId, userId, target, onClose, o
                         <PctInput value={s} onPatch={p => patchStrength(e.key, i, p)} placeholder={gymPrLabel(s.exercise) ? '% max' : '%1RM'} />
                         <input value={s.rpe ?? s.charge_note ?? ''} onChange={ev => patchStrength(e.key, i, { charge_note: ev.target.value || null, rpe: null })} className={`${INPUT} w-24`} placeholder="RPE / note" />
                         <button onClick={() => patchStrength(e.key, i, null)} className="text-ax-text-muted hover:text-ax-danger"><Trash2 size={12} /></button>
+                      </div>
+                      {complexRefText(s) && <p className="text-[11px] text-ax-text-secondary mt-0.5">{complexRefText(s)}</p>}
                       </div>
                     ))}
                     {e.movements.length > 0 && <p className="text-[10px] font-black uppercase tracking-wider text-ax-text-muted pt-1">Mouvements</p>}

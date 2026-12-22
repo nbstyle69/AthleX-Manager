@@ -165,7 +165,7 @@ export interface StrengthSerialization {
   unstructured: string[];
   /** Gymnastique : % du max et consignes (`Toes-to-Bar : 35 % du max`), une ligne chacune. */
   gymNotes: string[];
-  /** Complexe dont la charge ne nomme aucun de ses mouvements : `Complexe : 70 % (mouvement de référence non précisé)`. */
+  /** Complexe dont la charge n'est pas calculable : `Complexe : 70-75 % (mouvement de référence non précisé)`. */
   complexNotes: string[];
   /** Consignes d'exécution d'un complexe (DROP), hors charges. */
   complexInfo: string[];
@@ -174,12 +174,12 @@ export interface StrengthSerialization {
 }
 
 /**
- * Complexe écrit par l'éditeur (lot 5 de #521) : charge structurée seulement
- * quand elle nomme un mouvement du complexe (ou en kg) ; sinon le complexe sans
- * charge, et la charge telle qu'écrite dans les notes.
+ * Complexe écrit par l'éditeur (lot 5 de #521) : charge structurée en kg, sur le
+ * mouvement à 1RM qu'elle nomme, ou sur le moins lourd si elle n'en nomme aucun
+ * (nbstyle69/athlex-app#752) ; sinon charge libre ou charge telle qu'écrite en notes.
  */
 function complexEntry(s: ParsedStrength, c: NonNullable<ParsedStrength['complex']>): StrengthEntry {
-  const pct = c.refName != null && s.percent != null ? s.percent : null;
+  const pct = c.refName != null || c.lightest ? s.percent : null;
   return {
     name: COMPLEX_NAME,
     sets: s.sets ?? 1,
@@ -189,13 +189,20 @@ function complexEntry(s: ParsedStrength, c: NonNullable<ParsedStrength['complex'
     restSec: restToSeconds(s.rest),
     tempo: s.tempo,
     ...(c.loadNote ? { loadNote: c.loadNote } : {}),
-    complex: { movements: c.movements, refName: pct != null ? c.refName : null },
+    complex: { movements: c.movements, refName: pct != null ? c.refName : null, ...(pct != null && c.lightest ? { lightest: true } : {}) },
   };
 }
 
 export function complexLoadNote(c: NonNullable<ParsedStrength['complex']>): string | null {
   if (!c.unrefLoad) return null;
   return `Complexe : ${c.unrefLoad} (mouvement de référence ${c.refOutside ? 'hors du complexe' : 'non précisé'})`;
+}
+
+/** Référence retenue, montrée dans la preview : `70 % du moins lourd`, `75 % de Clean & Jerk`. */
+export function complexRefText(s: Pick<ParsedStrength, 'percent' | 'complex'>): string | null {
+  if (s.percent == null || !s.complex) return null;
+  if (s.complex.lightest) return `${s.percent} % du moins lourd`;
+  return s.complex.refName ? `${s.percent} % de ${s.complex.refName}` : null;
 }
 
 /** Charge libre d'un % du RM d'un autre mouvement : `75 % du RM Clean & Jerk` (lot 6 de #521). */

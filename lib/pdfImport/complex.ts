@@ -1,3 +1,4 @@
+import { oneRepMaxMovement } from '@/lib/oneRepMax';
 import { COMPLEX_NAME } from '@/lib/strengthBlock';
 import { resolveMovementName } from './movements';
 import { parseStrengthLine } from './strength';
@@ -7,10 +8,11 @@ import type { ParsedStrength } from './types';
 /**
  * Complexes du PDF lus pour l'éditeur (lot 5 de nbstyle69/AthleX-Manager#521) :
  * une seule ligne `Complexe — 1 A + 1 B — S × R [@ N %1RM A]`, écrite ensuite
- * par `serializeStrength`. Le mouvement de référence d'un % n'est jamais choisi
- * par le code : seulement celui que la charge nomme, s'il fait partie du
- * complexe. Sinon le complexe part sans charge, la charge telle qu'écrite en
- * notes, carte signalée (`complex-reference-missing`).
+ * par `serializeStrength`. Référence d'un % (nbstyle69/athlex-app#752) : le
+ * mouvement à 1RM que la charge nomme, dans le complexe ou non ; aucune référence
+ * écrite et un seul % → « le moins lourd ». Référence sans 1RM connu → charge libre.
+ * Fourchette nue ou texte non reconnu → la charge telle qu'écrite en notes, carte
+ * signalée (`complex-reference-missing`).
  * Toute forme non reconnue rend `null` : l'appelant garde l'ancien chemin.
  */
 
@@ -91,6 +93,8 @@ const stripRm = (s: string) => s.replace(/^\((.*)\)$/, '$1').replace(/^(?:du\s+)
 export function buildComplex(
   movements: ComplexMoves, sets: number, reps: number, tail: string, note: string | null, opts: ComplexOptions,
 ): ParsedStrength | null {
+  // `@70% (1RM X)`, `@70% (du RM X)` se lisent comme `@70% (RM X)` ; une fourchette garde sa lecture.
+  tail = tail.replace(/^(@\s*\d+(?:[.,]\d+)?\s*%\s*\(?\s*)(?:du\s+)?(?:1\s*)?RM\s+(?=\p{L}[^)]*\)?\s*(?:$|[\d(]))/iu, '$1RM ');
   const st = parseStrengthLine(`- ${sets}X${reps} ${COMPLEX_NAME} ${tail}`, { ...opts, defaultSets: null });
   if (!st || st.rpe) return null;
   let percent = st.percent;
@@ -123,23 +127,25 @@ export function buildComplex(
   if (refRaw) {
     const res = resolveMovementName(stripRm(refRaw), opts.synonyms);
     const hit = movements.find(m => m.name.toLowerCase() === res.name.toLowerCase());
-    if (hit && percent != null && !/-/.test(pctText ?? '')) refName = hit.name;
-    // Décision 3 (lot 6) : un mouvement nommé hors du complexe → charge libre, ni note ni badge.
+    const known = hit?.name ?? oneRepMaxMovement(res.name);
+    if (known && percent != null && !/-/.test(pctText ?? '')) refName = known;
+    // Référence sans 1RM connu, ou fourchette → charge libre, ni note ni badge.
     else if (!hit && (refIsRm || res.resolved)) loadNote = `${pctText} du RM ${res.resolved ? res.name : stripRm(refRaw)}`;
     else refOutside = !hit;
   }
-  const unrefLoad = refName || loadNote || !pctText ? null : refRaw ? `${pctText} ${refRaw.replace(/^\((.*)\)$/, '$1')}` : pctText;
+  const lightest = percent != null && !refRaw && !st.rel_load;
+  const unrefLoad = refName || lightest || loadNote || !pctText ? null : refRaw ? `${pctText} ${refRaw.replace(/^\((.*)\)$/, '$1')}` : pctText;
   return {
     exercise: COMPLEX_NAME,
     resolved: true,
     sets,
     reps,
-    percent: refName ? percent : null,
+    percent: refName || lightest ? percent : null,
     rpe: null,
     charge_note: null,
     tempo: st.tempo,
     rest: st.rest,
-    complex: { movements, refName, loadKg, unrefLoad, refOutside, note, ...(loadNote ? { loadNote } : {}) },
+    complex: { movements, refName, ...(lightest ? { lightest } : {}), loadKg, unrefLoad, refOutside, note, ...(loadNote ? { loadNote } : {}) },
   };
 }
 
@@ -172,20 +178,70 @@ export function parseInlineComplex(raw: string, opts: ComplexOptions): ParsedStr
 /** `- 5X1 Complexe** @70%` : séries × reps, marque du renvoi (`''`, `*`, `**`), fin de ligne. */
 export const COMPLEX_USE_RE = /^\s*[-•·]?\s*(\d+)\s*[xX×]\s*(\d+)\s+Complexe\s*(\**)\s*(.*)$/i;
 
+export interface ComplexDefinition {
+  /** Marque du renvoi : `''`, `*`, `**`. */
+  mark: string;
+  moves: ComplexMoves;
+  /** Charge écrite dans la définition (`@75% (RM X)`), sinon vide. */
+  tail: string;
+  /** Lignes lues : une définition peut être coupée par le PDF. */
+  idxs: number[];
+  /** Définition recollée, telle qu'écrite. */
+  text: string;
+}
+
+/** `next` finit-elle la définition `text`, coupée par le retour à la ligne du PDF ? */
+function continues(text: string, next: string, synonyms: Record<string, string>): boolean {
+  if (/@/.test(text)) return false;
+  if (/^\+\s*\d+\s+\p{L}/u.test(next) || (/\+$/.test(text) && /^\d+\s+\p{L}/u.test(next))) return true;
+  if (!/^\p{L}/u.test(next) || /^complexe\b|[:=]/i.test(next)) return false;
+  if (/\+(?:\s*\d+)?$|\sno$/i.test(text)) return true;
+  // `… + 1 Snatch` / `High Pull + 1 …` : le nom coupé doit être un mouvement du catalogue.
+  const last = text.match(/(?:^|[+,=:*]\s*)\d+\s+([^+,]+)$/)?.[1].trim();
+  if (!last) return false;
+  const known = (name: string) => resolveMovementName(name, synonyms).resolved;
+  const words = next.split(/[+@(]/)[0].trim().split(/\s+/);
+  if (known(`${last} ${words.join(' ')}`)) return true;
+  // Une fin de `last` et le début de `next` suffisent : `High Hang Power` / `Clean lent + 2 …`.
+  const tails = last.split(/\s+/).map((_, k, w) => w.slice(k).join(' '));
+  return (!known(last) || /\+\s*\d/.test(next))
+    && tails.some(t => words.some((_, n) => known(`${t} ${words.slice(0, n + 1).join(' ')}`)));
+}
+
 /**
- * Définitions de complexe d'une séance : `Complexe = 1 A + 1 B` (marque `''`),
- * `Complexe* : …`, ou renvoi `*1 A + 1 B` / `**1 A + 1 B` en bas de section.
- * Rend, par marque, les mouvements et l'indice de la ligne.
+ * Définitions de complexe d'une séance, dans l'ordre : `Complexe = 1 A + 1 B` (marque `''`),
+ * `*Complexe = …`, `Complexe* : …`, ou renvoi `*1 A + 1 B` / `** 1 A + 1 B`.
  */
-export function complexDefinitions(lines: string[], synonyms: Record<string, string>): Map<string, { moves: ComplexMoves; idx: number }> {
-  const defs = new Map<string, { moves: ComplexMoves; idx: number }>();
-  lines.forEach((raw, idx) => {
-    const line = normalizeQuotes(raw).trim();
-    const m = line.match(/^[-•·]?\s*Complexe\s*(\**)\s*[=:]\s*(.+)$/i) ?? line.match(/^(\*+)\s*(\d+\s+\p{L}.*)$/u);
-    if (!m) return;
-    const [head, tail] = cutTail(m[2]);
-    const moves = tail ? null : complexMoves(head, synonyms);
-    if (moves && !defs.has(m[1])) defs.set(m[1], { moves, idx });
-  });
+export function complexDefinitions(lines: string[], synonyms: Record<string, string>, oneRepWhenMissing = false): ComplexDefinition[] {
+  const defs: ComplexDefinition[] = [];
+  const clean = lines.map(l => normalizeQuotes(l).trim());
+  for (let i = 0; i < clean.length; i++) {
+    const isDef = /^[-•·]?\s*(?:\**\s*Complexe\s*\**\s*[=:]|\*+\s*\d+\s+\p{L})/iu;
+    if (!isDef.test(clean[i])) continue;
+    let text = clean[i];
+    const idxs = [i];
+    for (let j = i + 1; j < clean.length && continues(text, clean[j], synonyms); j++) {
+      text += ` ${clean[j]}`;
+      idxs.push(j);
+    }
+    const m = text.match(/^[-•·]?\s*(\**)\s*(?:Complexe\s*(\**)\s*[=:]\s*)?(.+)$/i)!;
+    const [head, tail] = cutTail(m[3]);
+    const moves = tail && !tail.startsWith('@') ? null : complexMoves(
+      // `1 A, 1 B + 1 C` : la virgule sépare aussi deux parts.
+      head.includes('+') ? head.replace(/\s*,\s*(?=\d+\s+\p{L})/gu, ' + ') : head, synonyms, oneRepWhenMissing);
+    if (moves) defs.push({ mark: m[1] || m[2] || '', moves, tail, idxs, text });
+  }
   return defs;
+}
+
+/**
+ * Définition d'un usage : celle de sa marque, jamais d'une autre. Marque définie plusieurs fois
+ * dans la séance : la suivante si le coach définit après l'usage, sinon la précédente.
+ */
+export function definitionFor(defs: ComplexDefinition[], mark: string, idx: number, firstUse: number): ComplexDefinition | undefined {
+  const own = defs.filter(d => d.mark === mark);
+  if (own.length < 2) return own[0];
+  return own[0].idxs[0] > firstUse
+    ? own.find(d => d.idxs[0] > idx) ?? own[own.length - 1]
+    : [...own].reverse().find(d => d.idxs[0] < idx);
 }

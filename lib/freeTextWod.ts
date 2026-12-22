@@ -504,7 +504,7 @@ function loadOf(num: string | undefined, unit: string | undefined): { load: numb
  * - le format exact du bloc (`parseStrengthLine`, complexe compris), repris tel quel ;
  * - « Nom S×R [@ charge kg|%|%1RM] » ;
  * - « S × (r mouvement + r mouvement…) [@ charge kg|%|%1RM [référence]] » (deux
- *   mouvements au moins ; référence absente = le dernier ; « le moins lourd » et un
+ *   mouvements au moins ; référence absente = « le moins lourd », comme dans l'éditeur ; un
  *   autre mouvement à 1RM comme dans le bloc ; inconnue = refusée).
  * Noms ramenés au catalogue officiel quand ils y sont. Toute autre ligne : `null`.
  */
@@ -538,10 +538,9 @@ export function strengthCandidate(rawLine: string, catalog: readonly string[] = 
   const wanted = (c[5] ?? '').trim();
   if (wanted && l.unit === 'kg') return null;
   const pct = l.load != null && l.unit === '%1RM';
-  const lightest = pct && wanted.toLowerCase() === LIGHTEST;
+  const lightest = pct && (!wanted || wanted.toLowerCase() === LIGHTEST);
   const refName = !pct || lightest ? null
-    : wanted ? movements.find(m => norm(m.name) === norm(officialName(wanted, catalog)))?.name ?? oneRepMaxMovement(wanted)
-      : movements[movements.length - 1].name;
+    : movements.find(m => norm(m.name) === norm(officialName(wanted, catalog)))?.name ?? oneRepMaxMovement(wanted);
   if (pct && !lightest && !refName) return null;    // référence inconnue
   const entry: StrengthEntry = {
     name: COMPLEX_NAME, sets: parseInt(c[1], 10), reps: 1, load: l.load, unit: l.unit,

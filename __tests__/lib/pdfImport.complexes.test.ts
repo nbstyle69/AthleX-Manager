@@ -1,11 +1,11 @@
 import { parseDocument } from '@/lib/pdfImport/core';
 import { complexDefinitions, parseInlineComplex } from '@/lib/pdfImport/complex';
-import { entryToBoxWod, serializeImportStrength } from '@/lib/pdfImport/serialize';
+import { complexRefText, entryToBoxWod, serializeImportStrength } from '@/lib/pdfImport/serialize';
 import { kplusPerf } from '@/lib/pdfImport/profiles/kplus-perf';
 
 /**
  * Lot 5 de nbstyle69/AthleX-Manager#521 — complexes écrits par l'éditeur.
- * Le mouvement de référence d'un % n'est jamais choisi par le code.
+ * Référence d'un % (nbstyle69/athlex-app#752) : celle que le coach écrit ; aucune → « le moins lourd ».
  */
 
 const opts = { synonyms: kplusPerf.synonyms, typoFixes: kplusPerf.typoFixes, defaultSets: null };
@@ -31,23 +31,35 @@ describe('complexe en ligne', () => {
     expect(write('- 5X1 1 Power Clean + 1 Front Squat @70% (RM Power Clean)')!.lines)
       .toEqual(['Complexe — 1 Power Clean + 1 Front Squat — 5 × 1 @ 70 %1RM Power Clean']);
   });
-  it('% nu → complexe sans charge, % en note, jamais le dernier mouvement choisi', () => {
+  it('un seul % sans référence → « le moins lourd », ni note ni dernier mouvement (règle 1)', () => {
     expect(write('- 5X1 1 Clean Pull + 1 Power Clean @75%')).toMatchObject({
-      lines: ['Complexe — 1 Clean Pull + 1 Power Clean — 5 × 1'],
-      complexNotes: ['Complexe : 75 % (mouvement de référence non précisé)'],
+      lines: ['Complexe — 1 Clean Pull + 1 Power Clean — 5 × 1 @ 75 %1RM le moins lourd'], complexNotes: [],
     });
+  });
+  it('un % suivi d’une charge relative ou d’un texte non reconnu n’est pas « le moins lourd » (règle 4)', () => {
+    expect(write('- 5X1 1 Clean Pull + 1 Power Clean @75% +5kg par série')!.lines).toEqual(['Complexe — 1 Clean Pull + 1 Power Clean — 5 × 1']);
+    expect(write('- 5X1 1 Clean Pull + 1 Power Clean @75% (départ du rack)')!.complexNotes)
+      .toEqual(['Complexe : 75 % départ du rack (mouvement de référence hors du complexe)']);
+    expect(write('- 3X1 1 Clean Pull + 1 Power Clean @60% / 65% / 70%')!.lines).toEqual(['Complexe — 1 Clean Pull + 1 Power Clean — 3 × 1']);
   });
   it('fourchette nue → telle qu’écrite dans la note', () => {
     expect(write('- 5X1 1 Clean Pull + 1 Power Clean @70-75%')!.complexNotes)
       .toEqual(['Complexe : 70-75 % (mouvement de référence non précisé)']);
   });
-  it('référence hors du complexe → charge libre « N % du RM <Nom> », ni note (lot 6, décision 3)', () => {
-    expect(write('- 4X1 1 Power Clean + 1 Push Jerk @70% (RM C&J)')).toMatchObject({
-      lines: ['Complexe — 1 Power Clean + 1 Push Jerk — 4 × 1 — charge 70 % du RM Clean & Jerk'],
-      complexNotes: [],
-    });
-    expect(write('- 4X1 1 Power Clean + 1 Push Jerk @70% Clean & Jerk')!.lines)
-      .toEqual(['Complexe — 1 Power Clean + 1 Push Jerk — 4 × 1 — charge 70 % du RM Clean & Jerk']);
+  it('référence hors du complexe, 1RM connu → charge calculée sous le libellé du contrat (règle 2)', () => {
+    for (const ref of ['(RM C&J)', '(1RM C&J)', '(1 RM clean & jerk)', '(du RM Clean & Jerk)', 'Clean & Jerk', '1RM Clean & Jerk']) {
+      expect(write(`- 4X1 1 Power Clean + 1 Push Jerk @70% ${ref}`)).toMatchObject({
+        lines: ['Complexe — 1 Power Clean + 1 Push Jerk — 4 × 1 @ 70 %1RM Clean & Jerk'], complexNotes: [],
+      });
+    }
+    expect(write('- 4X1 1 Hang Power Snatch + 1 Overhead Squat @70% (RM snatch)')!.lines)
+      .toEqual(['Complexe — 1 Hang Power Snatch + 1 Overhead Squat — 4 × 1 @ 70 %1RM Snatch']);
+  });
+  it('référence écrite sans 1RM connu, ou fourchette → charge libre, jamais « le moins lourd » (règles 3 et 4)', () => {
+    expect(write('- 4X1 1 Power Clean + 1 Push Jerk @70% (1RM Presse Démo)')!.lines)
+      .toEqual(['Complexe — 1 Power Clean + 1 Push Jerk — 4 × 1 — charge 70 % du RM Presse Démo']);
+    expect(write('- 4X1 1 Power Clean + 1 Push Jerk @70-75% (RM C&J)')!.lines)
+      .toEqual(['Complexe — 1 Power Clean + 1 Push Jerk — 4 × 1 — charge 70-75 % du RM Clean & Jerk']);
     expect(write('- 4X1 1 Power Clean + 1 Push Jerk @70% (RM Presse Démo)')!.lines)
       .toEqual(['Complexe — 1 Power Clean + 1 Push Jerk — 4 × 1 — charge 70 % du RM Presse Démo']);
   });
@@ -67,9 +79,9 @@ describe('complexe en ligne', () => {
   it('/DROP/ : le mouvement lâché puis repris s’écrit deux fois, DROP en note', () => {
     const s = parseInlineComplex('- 4X1 Hang Power Clean /DROP/ 1 Hang Power Clean + 1 Front Squat @70%', opts)!;
     expect(serializeImportStrength([s])).toMatchObject({
-      lines: ['Complexe — 1 Hang Power Clean + 1 Hang Power Clean + 1 Front Squat — 4 × 1'],
+      lines: ['Complexe — 1 Hang Power Clean + 1 Hang Power Clean + 1 Front Squat — 4 × 1 @ 70 %1RM le moins lourd'],
       complexInfo: ['Barre lâchée (DROP) après le premier Hang Power Clean'],
-      complexNotes: ['Complexe : 70 % (mouvement de référence non précisé)'],
+      complexNotes: [],
     });
   });
 });
@@ -82,27 +94,75 @@ describe('définitions et renvois', () => {
   });
   it('renvois * et ** résolus, le premier compris', () => {
     const r = row('- 4X1 Complexe* @65%', '- 3X1 Complexe** @70%', '*1 Snatch High Pull + 1 Power Snatch', '**1 Power Snatch + 1 Overhead Squat');
-    expect(r.description).toBe('Complexe — 1 Snatch High Pull + 1 Power Snatch — 4 × 1\nComplexe — 1 Power Snatch + 1 Overhead Squat — 3 × 1');
-    expect(r.notes).toBe('Complexe : 65 % (mouvement de référence non précisé)\nComplexe : 70 % (mouvement de référence non précisé)');
+    expect(r.description).toBe('Complexe — 1 Snatch High Pull + 1 Power Snatch — 4 × 1 @ 65 %1RM le moins lourd\nComplexe — 1 Power Snatch + 1 Overhead Squat — 3 × 1 @ 70 %1RM le moins lourd');
+    expect(r.notes).toBeNull();
   });
   it('renvois dans l’autre ordre (** défini avant *)', () => {
     const r = row('- 4X1 Complexe* @65%', '- 3X1 Complexe** @70%', '**1 Power Snatch + 1 Overhead Squat', '*1 Snatch High Pull + 1 Power Snatch');
-    expect(r.description).toBe('Complexe — 1 Snatch High Pull + 1 Power Snatch — 4 × 1\nComplexe — 1 Power Snatch + 1 Overhead Squat — 3 × 1');
+    expect(r.description).toBe('Complexe — 1 Snatch High Pull + 1 Power Snatch — 4 × 1 @ 65 %1RM le moins lourd\nComplexe — 1 Power Snatch + 1 Overhead Squat — 3 × 1 @ 70 %1RM le moins lourd');
   });
-  it('renvoi sans définition → ancien chemin, aucune définition inventée', () => {
-    const r = row('- 4X1 Complexe* @65%');
-    expect(r.description).toBe('Complexe* — 4 × 1 @ 65 %1RM');
+  it('marque sans définition → ligne en note, carte signalée, jamais la définition d’une autre marque', () => {
+    const lines = ['- 4X1 Complexe* @65%', '- 3X1 Complexe** @70%', '**Complexe = 1 Power Snatch + 1 Overhead Squat'];
+    expect(row(...lines)).toMatchObject({
+      description: 'Complexe — 1 Power Snatch + 1 Overhead Squat — 3 × 1 @ 70 %1RM le moins lourd', notes: '4X1 Complexe* @65%',
+    });
+    expect(haltero(...lines).warnings).toEqual(['complex-definition-missing']);
+    expect(row('- 4X1 Complexe* @65%', 'Complexe = 1 Power Snatch + 1 Overhead Squat')).toMatchObject({
+      description: null, notes: '4X1 Complexe* @65%\nComplexe = 1 Power Snatch + 1 Overhead Squat',
+    });
+  });
+  it('« *Complexe = », « Complexe* = » et « ** 1 A + 1 B » : chaque marque la sienne', () => {
+    for (const [one, two] of [
+      ['*Complexe = 1 Snatch High Pull + 1 Power Snatch', '**Complexe = 1 Power Snatch + 1 Overhead Squat'],
+      ['Complexe* = 1 Snatch High Pull + 1 Power Snatch', 'Complexe** : 1 Power Snatch + 1 Overhead Squat'],
+      ['* 1 Snatch High Pull + 1 Power Snatch', '** 1 Power Snatch + 1 Overhead Squat'],
+    ]) {
+      for (const defs of [[one, two], [two, one]]) {
+        const r = row('- 4X1 Complexe* @65%', '- 3X1 Complexe** @70% (RM Snatch)', ...defs);
+        expect(r.description).toBe('Complexe — 1 Snatch High Pull + 1 Power Snatch — 4 × 1 @ 65 %1RM le moins lourd\nComplexe — 1 Power Snatch + 1 Overhead Squat — 3 × 1 @ 70 %1RM Snatch');
+        expect(r.notes).toBeNull();
+      }
+    }
+  });
+  it('définition coupée sur deux lignes : recollée, la ligne suivante d’une autre nature reste à part', () => {
+    const want = (moves: string) => `Complexe — ${moves} — 4 × 1 @ 65 %1RM le moins lourd`;
+    for (const [first, second, moves] of [
+      ['*Complexe = 4 Front Squat + 3', 'Hang Squat Clean', '4 Front Squat + 3 Hang Squat Clean'],
+      ['*Complexe = 3 Power Clean +', '4 Front Squat', '3 Power Clean + 4 Front Squat'],
+      ['*Complexe = 3 Power Clean', '+ 4 Front Squat', '3 Power Clean + 4 Front Squat'],
+      ['*Complexe = 4 Power Snatch + 3 Snatch', 'High Pull + 2 Overhead Squat', '4 Power Snatch + 3 Snatch High Pull + 2 Overhead Squat'],
+      ['*Complexe = 4 Clean Pull + 3 Low Hang', 'Squat Clean', '4 Clean Pull + 3 Low Hang Squat Clean'],
+    ]) {
+      const r = row('- 4X1 Complexe* @65%', first, second);
+      expect([r.description, r.notes]).toEqual([want(moves), null]);
+    }
+    const r = row('- 4X1 Complexe* @65%', '*Complexe = 3 Power Clean + 4 Front Squat', 'Garde les coudes hauts');
+    expect([r.description, r.notes]).toEqual([want('3 Power Clean + 4 Front Squat'), 'Garde les coudes hauts']);
+  });
+  it('même marque définie deux fois : chaque usage prend la définition écrite après lui', () => {
+    expect(row('- 4X1 Complexe* @40%', '*Complexe = 3 Tall Clean + 4 Front Squat', '- 3X1 Complexe* @65%', '*Complexe = 4 Power Clean + 3 Push Jerk').description)
+      .toBe('Complexe — 3 Tall Clean + 4 Front Squat — 4 × 1 @ 40 %1RM le moins lourd\nComplexe — 4 Power Clean + 3 Push Jerk — 3 × 1 @ 65 %1RM le moins lourd');
+    expect(row('*Complexe = 3 Tall Clean + 4 Front Squat', '- 4X1 Complexe* @40%', '*Complexe = 4 Power Clean + 3 Push Jerk', '- 3X1 Complexe* @65%').description)
+      .toBe('Complexe — 3 Tall Clean + 4 Front Squat — 4 × 1 @ 40 %1RM le moins lourd\nComplexe — 4 Power Clean + 3 Push Jerk — 3 × 1 @ 65 %1RM le moins lourd');
+  });
+  it('charge écrite dans la définition : prise si l’usage n’en a pas ; sur les deux, aucune n’est choisie', () => {
+    expect(row('- 4X1 Complexe*', 'Complexe* = 1 Power Clean + 1 Push Jerk @65% (RM Power Clean)').description)
+      .toBe('Complexe — 1 Power Clean + 1 Push Jerk — 4 × 1 @ 65 %1RM Power Clean');
+    const both = row('- 4X1 Complexe* @60%', '*Complexe = 1 Power Clean + 1 Push Jerk @65%');
+    expect(both.description).not.toContain('Push Jerk');
+    expect(both.notes).toContain('*Complexe = 1 Power Clean + 1 Push Jerk @65%');
   });
   it('les définitions se lisent par marque', () => {
     const d = complexDefinitions(['Complexe = 1 A Move + 1 B Move', '*1 Deadlift + 1 Power Clean', '**1 Power Snatch + 1 Overhead Squat'], kplusPerf.synonyms);
-    expect([...d.keys()]).toEqual(['', '*', '**']);
-    expect(d.get('**')!.moves.map(m => m.name)).toEqual(['Power Snatch', 'Overhead Squat']);
+    expect(d.map(x => x.mark)).toEqual(['', '*', '**']);
+    expect(d[2].moves.map(m => m.name)).toEqual(['Power Snatch', 'Overhead Squat']);
   });
 });
 
 describe('signalement « à vérifier »', () => {
-  it('% nu → complex-reference-missing ; référence hors du complexe → plus de badge (lot 6)', () => {
-    expect(haltero('- 5X1 1 Clean Pull + 1 Power Clean @75%').warnings).toContain('complex-reference-missing');
+  it('fourchette nue → complex-reference-missing ; un seul %, ou référence écrite → plus de badge', () => {
+    expect(haltero('- 5X1 1 Clean Pull + 1 Power Clean @70-75%').warnings).toContain('complex-reference-missing');
+    expect(haltero('- 5X1 1 Clean Pull + 1 Power Clean @75%').warnings).toEqual([]);
     expect(haltero('- 5X1 1 Power Clean + 1 Push Jerk @75% (RM C&J)').warnings).not.toContain('complex-reference-missing');
   });
   it('référence dans le complexe, ou sans charge → aucun signalement', () => {
@@ -128,5 +188,14 @@ describe('complexe en EMOM (lot 17)', () => {
   });
   it('E2MOM, hors lot : comportement actuel', () => {
     expect(lines('E2MOM X 4 :', '- 2 Complexe @58%', 'Complexe = 2 Push Jerk + 2 Power Clean').some(x => x.startsWith('Complexe —'))).toBe(false);
+  });
+});
+
+describe('preview : référence retenue d’un complexe', () => {
+  const text = (l: string) => complexRefText(parseInlineComplex(l, opts)!);
+  it('« 70 % du moins lourd », « 75 % de Clean & Jerk », rien sans charge calculable', () => {
+    expect(text('- 5X1 1 Clean Pull + 1 Power Clean @70%')).toBe('70 % du moins lourd');
+    expect(text('- 5X1 1 Clean Pull + 1 Power Clean @75% (RM C&J)')).toBe('75 % de Clean & Jerk');
+    for (const l of ['@70-75%', '@75% (RM Presse Démo)', '@60kg', '']) expect(text(`- 5X1 1 Clean Pull + 1 Power Clean ${l}`)).toBeNull();
   });
 });

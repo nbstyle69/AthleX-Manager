@@ -1,6 +1,7 @@
 import type { ParsedStrength } from './types';
 import { EXEC_QUALIFIER_RE, isFormatScrap, resolveLineName, resolveMovementName, splitAlternative, splitImplements } from './movements';
 import { gymPrLabel } from '@/lib/gymMovements';
+import { computedOnReference } from '@/lib/oneRepMax';
 import { parsePctList } from '@/lib/strengthBlock';
 import { applyTypoFixes, normalizeQuotes, stripAccents } from './text';
 
@@ -187,6 +188,8 @@ export function parseStrengthLine(rawLine: string, opts: StrengthParseOptions): 
     const ref = resolvedRef.resolved ? resolvedRef.name : rmRef;
     const pct = percent != null ? String(percent) : range ? `${range[1]}-${range[2]}` : null;
     otherRm = ref.toLowerCase() !== res.name.toLowerCase();
+    // Règle 6 (nbstyle69/athlex-app#752) : l'app calcule déjà ce % sur la référence écrite.
+    if (percent != null && !load.rpe && !relLoad && computedOnReference(res.name, ref)) otherRm = false;
     if (!otherRm) { /* décision 2 : rien de plus */ }
     else if (pct) { rm = { rm_ref: ref, rm_pct: pct }; percent = null; }
     else notes.push(`RM ${rmRef}`);

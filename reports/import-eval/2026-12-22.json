@@ -1278,11 +1278,11 @@
       }
     },
     "base-25-complexes-non-reconnus/1": {
-      "prete": false,
+      "prete": true,
       "lignes": [
         "canonique"
       ],
-      "notes": 1,
+      "notes": 0,
       "texte_perdu": 0,
       "a_verifier": null,
       "colonnes": {
@@ -1350,12 +1350,12 @@
       }
     },
     "base-25-complexes-non-reconnus/4": {
-      "prete": false,
+      "prete": true,
       "lignes": [
         "canonique",
         "canonique"
       ],
-      "notes": 2,
+      "notes": 0,
       "texte_perdu": 0,
       "a_verifier": null,
       "colonnes": {
@@ -1726,11 +1726,11 @@
       }
     },
     "base-30-emom-complexe/2": {
-      "prete": false,
+      "prete": true,
       "lignes": [
         "canonique"
       ],
-      "notes": 1,
+      "notes": 0,
       "texte_perdu": 0,
       "a_verifier": true,
       "colonnes": {
@@ -2104,6 +2104,108 @@
         "notes": true
       }
     },
+    "base-35-complexes-marques/1": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-35-complexes-marques/2": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-35-complexes-marques/3": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
+    "base-35-complexes-marques/4": {
+      "prete": true,
+      "lignes": [
+        "canonique",
+        "canonique",
+        "canonique"
+      ],
+      "notes": 0,
+      "texte_perdu": 0,
+      "a_verifier": true,
+      "colonnes": {
+        "block_name": true,
+        "wod_type": true,
+        "title": true,
+        "time_cap_seconds": true,
+        "rounds": true,
+        "emom_interval_minutes": true,
+        "tabata_work_seconds": true,
+        "tabata_rest_seconds": true,
+        "leaderboard_enabled": true,
+        "score_type": true,
+        "text_mode": true,
+        "description": true,
+        "notes": true
+      }
+    },
     "piege-01-charge-relative/1": {
       "prete": true,
       "lignes": [
@@ -2155,11 +2257,11 @@
       }
     },
     "piege-02a-complexe-drop/1": {
-      "prete": false,
+      "prete": true,
       "lignes": [
         "canonique"
       ],
-      "notes": 1,
+      "notes": 0,
       "texte_perdu": 0,
       "a_verifier": true,
       "colonnes": {
@@ -2179,11 +2281,11 @@
       }
     },
     "piege-02b-complexe-egal/1": {
-      "prete": false,
+      "prete": true,
       "lignes": [
         "canonique"
       ],
-      "notes": 1,
+      "notes": 0,
       "texte_perdu": 0,
       "a_verifier": true,
       "colonnes": {
@@ -2203,12 +2305,12 @@
       }
     },
     "piege-02c-complexe-renvoi/1": {
-      "prete": false,
+      "prete": true,
       "lignes": [
         "canonique",
         "canonique"
       ],
-      "notes": 2,
+      "notes": 0,
       "texte_perdu": 0,
       "a_verifier": true,
       "colonnes": {
@@ -2580,14 +2682,14 @@
   ],
   "retraits": [],
   "indicateurs": {
-    "seances": 101,
-    "pct_pretes": 69.3,
-    "pct_pretes_hors_C": 69.3,
-    "lignes": 231,
-    "pct_canoniques": 97.4,
-    "pct_structurees": 2.6,
+    "seances": 105,
+    "pct_pretes": 76.2,
+    "pct_pretes_hors_C": 76.2,
+    "lignes": 241,
+    "pct_canoniques": 97.5,
+    "pct_structurees": 2.5,
     "pct_brutes": 0,
-    "lignes_notes": 49,
+    "lignes_notes": 41,
     "pct_score_type": 100,
     "pct_text_mode": 100,
     "pct_a_verifier": 100,
@@ -2595,7 +2697,7 @@
     "exactitude": {
       "block_name": 100,
       "wod_type": 100,
-      "title": 97,
+      "title": 97.1,
       "time_cap_seconds": 100,
       "rounds": 100,
       "emom_interval_minutes": 100,
@@ -2604,8 +2706,8 @@
       "leaderboard_enabled": 100,
       "score_type": 100,
       "text_mode": 100,
-      "description": 95,
-      "notes": 96
+      "description": 95.2,
+      "notes": 96.2
     },
     "manquantes": 0,
     "inventees": 0,
@@ -3639,10 +3741,10 @@
           "page": 3,
           "lines": [
             {
-              "line": "Complexe — 1 Power Clean + 1 Push Jerk — 4 × 1 — charge 70 % du RM Clean & Jerk",
+              "line": "Complexe — 1 Power Clean + 1 Push Jerk — 4 × 1 @ 70 %1RM Clean & Jerk",
               "kind": "complexe",
               "verdict": "canonique",
-              "rewritten": "Complexe — 1 Power Clean + 1 Push Jerk — 4 × 1 — charge 70 % du RM Clean & Jerk",
+              "rewritten": "Complexe — 1 Power Clean + 1 Push Jerk — 4 × 1 @ 70 %1RM Clean & Jerk",
               "horsCatalogue": false
             }
           ],
@@ -5666,15 +5768,15 @@
           "page": 2,
           "lines": [
             {
-              "line": "Complexe — 1 Muscle Clean + 2 Front Squat — 4 × 1",
+              "line": "Complexe — 1 Muscle Clean + 2 Front Squat — 4 × 1 @ 62 %1RM le moins lourd",
               "kind": "complexe",
               "verdict": "canonique",
-              "rewritten": "Complexe — 1 Muscle Clean + 2 Front Squat — 4 × 1",
+              "rewritten": "Complexe — 1 Muscle Clean + 2 Front Squat — 4 × 1 @ 62 %1RM le moins lourd",
               "horsCatalogue": false
             }
           ],
           "orderOk": true,
-          "notesLines": 1,
+          "notesLines": 0,
           "columns": {
             "score_type": true,
             "text_mode": true
@@ -5699,8 +5801,8 @@
             "total": 1,
             "first": null
           },
-          "ready": false,
-          "readyButC": false,
+          "ready": true,
+          "readyButC": true,
           "flag": null,
           "lost": []
         },
@@ -5804,22 +5906,22 @@
           "page": 5,
           "lines": [
             {
-              "line": "Complexe — 1 Power Clean + 1 Push Jerk — 4 × 2",
+              "line": "Complexe — 1 Power Clean + 1 Push Jerk — 4 × 2 @ 66 %1RM le moins lourd",
               "kind": "complexe",
               "verdict": "canonique",
-              "rewritten": "Complexe — 1 Power Clean + 1 Push Jerk — 4 × 2",
+              "rewritten": "Complexe — 1 Power Clean + 1 Push Jerk — 4 × 2 @ 66 %1RM le moins lourd",
               "horsCatalogue": false
             },
             {
-              "line": "Complexe — 1 Hang Power Clean + 1 Front Squat — 3 × 1",
+              "line": "Complexe — 1 Hang Power Clean + 1 Front Squat — 3 × 1 @ 58 %1RM le moins lourd",
               "kind": "complexe",
               "verdict": "canonique",
-              "rewritten": "Complexe — 1 Hang Power Clean + 1 Front Squat — 3 × 1",
+              "rewritten": "Complexe — 1 Hang Power Clean + 1 Front Squat — 3 × 1 @ 58 %1RM le moins lourd",
               "horsCatalogue": false
             }
           ],
           "orderOk": true,
-          "notesLines": 2,
+          "notesLines": 0,
           "columns": {
             "score_type": true,
             "text_mode": true
@@ -5844,8 +5946,8 @@
             "total": 2,
             "first": null
           },
-          "ready": false,
-          "readyButC": false,
+          "ready": true,
+          "readyButC": true,
           "flag": null,
           "lost": []
         },
@@ -6661,15 +6763,15 @@
           "page": 3,
           "lines": [
             {
-              "line": "Complexe — 2 Sots Press + 1 Muscle Snatch — 9 × 1",
+              "line": "Complexe — 2 Sots Press + 1 Muscle Snatch — 9 × 1 @ 57 %1RM le moins lourd",
               "kind": "complexe",
               "verdict": "canonique",
-              "rewritten": "Complexe — 2 Sots Press + 1 Muscle Snatch — 9 × 1",
+              "rewritten": "Complexe — 2 Sots Press + 1 Muscle Snatch — 9 × 1 @ 57 %1RM le moins lourd",
               "horsCatalogue": false
             }
           ],
           "orderOk": true,
-          "notesLines": 1,
+          "notesLines": 0,
           "columns": {
             "score_type": true,
             "text_mode": true
@@ -6694,8 +6796,8 @@
             "total": 1,
             "first": null
           },
-          "ready": false,
-          "readyButC": false,
+          "ready": true,
+          "readyButC": true,
           "flag": true,
           "lost": []
         },
@@ -6707,10 +6809,10 @@
           "page": 4,
           "lines": [
             {
-              "line": "Complexe — 2 Push Jerk + 2 Power Clean — 6 × 1 — charge 61 % du RM Squat Clean",
+              "line": "Complexe — 2 Push Jerk + 2 Power Clean — 6 × 1 @ 61 %1RM Squat Clean",
               "kind": "complexe",
               "verdict": "canonique",
-              "rewritten": "Complexe — 2 Push Jerk + 2 Power Clean — 6 × 1 — charge 61 % du RM Squat Clean",
+              "rewritten": "Complexe — 2 Push Jerk + 2 Power Clean — 6 × 1 @ 61 %1RM Squat Clean",
               "horsCatalogue": false
             }
           ],
@@ -7515,6 +7617,240 @@
       "missing": []
     },
     {
+      "id": "base-35-complexes-marques",
+      "piege": null,
+      "profileOk": true,
+      "sessions": [
+        {
+          "id": "base-35-complexes-marques/1",
+          "caseId": "base-35-complexes-marques",
+          "piege": null,
+          "date": "2027-01-04",
+          "page": 2,
+          "lines": [
+            {
+              "line": "Complexe — 1 Tall Clean + 2 Front Squat — 5 × 1 @ 36 %1RM Clean",
+              "kind": "complexe",
+              "verdict": "canonique",
+              "rewritten": "Complexe — 1 Tall Clean + 2 Front Squat — 5 × 1 @ 36 %1RM Clean",
+              "horsCatalogue": false
+            },
+            {
+              "line": "Complexe — 3 Muscle Clean + 2 Hang Squat Clean + 4 Push Jerk — 2 × 1 @ 77 %1RM Squat Clean",
+              "kind": "complexe",
+              "verdict": "canonique",
+              "rewritten": "Complexe — 3 Muscle Clean + 2 Hang Squat Clean + 4 Push Jerk — 2 × 1 @ 77 %1RM Squat Clean",
+              "horsCatalogue": false
+            },
+            {
+              "line": "Complexe — 3 Squat Clean + 4 Push Press — 2 × 1 @ 81 %1RM le moins lourd",
+              "kind": "complexe",
+              "verdict": "canonique",
+              "rewritten": "Complexe — 3 Squat Clean + 4 Push Press — 2 × 1 @ 81 %1RM le moins lourd",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": true,
+            "text_mode": true
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": true,
+            "text_mode": true,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 3,
+            "total": 3,
+            "first": null
+          },
+          "ready": true,
+          "readyButC": true,
+          "flag": true,
+          "lost": []
+        },
+        {
+          "id": "base-35-complexes-marques/2",
+          "caseId": "base-35-complexes-marques",
+          "piege": null,
+          "date": "2027-01-05",
+          "page": 3,
+          "lines": [
+            {
+              "line": "Complexe — 1 Hang Clean + 3 Push Press — 6 × 1 @ 63 %1RM le moins lourd",
+              "kind": "complexe",
+              "verdict": "canonique",
+              "rewritten": "Complexe — 1 Hang Clean + 3 Push Press — 6 × 1 @ 63 %1RM le moins lourd",
+              "horsCatalogue": false
+            },
+            {
+              "line": "Complexe — 2 Muscle Snatch + 1 Overhead Squat — 3 × 2 @ 72 %1RM Power Snatch",
+              "kind": "complexe",
+              "verdict": "canonique",
+              "rewritten": "Complexe — 2 Muscle Snatch + 1 Overhead Squat — 3 × 2 @ 72 %1RM Power Snatch",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": true,
+            "text_mode": true
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": true,
+            "text_mode": true,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 2,
+            "total": 2,
+            "first": null
+          },
+          "ready": true,
+          "readyButC": true,
+          "flag": true,
+          "lost": []
+        },
+        {
+          "id": "base-35-complexes-marques/3",
+          "caseId": "base-35-complexes-marques",
+          "piege": null,
+          "date": "2027-01-06",
+          "page": 4,
+          "lines": [
+            {
+              "line": "Complexe — 1 Muscle Clean + 2 Push Press — 3 × 1 — charge 59 % du RM Presse Démo",
+              "kind": "complexe",
+              "verdict": "canonique",
+              "rewritten": "Complexe — 1 Muscle Clean + 2 Push Press — 3 × 1 — charge 59 % du RM Presse Démo",
+              "horsCatalogue": false
+            },
+            {
+              "line": "Complexe — 1 Muscle Clean + 2 Push Press — 3 × 1 — charge 59-64 % du RM Clean",
+              "kind": "complexe",
+              "verdict": "canonique",
+              "rewritten": "Complexe — 1 Muscle Clean + 2 Push Press — 3 × 1 — charge 59-64 % du RM Clean",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": true,
+            "text_mode": true
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": true,
+            "text_mode": true,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 2,
+            "total": 2,
+            "first": null
+          },
+          "ready": true,
+          "readyButC": true,
+          "flag": true,
+          "lost": []
+        },
+        {
+          "id": "base-35-complexes-marques/4",
+          "caseId": "base-35-complexes-marques",
+          "piege": null,
+          "date": "2027-01-07",
+          "page": 5,
+          "lines": [
+            {
+              "line": "Clean Pull — 4 × 4 @ 83 %1RM",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Clean Pull — 4 × 4 @ 83 %1RM",
+              "horsCatalogue": false
+            },
+            {
+              "line": "Muscle Clean — 4 × 4 — charge 43 % du RM Clean",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Muscle Clean — 4 × 4 — charge 43 % du RM Clean",
+              "horsCatalogue": false
+            },
+            {
+              "line": "Hang Snatch — 4 × 4 — charge 53 % du RM Snatch",
+              "kind": "musculation",
+              "verdict": "canonique",
+              "rewritten": "Hang Snatch — 4 × 4 — charge 53 % du RM Snatch",
+              "horsCatalogue": false
+            }
+          ],
+          "orderOk": true,
+          "notesLines": 0,
+          "columns": {
+            "score_type": true,
+            "text_mode": true
+          },
+          "d": {
+            "block_name": true,
+            "wod_type": true,
+            "title": true,
+            "time_cap_seconds": true,
+            "rounds": true,
+            "emom_interval_minutes": true,
+            "tabata_work_seconds": true,
+            "tabata_rest_seconds": true,
+            "leaderboard_enabled": true,
+            "score_type": true,
+            "text_mode": true,
+            "description": true,
+            "notes": true
+          },
+          "descriptionDiff": {
+            "equal": 3,
+            "total": 3,
+            "first": null
+          },
+          "ready": true,
+          "readyButC": true,
+          "flag": true,
+          "lost": []
+        }
+      ],
+      "missing": []
+    },
+    {
       "id": "piege-01-charge-relative",
       "piege": 1,
       "profileOk": true,
@@ -7641,15 +7977,15 @@
           "page": 2,
           "lines": [
             {
-              "line": "Complexe — 1 Hang Power Clean + 1 Hang Power Clean + 1 Front Squat — 4 × 1",
+              "line": "Complexe — 1 Hang Power Clean + 1 Hang Power Clean + 1 Front Squat — 4 × 1 @ 70 %1RM le moins lourd",
               "kind": "complexe",
               "verdict": "canonique",
-              "rewritten": "Complexe — 1 Hang Power Clean + 1 Hang Power Clean + 1 Front Squat — 4 × 1",
+              "rewritten": "Complexe — 1 Hang Power Clean + 1 Hang Power Clean + 1 Front Squat — 4 × 1 @ 70 %1RM le moins lourd",
               "horsCatalogue": false
             }
           ],
           "orderOk": true,
-          "notesLines": 1,
+          "notesLines": 0,
           "columns": {
             "score_type": true,
             "text_mode": true
@@ -7674,8 +8010,8 @@
             "total": 1,
             "first": null
           },
-          "ready": false,
-          "readyButC": false,
+          "ready": true,
+          "readyButC": true,
           "flag": true,
           "lost": []
         }
@@ -7695,15 +8031,15 @@
           "page": 2,
           "lines": [
             {
-              "line": "Complexe — 1 Clean Pull + 1 Power Clean — 5 × 1",
+              "line": "Complexe — 1 Clean Pull + 1 Power Clean — 5 × 1 @ 75 %1RM le moins lourd",
               "kind": "complexe",
               "verdict": "canonique",
-              "rewritten": "Complexe — 1 Clean Pull + 1 Power Clean — 5 × 1",
+              "rewritten": "Complexe — 1 Clean Pull + 1 Power Clean — 5 × 1 @ 75 %1RM le moins lourd",
               "horsCatalogue": false
             }
           ],
           "orderOk": true,
-          "notesLines": 1,
+          "notesLines": 0,
           "columns": {
             "score_type": true,
             "text_mode": true
@@ -7728,8 +8064,8 @@
             "total": 1,
             "first": null
           },
-          "ready": false,
-          "readyButC": false,
+          "ready": true,
+          "readyButC": true,
           "flag": true,
           "lost": []
         }
@@ -7749,22 +8085,22 @@
           "page": 2,
           "lines": [
             {
-              "line": "Complexe — 1 Snatch High Pull + 1 Power Snatch — 4 × 1",
+              "line": "Complexe — 1 Snatch High Pull + 1 Power Snatch — 4 × 1 @ 65 %1RM le moins lourd",
               "kind": "complexe",
               "verdict": "canonique",
-              "rewritten": "Complexe — 1 Snatch High Pull + 1 Power Snatch — 4 × 1",
+              "rewritten": "Complexe — 1 Snatch High Pull + 1 Power Snatch — 4 × 1 @ 65 %1RM le moins lourd",
               "horsCatalogue": false
             },
             {
-              "line": "Complexe — 1 Power Snatch + 1 Overhead Squat — 3 × 1",
+              "line": "Complexe — 1 Power Snatch + 1 Overhead Squat — 3 × 1 @ 70 %1RM le moins lourd",
               "kind": "complexe",
               "verdict": "canonique",
-              "rewritten": "Complexe — 1 Power Snatch + 1 Overhead Squat — 3 × 1",
+              "rewritten": "Complexe — 1 Power Snatch + 1 Overhead Squat — 3 × 1 @ 70 %1RM le moins lourd",
               "horsCatalogue": false
             }
           ],
           "orderOk": true,
-          "notesLines": 2,
+          "notesLines": 0,
           "columns": {
             "score_type": true,
             "text_mode": true
@@ -7789,8 +8125,8 @@
             "total": 2,
             "first": null
           },
-          "ready": false,
-          "readyButC": false,
+          "ready": true,
+          "readyButC": true,
           "flag": true,
           "lost": []
         }

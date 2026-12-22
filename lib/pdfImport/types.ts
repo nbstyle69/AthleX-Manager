@@ -111,15 +111,17 @@ export interface ParsedStrength {
 
 export interface ParsedComplex {
   movements: { reps: number; name: string }[];
-  /** Mouvement du complexe nommé par la charge ; `percent` porte alors le %. Jamais choisi par le code. */
+  /** Mouvement à 1RM nommé par la charge, dans le complexe ou non ; `percent` porte alors le %. Jamais choisi par le code. */
   refName: string | null;
+  /** Un seul % et aucune référence écrite : `percent` se calcule sur le mouvement au 1RM le moins lourd. */
+  lightest?: true;
   /** Charge en kg (`@60kg`). */
   loadKg: number | null;
-  /** Charge telle qu'écrite quand elle ne nomme aucun mouvement du complexe : `70 %`, `70 % RM Clean & Jerk`. */
+  /** Charge telle qu'écrite quand elle n'est pas calculable : `70-75 %`, `70 % départ du rack`. */
   unrefLoad: string | null;
   /** La référence écrite nomme un mouvement hors du complexe. */
   refOutside: boolean;
-  /** Charge libre de l'éditeur : `70 % du RM Clean & Jerk` (référence hors du complexe, lot 6). */
+  /** Charge libre de l'éditeur : `70 % du RM Presse Démo` (référence sans 1RM connu, ou fourchette). */
   loadNote?: string;
   /** Consigne d'exécution (`Barre lâchée (DROP) après le premier Hang Power Clean`). */
   note: string | null;
@@ -132,6 +134,7 @@ export type ImportWarning =
   | 'enum-fallback'
   | 'charge-order-ambiguous'
   | 'complex-reference-missing'
+  | 'complex-definition-missing'
   | 'strength-unstructured'
   | 'generic-profile';
 
