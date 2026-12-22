@@ -6,6 +6,7 @@
  * écrit « nom d'abord » :
  *
  *   Back Squat — 5 × 3 @ 80 %1RM — repos 2:00 — tempo 30X1
+ *   Front Squat — 3 × 2 @ 55 / 65 / 75 %1RM          (un % par série)
  *   Ring Muscle-up — 3 × 15 % du max — repos 1:30   (gymnastique seulement)
  *
  * L'absence de chiffre en tête est ce qui le rend invisible au crédit : les
@@ -25,6 +26,12 @@ export interface StrengthEntry {
   reps: number;
   /** Charge prescrite, dans `unit`. `null` = à l'appréciation de l'athlète. */
   load: number | null;
+  /**
+   * Un % du 1RM par série (nbstyle69/athlex-app#746) : autant de valeurs que de
+   * séries, deux au moins. Alors `load` vaut `null` et `unit` « %1RM » : un code
+   * qui ignore `loads` n'affiche aucune charge, jamais une fausse.
+   */
+  loads?: number[];
   unit: StrengthLoadUnit;
   restSec: number | null;
   tempo: string | null;
@@ -130,7 +137,8 @@ export function serializeStrength(e: StrengthEntry): string {
   let out = e.pctOfMax != null
     ? `${name}${SEP}${sets} × ${e.pctOfMax} % du max`
     : `${name}${SEP}${sets} × ${reps}`;
-  if (e.pctOfMax == null && e.load != null && e.load > 0) out += ` @ ${e.load} ${e.unit}`;
+  if (e.pctOfMax == null && e.loads?.length) out += ` @ ${e.loads.join(' / ')} %1RM`;
+  else if (e.pctOfMax == null && e.load != null && e.load > 0) out += ` @ ${e.load} ${e.unit}`;
   return out + serializeTails(e);
 }
 
@@ -193,6 +201,22 @@ function parseComplexLine(parts: string[]): StrengthEntry | null {
   };
 }
 
+const HEAD_RE = /^(\d+)\s*[x×]\s*(\d+)/i;
+const PCT_LIST_RE = /^\s*@\s*(\d+(?:[.,]\d+)?(?:\s*%)?(?:\s*\/\s*\d+(?:[.,]\d+)?(?:\s*%)?)+)(\s*1rm)?$/i;
+
+/**
+ * « @ 55 / 65 / 75 %1RM » : un % par série. Tolère « % » seul en fin et un %
+ * répété (« 55% / 65% »). `null` si le compte n'est pas celui des séries, s'il
+ * n'y a pas de % en fin, ou si une valeur est nulle : la ligne reste du texte.
+ * Miroir de `parsePctList` côté app (nbstyle69/athlex-app#748).
+ */
+function parsePctList(text: string, sets: number): number[] | null {
+  const m = text.match(PCT_LIST_RE);
+  if (!m || !m[1].trim().endsWith('%')) return null;
+  const loads = m[1].split('/').map(v => parseFloat(v.replace(',', '.')));
+  return loads.length === sets && loads.every(v => v > 0) ? loads : null;
+}
+
 export function parseStrengthLine(line: string): StrengthEntry | null {
   const raw = (line ?? '').trim();
   if (!raw || /^\d/.test(raw)) return null;    // « reps d'abord » = mouvement de WOD
@@ -203,7 +227,9 @@ export function parseStrengthLine(line: string): StrengthEntry | null {
   const complex = parseComplexLine(parts);
   if (complex) return complex;
 
-  const m = parts[1].match(/^(\d+)\s*[x×]\s*(\d+)(?:\s*@\s*(\d+(?:[.,]\d+)?)\s*(kg|%\s*1rm|%))?$/i);
+  const head = parts[1].match(HEAD_RE);
+  const loads = head ? parsePctList(parts[1].slice(head[0].length), parseInt(head[1], 10)) : null;
+  const m = loads ? head : parts[1].match(/^(\d+)\s*[x×]\s*(\d+)(?:\s*@\s*(\d+(?:[.,]\d+)?)\s*(kg|%\s*1rm|%))?$/i);
   // « 3 × 15 % du max » / « 3 × 15 % » : seulement pour un mouvement de
   // gymnastique (un % de son record). Un mouvement chargé reste non reconnu.
   const pm = m ? null : parts[1].match(/^(\d+)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*%(?:\s*du\s+max)?$/i);
@@ -219,7 +245,8 @@ export function parseStrengthLine(line: string): StrengthEntry | null {
     sets: parseInt((m ?? pm)![1], 10),
     reps: m ? parseInt(m[2], 10) : 0,
     load,
-    unit: load == null ? 'kg' : unit,
+    ...(loads ? { loads } : {}),
+    unit: load == null && !loads ? 'kg' : unit,
     restSec,
     tempo,
     ...(loadNote ? { loadNote } : {}),

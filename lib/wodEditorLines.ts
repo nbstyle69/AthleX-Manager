@@ -15,7 +15,13 @@ import { StrengthCandidate, freeTextWithout } from '@/lib/freeTextWod';
  * quelle, même quand une autre ligne de la séance change. Même principe que
  * les lignes du metcon (`lib/wodMovementRows.ts`).
  */
-export type StrengthRow = StrengthEntry & { raw?: string };
+export type StrengthRow = StrengthEntry & {
+  raw?: string;
+  /** Texte du champ %1RM tel que tapé (« 55 / » en cours de frappe) : jamais réécrit. */
+  pctText?: string;
+  /** Liste de % mise de côté pendant que la ligne est en kg. */
+  pctAside?: string;
+};
 export type CardioRow = CardioEntry & { raw?: string };
 
 export function strengthRowsFromLines(lines: string[]): StrengthRow[] {
@@ -42,7 +48,7 @@ export function serializeCardioRow(row: CardioRow): string {
 }
 
 /** Ne modifie que la ligne `index` ; elle perd son texte d'origine et sera réécrite depuis ses champs. */
-export function updateStrengthRow(rows: StrengthRow[], index: number, patch: Partial<StrengthEntry>): StrengthRow[] {
+export function updateStrengthRow(rows: StrengthRow[], index: number, patch: Partial<StrengthRow>): StrengthRow[] {
   return rows.map((e, i) => (i === index ? { ...e, ...patch, raw: undefined } : e));
 }
 
@@ -77,11 +83,48 @@ export function strengthUnitChoices(row: StrengthEntry): StrengthUnitChoice[] {
 
 export const COMPLEX_TWO_MOVES = 'Un complexe enchaîne au moins deux mouvements : nomme le deuxième.';
 
+// ── Un % du 1RM par série (nbstyle69/athlex-app#746) ─────────────────────────
+
+export const PCT_HELP = 'Un seul % pour toutes les séries, ou un % par série séparé par « / » (ex. 60 / 70 / 80).';
+export const PCT_UNREADABLE = 'Écris des pourcentages séparés par « / » (ex. 60 / 70 / 80).';
+
+/** Valeurs du champ ; `[]` s'il est vide, `null` s'il est illisible (texte, case vide, valeur nulle). */
+function parsePctText(text: string): number[] | null {
+  if (!text.trim()) return [];
+  // « 55, » en cours de frappe vaut déjà 55.
+  const values = text.split('/').map(v => (/^\s*\d+(?:[.,]\d*)?\s*%?\s*$/.test(v) ? parseFloat(v.replace(',', '.')) : 0));
+  return values.every(v => v > 0) ? values : null;
+}
+
+/** Contenu du champ %1RM : la saisie en cours, sinon la liste ou le % de la ligne. */
+export function strengthPctText(row: StrengthRow): string {
+  return row.pctText ?? row.loads?.join(' / ') ?? (row.load == null ? '' : String(row.load));
+}
+
+/** Saisie dans le champ %1RM : une valeur = `load` pour toutes les séries, plusieurs = `loads`. */
+export function setStrengthPct(rows: StrengthRow[], index: number, text: string): StrengthRow[] {
+  const values = parsePctText(text) ?? [];
+  return updateStrengthRow(rows, index, {
+    pctText: text,
+    load: values.length === 1 ? values[0] : null,
+    loads: values.length > 1 ? values : undefined,
+  });
+}
+
+/** Erreur du champ %1RM ; une ligne intacte n'en a jamais (elle garde son texte d'origine). */
+export function strengthPctError(row: StrengthRow): string | null {
+  if (row.complex || row.raw !== undefined || strengthUnitChoice(row) !== '%1RM') return null;
+  const values = parsePctText(strengthPctText(row));
+  if (!values) return PCT_UNREADABLE;
+  if (values.length < 2 || values.length === row.sets) return null;
+  return `${values.length} pourcentages pour ${row.sets} série${row.sets > 1 ? 's' : ''} : mets un % par série, ou un seul pour toutes.`;
+}
+
 /** Erreur à afficher sous le sélecteur ; tant qu'elle existe, l'enregistrement est bloqué. */
-export function strengthRowError(row: StrengthEntry): string | null {
+export function strengthRowError(row: StrengthRow): string | null {
   // Un seul mouvement nommé : la ligne ne s'écrirait pas, le complexe serait perdu en silence.
   if (row.complex) return complexMovesForWrite(row.complex).length === 1 ? COMPLEX_TWO_MOVES : null;
-  return row.pctOfMax != null && row.name.trim() !== '' && !gymPrLabel(row.name) ? PCT_OF_MAX_ONLY_GYM : null;
+  return row.pctOfMax != null && row.name.trim() !== '' && !gymPrLabel(row.name) ? PCT_OF_MAX_ONLY_GYM : strengthPctError(row);
 }
 
 // ── Complexe (#454) ─────────────────────────────────────────────────────────
@@ -139,6 +182,8 @@ export function setComplexRef(rows: StrengthRow[], index: number, refName: strin
  * Change l'unité de la ligne `index`. Vers « % du max » : les reps et la charge
  * sont gardées de côté (ignorées à l'écriture). Retour vers kg ou %1RM : les
  * reps d'avant, sinon 5 (ligne relue d'un « % du max », reps inconnues).
+ * %1RM → kg avec autre chose qu'un seul % : la saisie est mise de côté et la
+ * charge vidée (55 % ne devient pas 55 kg) ; elle revient avec %1RM.
  */
 export function changeStrengthUnit(rows: StrengthRow[], index: number, choice: StrengthUnitChoice): StrengthRow[] {
   const row = rows[index];
@@ -146,11 +191,19 @@ export function changeStrengthUnit(rows: StrengthRow[], index: number, choice: S
   if (choice === 'pctOfMax') {
     return updateStrengthRow(rows, index, { pctOfMax: row.pctOfMax ?? DEFAULT_PCT_OF_MAX });
   }
-  return updateStrengthRow(rows, index, {
+  const next = updateStrengthRow(rows, index, {
     unit: choice,
     pctOfMax: undefined,
     reps: row.reps > 0 ? row.reps : EMPTY_STRENGTH_ENTRY.reps,
   });
+  if (choice === '%1RM') {
+    return row.pctAside === undefined ? next : updateStrengthRow(setStrengthPct(next, index, row.pctAside), index, { pctAside: undefined });
+  }
+  if (row.unit !== '%1RM' || row.complex) return next;
+  const text = strengthPctText(row);
+  return updateStrengthRow(next, index, parsePctText(text)?.length === 1
+    ? { pctText: undefined }
+    : { pctText: undefined, pctAside: text.trim() ? text : undefined, load: null, loads: undefined });
 }
 
 /** Lignes de la séance écrites dans `movements` : musculation, cardio, puis metcon (ordre inchangé). */
