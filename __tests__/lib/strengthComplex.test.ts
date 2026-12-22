@@ -9,12 +9,13 @@ import WodEditor from '@/components/wods/WodEditor';
 import FreeTextPreview from '@/components/wods/FreeTextPreview';
 import { parseMovementRow } from '@/lib/movements';
 import { freeTextPreview, freeTextWithout, readFreeText, strengthCandidate } from '@/lib/freeTextWod';
-import { parseStrengthLine, serializeStrength } from '@/lib/strengthBlock';
+import { WEIGHTLIFTING_PR_MOVEMENTS } from '@/lib/oneRepMax';
+import { LIGHTEST, parseStrengthLine, serializeStrength } from '@/lib/strengthBlock';
 import { EMPTY_WOD_FORM, editorContent, sharedWodColumns } from '@/lib/wodFields';
 import { offerWodPayload } from '@/lib/offerWod';
 import { colonnesSeance } from '@/lib/programContent';
 import {
-  COMPLEX_TWO_MOVES, StrengthRow, addComplexMove, changeStrengthUnit, complexRefName, composeMovements,
+  COMPLEX_TWO_MOVES, StrengthRow, addComplexMove, changeStrengthUnit, complexHelp, complexRefName, complexRefOptions, composeMovements,
   emptyComplexEntry, removeComplexMove, repsWord, serializeStrengthRow, setComplexRef, strengthRowError,
   strengthRowsFromLines, strengthUnitChoices, transformFreeTextLine, updateComplexMove, updateStrengthRow,
 } from '@/lib/wodEditorLines';
@@ -44,9 +45,9 @@ describe('carte Complexe : écriture au format exact', () => {
     expect(strengthRowError(e)).toBeNull();
   });
 
-  it('%1RM du dernier mouvement par défaut, repos 2:00 : la ligne du brief', () => {
+  it('mouvement choisi, repos 2:00 : la ligne du brief', () => {
     let rows = filled();
-    rows = changeStrengthUnit(rows, 0, '%1RM');
+    rows = setComplexRef(changeStrengthUnit(rows, 0, '%1RM'), 0, 'Power Clean');
     rows = updateStrengthRow(rows, 0, { load: 75, restSec: 120 });
     expect(complexRefName(rows[0])).toBe('Power Clean');
     expect(serializeStrengthRow(rows[0])).toBe(BRIEF);
@@ -60,12 +61,64 @@ describe('carte Complexe : écriture au format exact', () => {
     expect(serializeStrengthRow(rows[0])).toBe('Complexe — 1 Deadlift + 1 Hang Power Clean + 1 Power Clean — 5 × 1 @ 70 %1RM Deadlift');
   });
 
-  it('référence retirée du complexe : le dernier mouvement, à l’écran comme à l’écriture', () => {
-    let rows = setComplexRef(changeStrengthUnit(filled(), 0, '%1RM'), 0, 'Hang Power Clean');
-    rows = updateStrengthRow(rows, 0, { load: 70 });
-    rows = removeComplexMove(rows, 0, 1);
-    expect(complexRefName(rows[0])).toBe('Power Clean');
-    expect(serializeStrengthRow(rows[0])).toMatch(/@ 70 %1RM Power Clean$/);
+  it('nouveau complexe passé en %1RM : « le moins lourd », et une référence choisie survit à un passage en kg', () => {
+    let rows = updateStrengthRow(changeStrengthUnit(filled(), 0, '%1RM'), 0, { load: 70 });
+    expect(complexRefName(rows[0])).toBeNull();
+    expect(serializeStrengthRow(rows[0])).toMatch(/@ 70 %1RM le moins lourd$/);
+    rows = setComplexRef(rows, 0, 'Deadlift');
+    rows = changeStrengthUnit(changeStrengthUnit(rows, 0, 'kg'), 0, '%1RM');
+    expect(serializeStrengthRow(rows[0])).toMatch(/@ 70 %1RM Deadlift$/);
+    rows = setComplexRef(rows, 0, LIGHTEST);
+    expect(serializeStrengthRow(rows[0])).toMatch(/@ 70 %1RM le moins lourd$/);
+  });
+
+  it('référence retirée ou renommée : gardée si c’est un mouvement à 1RM, sinon « le moins lourd »', () => {
+    const pct = (rows: StrengthRow[], ref: string) =>
+      setComplexRef(updateStrengthRow(changeStrengthUnit(rows, 0, '%1RM'), 0, { load: 70 }), 0, ref);
+    const retire = removeComplexMove(pct(filled(), 'Hang Power Clean'), 0, 1);
+    expect(serializeStrengthRow(retire[0])).toMatch(/@ 70 %1RM Hang Power Clean$/);
+    const renomme = updateComplexMove(pct(filled(), 'Power Clean'), 0, 2, { name: 'Push Jerk' });
+    expect(serializeStrengthRow(renomme[0])).toMatch(/@ 70 %1RM Power Clean$/);
+
+    const inconnu = updateComplexMove(filled(), 0, 1, { name: 'Zercher Lunge' });
+    for (const rows of [
+      removeComplexMove(pct(inconnu, 'Zercher Lunge'), 0, 1),
+      updateComplexMove(pct(inconnu, 'Zercher Lunge'), 0, 1, { name: 'Front Squat' }),
+    ]) {
+      expect(complexRefName(rows[0])).toBeNull();
+      expect(serializeStrengthRow(rows[0])).toMatch(/@ 70 %1RM le moins lourd$/);
+    }
+    // Autre mouvement, reps ou casse changés : la référence ne bouge pas.
+    const autre = updateComplexMove(pct(inconnu, 'Zercher Lunge'), 0, 0, { reps: 3, name: 'Back Squat' });
+    expect(complexRefName(autre[0])).toBe('Zercher Lunge');
+  });
+
+  it('charge en kg : un mouvement renommé n’ajoute aucune référence', () => {
+    const rows = updateComplexMove(updateStrengthRow(filled(), 0, { load: 80 }), 0, 0, { name: 'Clean Pull' });
+    expect(rows[0].complex).toEqual({ movements: expect.any(Array), refName: null });
+  });
+
+  it('menu : mouvements du complexe sans doublon, puis les autres records dans l’ordre de l’onglet PR', () => {
+    let rows = updateComplexMove(filled(), 0, 1, { name: 'power clean' });
+    rows = addComplexMove(updateComplexMove(rows, 0, 0, { name: 'Back Squats' }), 0);
+    const { moves, others } = complexRefOptions(rows[0]);
+    expect(moves).toEqual(['Back Squats', 'power clean']);
+    expect(others).toEqual(WEIGHTLIFTING_PR_MOVEMENTS.filter(m => m !== 'Back Squat' && m !== 'Power Clean'));
+  });
+
+  it('menu : une référence hors des deux listes s’y ajoute, jamais un autre choix affiché', () => {
+    const [row] = strengthRowsFromLines(['Complexe — 1 Push Press + 1 Push Jerk — 4 × 1 @ 65 %1RM Tall Clean']);
+    expect(complexRefOptions(row).others[0]).toBe('Tall Clean');
+    const [known] = strengthRowsFromLines(['Complexe — 1 Push Press + 1 Push Jerk — 4 × 1 @ 65 %1RM Back Squat']);
+    expect(complexRefOptions(known).others.filter(m => m === 'Back Squat')).toHaveLength(1);
+  });
+
+  it('texte d’aide : selon le choix ; rien sur le 1RM pour une charge en kg', () => {
+    const base = 'Un complexe ne met jamais à jour un 1RM et ne compte pas de reps de badge.';
+    const rows = changeStrengthUnit(filled(), 0, '%1RM');
+    expect(complexHelp(filled()[0])).toBe(base);
+    expect(complexHelp(rows[0])).toBe(`${base} Chez l’athlète, la charge est calculée sur le plus petit de ses 1RM parmi les mouvements du complexe.`);
+    expect(complexHelp(setComplexRef(rows, 0, 'Clean & Jerk')[0])).toBe(`${base} Chez l’athlète, la charge est calculée sur son 1RM Clean & Jerk.`);
   });
 
   it('charge en kg : sans mouvement de référence ; charge libre, repos, tempo comme une ligne normale', () => {
@@ -134,6 +187,29 @@ describe('relecture à l’ouverture d’un WOD', () => {
   });
 });
 
+describe('WOD déjà enregistré, rouvert puis enregistré sans rien toucher', () => {
+  const cx = (r: string) => `Complexe — 1 Push Press + 1 Push Jerk — 4 × 1 @ 65 ${r}`;
+  it.each([
+    [cx('%1RM le moins lourd — repos 2:00'), null],
+    [cx('% 1RM Le Moins Lourd'), null],
+    [cx('%1RM Clean & Jerk'), 'Clean & Jerk'],
+    [cx('%1RM back-squats'), 'Back Squat'],
+    [cx('%1RM Push Press'), 'Push Press'],
+    [cx('%1RM'), 'Push Jerk'],                     // sans nom : le dernier, comme avant
+  ])('%s', (line, ref) => {
+    const c = editorContent(`${line}\n21 Thruster`, 'lines');
+    const rows = strengthRowsFromLines(c.movements);
+    expect(complexRefName(rows[0])).toBe(ref);
+    expect(serializeStrengthRow(rows[0])).toBe(line);
+    const menu = complexRefOptions(rows[0]);
+    if (ref) expect([...menu.moves, ...menu.others]).toContain(ref);
+  });
+
+  it('référence inconnue : toujours une ligne de texte, jamais une carte', () => {
+    expect(strengthRowsFromLines([cx('%1RM Wall Ball')])).toEqual([]);
+  });
+});
+
 describe('même écriture : WOD de box, offre Marketplace, séance de programme', () => {
   const form = { ...EMPTY_WOD_FORM, title: 'Force', scoreType: 'weight' as const };
   it.each([
@@ -175,10 +251,15 @@ describe('« Transformer en bloc Musculation » : formes connues', () => {
       .toBe('Complexe · 2 Power Clean + 1 Push Jerk · 3 × 1 @ 80 kg');
   });
 
-  it('référence absente = le dernier ; hors du complexe = refusée ; nommée avec une charge en kg = refusée', () => {
+  it('référence absente = le dernier ; inconnue = refusée ; nommée avec une charge en kg = refusée', () => {
     expect(strengthCandidate('5 x (1 deadlift + 1 power clean) @70%', CATALOG)?.entry.complex?.refName).toBe('Power Clean');
     expect(strengthCandidate('5 x (1 deadlift + 1 power clean) @70% deadlift', CATALOG)?.entry.complex?.refName).toBe('Deadlift');
-    expect(strengthCandidate('5 x (1 deadlift + 1 power clean) @70% back squat', CATALOG)).toBeNull();
+    expect(strengthCandidate('5 x (1 deadlift + 1 power clean) @70% bulgarian split squat', CATALOG)).toBeNull();
+    // Comme dans le bloc : un autre mouvement à 1RM, ou le moins lourd.
+    expect(serializeStrength(strengthCandidate('5 x (1 deadlift + 1 power clean) @70% back squats', CATALOG)!.entry))
+      .toMatch(/@ 70 %1RM Back Squat$/);
+    expect(serializeStrength(strengthCandidate('5 x (1 deadlift + 1 power clean) @70% Le moins lourd', CATALOG)!.entry))
+      .toMatch(/@ 70 %1RM le moins lourd$/);
     expect(strengthCandidate('5 x (1 deadlift + 1 power clean) @70 kg deadlift', CATALOG)).toBeNull();
   });
 
@@ -313,6 +394,20 @@ describe('éditeur : bloc Musculation (maquette 183:3)', () => {
     const html = render(mode, []);
     expect(html).toContain('data-testid="ajouter-complexe"');
     expect(text(html)).toContain('Ajouter une série Ajouter un complexe');
+  });
+
+  it.each(['whiteboard', 'programming', 'program'])('%s : menu de référence, dans l’ordre, sur le vrai choix', mode => {
+    const line = (r: string) => `Complexe — 1 Push Press + 1 Push Jerk + 1 Push Press — 4 × 1 @ 65 %1RM ${r}`.trim();
+    const menu = (r: string) => render(mode, [line(r)])
+      .match(/<select[^>]*aria-label="Mouvement de référence du %1RM"[^>]*>(.*?)<\/select>/)![1].replace(/&amp;/g, '&');
+    const selected = (r: string) => menu(r).match(/<option value="([^"]+)"[^>]* selected="">/)?.[1];
+    expect(menu('').match(/(?:<optgroup label|value)="[^"]+"/g)!.map(x => x.match(/"(.+)"/)![1])).toEqual([
+      LIGHTEST, 'Mouvements du complexe', 'Push Press', 'Push Jerk',
+      'Autres records', ...WEIGHTLIFTING_PR_MOVEMENTS.filter(m => m !== 'Push Press' && m !== 'Push Jerk'),
+    ]);
+    expect(menu('')).toContain('>Le moins lourd (par athlète)</option>');
+    expect([LIGHTEST, 'Push Press', 'Clean & Jerk', 'Tall Clean', ''].map(selected))
+      .toEqual([LIGHTEST, 'Push Press', 'Clean & Jerk', 'Tall Clean', 'Push Press']);
   });
 
   it('carte Complexe relue : mouvements, « rep », référence, ligne écrite, rappel 1RM', () => {

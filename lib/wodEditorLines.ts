@@ -1,8 +1,9 @@
 import {
-  COMPLEX_NAME, EMPTY_STRENGTH_ENTRY, StrengthEntry, StrengthLoadUnit, complexMovesForWrite, parseStrengthLine,
-  serializeStrength, splitStrengthLines,
+  COMPLEX_NAME, EMPTY_STRENGTH_ENTRY, LIGHTEST, StrengthComplex, StrengthEntry, StrengthLoadUnit, complexMovesForWrite,
+  complexRef, parseStrengthLine, serializeStrength, splitStrengthLines,
 } from '@/lib/strengthBlock';
-import { gymPrLabel } from '@/lib/gymMovements';
+import { gymPrLabel, movementMatchKey } from '@/lib/gymMovements';
+import { WEIGHTLIFTING_PR_MOVEMENTS } from '@/lib/oneRepMax';
 import { CardioEntry, parseCardioLine, serializeCardio, splitCardioLines } from '@/lib/cardioBlock';
 import { MovementRow, movementRowsFromLines, serializeMovementRows } from '@/lib/wodMovementRows';
 import { StrengthCandidate, freeTextWithout } from '@/lib/freeTextWod';
@@ -140,23 +141,49 @@ export function emptyComplexEntry(): StrengthEntry {
 /** « rep » au singulier, « reps » au-delà. */
 export const repsWord = (n: number) => (n > 1 ? 'reps' : 'rep');
 
-/**
- * Mouvement de référence affiché et écrit : celui choisi s'il est encore dans
- * le complexe, sinon le dernier mouvement nommé (même règle que l'écriture).
- */
+/** Mouvement de référence affiché et écrit ; `null` : « le moins lourd ». */
 export function complexRefName(row: StrengthEntry): string | null {
-  if (!row.complex) return null;
-  const moves = complexMovesForWrite(row.complex);
-  if (!moves.length) return null;
-  const want = (row.complex.refName ?? '').trim().toLowerCase();
-  return (moves.find(m => m.name.toLowerCase() === want) ?? moves[moves.length - 1]).name;
+  const c = row.complex;
+  return c?.refName && !c.lightest ? complexRef(complexMovesForWrite(c), c.refName) : null;
+}
+
+/**
+ * Menu de référence, après « Le moins lourd » : les mouvements du complexe sans
+ * doublon, puis les records de l'onglet PR qui n'y sont pas. Une référence hors
+ * de ces deux listes (« Tall Clean ») s'ajoute : le menu montre toujours le vrai choix.
+ */
+export function complexRefOptions(row: StrengthEntry): { moves: string[]; others: string[] } {
+  const names = row.complex ? complexMovesForWrite(row.complex).map(m => m.name) : [];
+  const moves = names.filter((n, k) => names.findIndex(x => x.toLowerCase() === n.toLowerCase()) === k);
+  const keys = new Set(names.map(movementMatchKey));
+  const others: string[] = WEIGHTLIFTING_PR_MOVEMENTS.filter(m => !keys.has(movementMatchKey(m)));
+  const ref = complexRefName(row);
+  return { moves, others: ref && !moves.includes(ref) && !others.includes(ref) ? [ref, ...others] : others };
+}
+
+/** Texte d'aide de la carte : sur quel 1RM se calcule la charge, selon la référence choisie. */
+export function complexHelp(row: StrengthEntry): string {
+  const base = 'Un complexe ne met jamais à jour un 1RM et ne compte pas de reps de badge.';
+  if (row.unit !== '%1RM') return base;
+  const ref = complexRefName(row);
+  return `${base} Chez l’athlète, la charge est calculée sur ${ref ? `son 1RM ${ref}` : 'le plus petit de ses 1RM parmi les mouvements du complexe'}.`;
+}
+
+/**
+ * Mouvements changés : la référence choisie reste si elle est encore dans le
+ * complexe ou si c'est un mouvement à 1RM connu, sinon « le moins lourd ».
+ * Jamais un autre mouvement choisi en silence.
+ */
+function withMovements(c: StrengthComplex, movements: StrengthComplex['movements']): StrengthComplex {
+  const next = { ...c, movements };
+  return c.refName && !complexRef(complexMovesForWrite(next), c.refName) ? { movements, refName: null, lightest: true } : next;
 }
 
 /** Modifie le mouvement `j` du complexe de la ligne `index`. */
 export function updateComplexMove(rows: StrengthRow[], index: number, j: number, patch: Partial<{ reps: number; name: string }>): StrengthRow[] {
   const c = rows[index]?.complex;
   if (!c) return rows;
-  return updateStrengthRow(rows, index, { complex: { ...c, movements: c.movements.map((m, k) => (k === j ? { ...m, ...patch } : m)) } });
+  return updateStrengthRow(rows, index, { complex: withMovements(c, c.movements.map((m, k) => (k === j ? { ...m, ...patch } : m))) });
 }
 
 export function addComplexMove(rows: StrengthRow[], index: number): StrengthRow[] {
@@ -169,13 +196,16 @@ export function addComplexMove(rows: StrengthRow[], index: number): StrengthRow[
 export function removeComplexMove(rows: StrengthRow[], index: number, j: number): StrengthRow[] {
   const c = rows[index]?.complex;
   if (!c || c.movements.length <= 2) return rows;
-  return updateStrengthRow(rows, index, { complex: { ...c, movements: c.movements.filter((_, k) => k !== j) } });
+  return updateStrengthRow(rows, index, { complex: withMovements(c, c.movements.filter((_, k) => k !== j)) });
 }
 
-export function setComplexRef(rows: StrengthRow[], index: number, refName: string): StrengthRow[] {
+/** Référence choisie dans le menu : `LIGHTEST` ou un nom de mouvement. */
+export function setComplexRef(rows: StrengthRow[], index: number, ref: string): StrengthRow[] {
   const c = rows[index]?.complex;
   if (!c) return rows;
-  return updateStrengthRow(rows, index, { complex: { ...c, refName } });
+  return updateStrengthRow(rows, index, {
+    complex: { movements: c.movements, ...(ref === LIGHTEST ? { refName: null, lightest: true as const } : { refName: ref }) },
+  });
 }
 
 /**
@@ -184,6 +214,7 @@ export function setComplexRef(rows: StrengthRow[], index: number, refName: strin
  * reps d'avant, sinon 5 (ligne relue d'un « % du max », reps inconnues).
  * %1RM → kg avec autre chose qu'un seul % : la saisie est mise de côté et la
  * charge vidée (55 % ne devient pas 55 kg) ; elle revient avec %1RM.
+ * Complexe passé en %1RM sans référence déjà choisie : « le moins lourd ».
  */
 export function changeStrengthUnit(rows: StrengthRow[], index: number, choice: StrengthUnitChoice): StrengthRow[] {
   const row = rows[index];
@@ -195,6 +226,7 @@ export function changeStrengthUnit(rows: StrengthRow[], index: number, choice: S
     unit: choice,
     pctOfMax: undefined,
     reps: row.reps > 0 ? row.reps : EMPTY_STRENGTH_ENTRY.reps,
+    ...(choice === '%1RM' && row.complex && !row.complex.refName ? { complex: { ...row.complex, lightest: true as const } } : {}),
   });
   if (choice === '%1RM') {
     return row.pctAside === undefined ? next : updateStrengthRow(setStrengthPct(next, index, row.pctAside), index, { pctAside: undefined });

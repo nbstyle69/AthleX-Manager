@@ -21,6 +21,7 @@ import {
 } from '@/lib/cardioBlock';
 import {
   EMPTY_STRENGTH_ENTRY,
+  LIGHTEST,
   StrengthEntry,
   isStrengthLine,
 } from '@/lib/strengthBlock';
@@ -40,7 +41,9 @@ import {
   cardioRowsFromLines,
   PCT_HELP,
   changeStrengthUnit,
+  complexHelp,
   complexRefName,
+  complexRefOptions,
   emptyComplexEntry,
   removeComplexMove,
   repsWord,
@@ -590,8 +593,7 @@ export default function WodEditor({
                 if (e.complex) {
                   const c = e.complex;
                   const err = strengthRowError(e);
-                  const named = c.movements.filter(m => m.name.trim());
-                  const ref = complexRefName(e);
+                  const refs = complexRefOptions(e);
                   return (
                     <div key={i} data-testid="carte-complexe" className="bg-ax-surface-secondary border border-ax-border rounded-ax-control p-3 space-y-2">
                       <div className="flex items-center justify-between gap-2">
@@ -647,12 +649,15 @@ export default function WodEditor({
                           <option value="%1RM" className="text-ax-text bg-ax-surface">%1RM de…</option>
                         </select>
                         {e.unit === '%1RM' && (
-                          <select className={`${inp} flex-1 min-w-[10rem] !px-2`} value={ref ?? ''}
+                          <select className={`${inp} flex-1 min-w-[10rem] !px-2`} value={complexRefName(e) ?? LIGHTEST}
                             onChange={ev => setStrength(setComplexRef(strengthRows, i, ev.target.value))}
-                            disabled={!named.length}
                             aria-label="Mouvement de référence du %1RM">
-                            {!named.length && <option value="">Nomme les mouvements</option>}
-                            {named.map((m, k) => <option key={k} value={m.name.trim()} className="text-ax-text bg-ax-surface">{m.name.trim()}</option>)}
+                            <option value={LIGHTEST} className="text-ax-text bg-ax-surface">Le moins lourd (par athlète)</option>
+                            {([['Mouvements du complexe', refs.moves], ['Autres records', refs.others]] as const).map(([label, names]) => names.length > 0 && (
+                              <optgroup key={label} label={label} className="text-ax-text-muted bg-ax-surface">
+                                {names.map(n => <option key={n} value={n} className="text-ax-text bg-ax-surface">{n}</option>)}
+                              </optgroup>
+                            ))}
                           </select>
                         )}
                       </div>
@@ -675,9 +680,7 @@ export default function WodEditor({
                       </div>
                       {err && <p className="text-[11px] text-ax-danger">{err}</p>}
                       <p className="text-[11px] text-ax-text-muted break-words">{serializeStrengthRow(e) || 'Nomme au moins deux mouvements pour enregistrer ce complexe.'}</p>
-                      <p className="text-[11px] text-ax-text-muted">
-                        Un complexe ne met jamais à jour un 1RM et ne compte pas de reps de badge. Chez l’athlète, la charge est calculée sur son 1RM du mouvement de référence.
-                      </p>
+                      <p className="text-[11px] text-ax-text-muted">{complexHelp(e)}</p>
                     </div>
                   );
                 }

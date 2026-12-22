@@ -17,6 +17,7 @@
  */
 
 import { gymPrLabel } from '@/lib/gymMovements';
+import { oneRepMaxMovement } from '@/lib/oneRepMax';
 
 export type StrengthLoadUnit = 'kg' | '%1RM';
 
@@ -51,19 +52,27 @@ export interface StrengthEntry {
    * Complexe (#454) : « Complexe — 1 Deadlift + 1 Power Clean — 5 × 1 @ 75 %1RM
    * Power Clean ». `name` vaut « Complexe », `sets` × `reps` sont les séries ×
    * répétitions du complexe entier. Un complexe n'a jamais de 1RM propre : un
-   * %1RM se calcule sur celui de `refName` (un des mouvements), côté app.
+   * %1RM se calcule sur celui de `refName`, ou sur `lightest`, côté app.
    */
   complex?: StrengthComplex;
 }
 
 export interface StrengthComplex {
   movements: { reps: number; name: string }[];
-  /** Mouvement de référence d'une charge en %1RM ; `null` pour une charge en kg ou libre. */
+  /**
+   * Mouvement de référence d'une charge en %1RM : un des mouvements, ou un autre
+   * mouvement à 1RM (« Clean & Jerk ») ; `null` pour une charge en kg, libre ou `lightest`.
+   */
   refName: string | null;
+  /** « @ 70 %1RM le moins lourd » : le plus petit 1RM parmi les mouvements, propre à chaque athlète. */
+  lightest?: true;
 }
 
 /** Nom d'un complexe dans le texte du WOD (relu par le parseur, jamais traduit). */
 export const COMPLEX_NAME = 'Complexe';
+
+/** Référence « le plus petit 1RM du complexe », écrite à la place d'un nom de mouvement. */
+export const LIGHTEST = 'le moins lourd';
 
 export const EMPTY_STRENGTH_ENTRY: StrengthEntry = {
   name: '', sets: 5, reps: 5, load: null, unit: 'kg', restSec: null, tempo: null, loadNote: null,
@@ -111,6 +120,12 @@ export function complexMovesForWrite(c: StrengthComplex): { reps: number; name: 
     .filter(m => m.name);
 }
 
+/** Référence nommée : un mouvement du complexe d'abord, sinon un mouvement à 1RM connu, sinon `null`. */
+export function complexRef(moves: StrengthComplex['movements'], name: string): string | null {
+  const wanted = name.trim().toLowerCase();
+  return moves.find(m => m.name.toLowerCase() === wanted)?.name ?? oneRepMaxMovement(wanted);
+}
+
 function serializeComplex(e: StrengthEntry, c: StrengthComplex): string {
   const moves = complexMovesForWrite(c);
   if (moves.length < 2) return '';
@@ -119,8 +134,8 @@ function serializeComplex(e: StrengthEntry, c: StrengthComplex): string {
   if (e.load != null && e.load > 0) {
     if (e.unit === 'kg') out += ` @ ${e.load} kg`;
     else {
-      const ref = moves.find(m => m.name.toLowerCase() === (c.refName ?? '').trim().toLowerCase()) ?? moves[moves.length - 1];
-      out += ` @ ${e.load} %1RM ${ref.name}`;
+      const ref = c.lightest ? LIGHTEST : complexRef(moves, c.refName ?? '') ?? moves[moves.length - 1].name;
+      out += ` @ ${e.load} %1RM ${ref}`;
     }
   }
   return out + serializeTails(e);
@@ -161,8 +176,9 @@ function parseTails(tails: string[]): { restSec: number | null; tempo: string | 
 /**
  * « Complexe — 1 Deadlift + 1 Power Clean — 5 × 1 @ 75 %1RM Power Clean ».
  * Deux mouvements au moins, chacun avec ses reps ; charge en kg, en %1RM d'un
- * des mouvements (sans mouvement nommé : le dernier), ou aucune. Toute autre
- * forme : `null`. Miroir exact de `parseComplexLine` côté app (#621).
+ * des mouvements (sans mouvement nommé : le dernier), d'un autre mouvement à
+ * 1RM ou du « moins lourd », ou aucune. Toute autre forme : `null`. Miroir
+ * exact de `parseComplexLine` côté app (nbstyle69/athlex-app#753).
  */
 function parseComplexLine(parts: string[]): StrengthEntry | null {
   if (parts.length < 3 || !/^complexe$/i.test(parts[0].trim())) return null;
@@ -181,11 +197,11 @@ function parseComplexLine(parts: string[]): StrengthEntry | null {
   const load = sc[3] != null ? parseFloat(sc[3].replace(',', '.')) : null;
   const unit: StrengthLoadUnit = load != null && sc[4] == null ? '%1RM' : 'kg';
   let refName: string | null = null;
-  if (unit === '%1RM') {
-    const wanted = (sc[5] ?? '').trim().toLowerCase();
-    const ref = wanted ? movements.find(m => m.name.toLowerCase() === wanted) : movements[movements.length - 1];
-    if (!ref) return null;                     // référence hors du complexe
-    refName = ref.name;
+  const wanted = (sc[5] ?? '').trim();
+  const lightest = wanted.toLowerCase() === LIGHTEST;
+  if (unit === '%1RM' && !lightest) {
+    refName = wanted ? complexRef(movements, wanted) : movements[movements.length - 1].name;
+    if (!refName) return null;                 // référence inconnue
   }
   const { restSec, tempo, loadNote } = parseTails(parts.slice(3));
   return {
@@ -197,7 +213,7 @@ function parseComplexLine(parts: string[]): StrengthEntry | null {
     restSec,
     tempo,
     ...(loadNote ? { loadNote } : {}),
-    complex: { movements, refName },
+    complex: { movements, refName, ...(lightest ? { lightest } : {}) },
   };
 }
 
