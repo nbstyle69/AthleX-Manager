@@ -1054,6 +1054,8 @@ function OfferEditor({ offer, publisherBoxId, onClose, onSaved }: {
   const [wodError, setWodError] = useState<string | null>(null);
   const [importModal, setImportModal] = useState(false);
   const [importDone, setImportDone] = useState<number | null>(null);
+  // Durée en base, pas celle en cours de saisie : c'est elle qui borne un import PDF.
+  const [savedWeeks, setSavedWeeks] = useState(offer?.weeks_count ?? 1);
 
   const loadWods = useCallback(async (id: string) => {
     const { data } = await supabase.from('box_programming_wods').select('*').eq('programming_id', id).order('sort_order');
@@ -1090,12 +1092,14 @@ function OfferEditor({ offer, publisherBoxId, onClose, onSaved }: {
         .update({ ...payload, publisher_box_id: undefined }).eq('id', offerId);
       setSaving(false);
       if (err) { setError(err.message); return; }
+      setSavedWeeks(payload.weeks_count);
     } else {
       const { data: { user } } = await supabase.auth.getUser();
       const { data, error: err } = await supabase.from('box_programming')
         .insert({ ...payload, created_by: user?.id ?? null }).select('id').single();
       setSaving(false);
       if (err) { setError(err.message); return; }
+      setSavedWeeks(payload.weeks_count);
       setOfferId((data as { id: string }).id);
     }
   }
@@ -1256,7 +1260,7 @@ function OfferEditor({ offer, publisherBoxId, onClose, onSaved }: {
             </div>
             <p className="text-[11px] text-ax-text-muted mb-3">Tu peux aussi remplir cette offre depuis le Whiteboard : « Copier vers une offre » pour une semaine entière, ou la case « Mes offres Marketplace » dans le formulaire d&apos;un WOD (la copie suit ensuite tes modifications).</p>
             <div className="space-y-2 mb-3">
-              {weekWods.length === 0 && <p className="text-xs text-ax-text-muted">Aucun WOD pour la semaine {week}. Ajoutez-en un jour ci-dessous.</p>}
+              {weekWods.length === 0 && <p className="text-xs text-ax-text-muted">Aucun WOD pour la semaine {week}. Choisis un jour ci-dessous pour en ajouter un.</p>}
               {weekWods.map((w) => (
                 <button key={w.id} onClick={() => openEditWod(w)}
                   className="w-full text-left rounded-ax-control bg-ax-surface border border-ax-border p-3 hover:border-ax-input-border transition-colors">
@@ -1341,8 +1345,11 @@ function OfferEditor({ offer, publisherBoxId, onClose, onSaved }: {
         <div onClick={(e) => e.stopPropagation()}>
           <ProgWodImportModal
             programmingId={offerId}
-            boxId={publisherBoxId}
+            programmingTitle={form.title}
+            boxId={offer?.publisher_box_id ?? publisherBoxId}
             weeksCount={weeksCount}
+            savedWeeksCount={savedWeeks}
+            defaultWeek={Math.min(week, savedWeeks)}
             sortOffset={wods.length}
             onClose={() => setImportModal(false)}
             onImported={(count) => {

@@ -222,26 +222,6 @@ export function parseWodImportFile(
   return { rows, errors };
 }
 
-/**
- * L'analyse PDF par IA (`parse-wod-pdf`) rend des WOD **datés** depuis une date
- * de départ : on ne touche pas au parseur, on convertit sa sortie en
- * semaine × jour. La semaine est l'écart en semaines depuis le lundi de la date
- * de départ, le jour est le jour ISO (lundi = 1).
- */
-export function dateToWeekDay(iso: string, startISO: string): { week: number; day: number } {
-  const d = new Date(`${iso}T00:00:00`);
-  const start = new Date(`${startISO}T00:00:00`);
-  const startDow = start.getDay();
-  const startMonday = new Date(start);
-  startMonday.setDate(start.getDate() - (startDow === 0 ? 6 : startDow - 1));
-  const diffDays = Math.floor((d.getTime() - startMonday.getTime()) / 86_400_000);
-  const dow = d.getDay();
-  return {
-    week: Math.max(1, Math.floor(diffDays / 7) + 1),
-    day: dow === 0 ? 7 : dow,
-  };
-}
-
 /** Déclenche le téléchargement du template CSV du mode demandé. */
 export function downloadWodCsvTemplate(mode: WodImportMode): void {
   const blob = new Blob([wodCsvTemplate(mode)], { type: 'text/csv;charset=utf-8;' });

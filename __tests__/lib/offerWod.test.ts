@@ -124,9 +124,11 @@ describe('MarketplaceWorkspace et imports', () => {
     expect(ws).not.toMatch(/loadScoreLock/);
   });
 
-  it('import PDF / CSV / JSON : inchangé, sans type (décision E7)', () => {
+  it('import CSV / JSON : inchangé, sans type (décision E7) ; le PDF ouvre la fenêtre partagée', () => {
     const imp = src('components/wods/ProgWodImportModal.tsx');
     expect(imp).toContain("from('box_programming_wods').insert(payloads)");
     expect(imp).not.toMatch(/score_type|text_mode|scoreType|textMode/);
+    expect(imp).toContain("sort_order: sortOffset + i");
+    expect(imp).toMatch(/if \(pdf\) \{\s+return \(\s+<PdfImportModal/);
   });
 });

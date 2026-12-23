@@ -1,5 +1,5 @@
 import {
-  dateToWeekDay, parseWodImportFile, wodCsvTemplate, wodCsvTemplateFileName,
+  parseWodImportFile, wodCsvTemplate, wodCsvTemplateFileName,
 } from '@/lib/wodImport';
 import { parseCap } from '@/lib/wodFields';
 
@@ -112,25 +112,5 @@ describe('JSON', () => {
     const { rows, errors } = parseWodImportFile('{oops', 'p.json', 'programming');
     expect(rows).toHaveLength(0);
     expect(errors).toEqual(['Fichier JSON invalide']);
-  });
-});
-
-describe('dateToWeekDay', () => {
-  it('convertit la sortie datée du PDF en semaine × jour ISO', () => {
-    // 2026-03-09 est un lundi.
-    expect(dateToWeekDay('2026-03-09', '2026-03-09')).toEqual({ week: 1, day: 1 });
-    expect(dateToWeekDay('2026-03-15', '2026-03-09')).toEqual({ week: 1, day: 7 });
-    expect(dateToWeekDay('2026-03-16', '2026-03-09')).toEqual({ week: 2, day: 1 });
-    expect(dateToWeekDay('2026-03-27', '2026-03-09')).toEqual({ week: 3, day: 5 });
-  });
-
-  it('ramène la date de départ à son lundi', () => {
-    // Départ un mercredi : le lundi de la même semaine reste la semaine 1.
-    expect(dateToWeekDay('2026-03-09', '2026-03-11')).toEqual({ week: 1, day: 1 });
-    expect(dateToWeekDay('2026-03-16', '2026-03-11')).toEqual({ week: 2, day: 1 });
-  });
-
-  it('ne descend jamais sous la semaine 1', () => {
-    expect(dateToWeekDay('2026-02-20', '2026-03-09').week).toBe(1);
   });
 });
