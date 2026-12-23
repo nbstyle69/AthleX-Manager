@@ -23,12 +23,12 @@ Everything happens in **Membres** (Communauté → Membres), one row per member,
 
 1. Click **Bannir** at the end of the row. The « Bannir … ? » window shows their email and warns: a running subscription (Stripe or counter) is stopped today, without refund, with an email to the member; their upcoming bookings are cancelled. Confirm with **Bannir le membre**. <Screenshot src="/tutorials/gerer-un-membre/2.png" alt="Bannir Thomas Laurent ? window with the red Bannir le membre button" />
 2. The member turns **Banni** in the **Statut** column, their name is struck through and their **Rôle** button is greyed out.
-3. **Débannir** reactivates the member at once, with no confirmation window. They come back without a plan (the **Contrat** column shows **Illimité**) and their old subscription is not restarted: they will have to take a new one.
+3. **Débannir** reactivates the member at once, with no confirmation window. They come back without a plan (the **Contrat** column shows **Illimité**) and their old subscription is not restarted: they will have to take a new one before they can book.
 
 ## Profile, plan and groups
 
-1. **Fiche** opens a read-only side panel: **Niveau** (level), **ELO**, **Genre** (gender), **Records 1RM** and **Séries réalisées** (logged sets). <Screenshot src="/tutorials/gerer-un-membre/3.png" alt="Athlete profile with 1RM records and logged sets" />
-2. The **Contrat** column shows their plan, or **Illimité** (unlimited). Click it to pick another one: the member also joins the groups the plan includes (**Cours inclus** menu of the **Contrats** panel).
+1. **Fiche** opens a read-only side panel: **Niveau** (level), **ELO**, **Genre** (gender), **Records 1RM**, **Records de gymnastique** (gymnastics records, in reps) and **Séries réalisées** (logged sets). For an active member, **Envoyer une notification** opens the **Notifications** page with them already chosen. <Screenshot src="/tutorials/gerer-un-membre/3.png" alt="Athlete profile with 1RM records and logged sets" />
+2. The **Contrat** column shows their plan, or **Illimité** (unlimited). Click it to pick another one: the member also joins the groups the plan includes (**Cours inclus** menu of the **Contrats** panel). A paid plan set here does not open bookings by itself: **Encaissement reçu** (payment received) appears under their username, click it once they have paid you.
 3. The row's **Groupes** menu ticks or unticks their groups, one click each.
 
 ## Edit or delete a group
@@ -39,6 +39,7 @@ Everything happens in **Membres** (Communauté → Membres), one row per member,
 
 ## Common mistakes
 
+- **Coach or Owner is greyed out in the Rôle menu.** Your plan allows no more: 1 coach with **Coach**, 3 with **Coach+** (owner included), co-owner with **Box** only → **Réglages**, **Changer de plan**.
 - **The Rôle button is greyed out.** The member is banned → click **Débannir** first. If they are co-owner and you are co-owner yourself, only the main owner can change their role.
 - **« Seul le gérant principal de la box peut nommer ou retirer un co-gérant. »** (only the main owner can appoint or remove a co-owner) The database refused the change → ask the main owner.
 - **« Réactivation impossible ».** A Stripe subscription is still running for this member → stop it in **Abonnés**, then unban.

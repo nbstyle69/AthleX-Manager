@@ -1,10 +1,10 @@
 ---
 slug: abonnes-et-facturation
 title: Abonnés et facturation
-summary: Lire la page Abonnés, suivre les factures Stripe et les encaissements comptoir, traiter les impayés, les gels et les demandes de résiliation.
+summary: Lire la page Abonnés, suivre les factures Stripe, encaisser au comptoir avec une durée, traiter les impayés, les gels et les demandes.
 role: owner
 pages: [subscribers, settings]
-tags: [abonnés, facturation, stripe, impayé, comptoir, résiliation, commission]
+tags: [abonnés, facturation, stripe, impayé, comptoir, encaissement, fin d'accès, à encaisser, résiliation, commission]
 order: 77
 ---
 
@@ -15,13 +15,20 @@ order: 77
 ## Étapes
 
 1. Filtre ce que tu regardes : **Tout**, **Salle** (abonnements d'accès à la salle) ou **Programmes** (programmes de coaching vendus aux athlètes). Le champ de recherche accepte un membre ou une formule. <Screenshot src="/tutorials/abonnes-et-facturation/1.png" alt="Page Abonnés : compteurs, filtres, tableau" />
-2. Lis le tableau : **Membre**, **Type**, **Formule / Programme**, **Inscrit le**, **Montant**, **Statut**, **Prochaine échéance**. Le statut vaut **Actif**, **Impayé**, **Annulé** ou **Remboursé**, et des mentions s'ajoutent selon les cas : **En pause** (avec « reprise le … »), **Résiliation prévue** (avec « fin d'abonnement »), ou « engagé jusqu'au … ». En fin de ligne, **Arrêter l’abonnement** arrête un abonnement de salle ; une fois l'arrêt programmé, la ligne affiche **Fin programmée le …**.
+2. Lis le tableau : **Membre**, **Type**, **Formule / Programme**, **Inscrit le**, **Montant**, **Statut**, **Prochaine échéance**. Le statut vaut **Actif**, **Impayé**, **À encaisser** (premier paiement au comptoir attendu), **Paiement en attente** (paiement en ligne pas encore fait), **Accès terminé** (période au comptoir finie), **Annulé** ou **Remboursé**, et des mentions s'ajoutent selon les cas : **En pause** (avec « reprise le … »), **Résiliation prévue** (avec « fin d'abonnement »), ou « engagé jusqu'au … ». En fin de ligne, **Arrêter l’abonnement** arrête un abonnement de salle ; une fois l'arrêt programmé, la ligne affiche **Fin programmée le …**.
 3. Ouvre le détail d'une ligne avec **Factures** (paiements Stripe) ou **Encaissements** : la première liste l'**Historique de facturation (montants réellement prélevés)**, la seconde le journal des **Encaissements au comptoir (journal, non modifiable)**, où **Comptoir · 1re échéance** marque le paiement encaissé à l'invitation.
-4. Membre qui paie de la main à la main : clique **Encaissement reçu**, puis **Enregistrer le paiement**. Le montant n'est pas à saisir, il est lu sur la formule du membre ; l'écriture est **définitive** (un journal en ajout seul, jamais modifié) et l'adhésion repasse en « actif ». <Screenshot src="/tutorials/abonnes-et-facturation/2.png" alt="Confirmation « Enregistrer un paiement au comptoir ? »" />
+4. Membre qui paie de la main à la main : clique **Encaissement reçu** et choisis la **Durée** (**1 mois**, **3 mois** ou **12 mois**). Relis le **Montant encaissé** (prix de la formule × durée), la **Nouvelle période** et **Accès jusqu’au**, puis clique **Enregistrer l’encaissement**. Le montant ne se saisit pas, et l'écriture est **définitive** (un journal en ajout seul, jamais modifié). Si un accès est en cours, la nouvelle période commence le lendemain de sa fin : aucun jour n'est perdu. <Screenshot src="/tutorials/abonnes-et-facturation/2.png" alt="Fenêtre Encaissement reçu : durée, montant encaissé, nouvelle période et date de fin d'accès" />
 5. Blessure, absence, congé : **Geler** suspend l'abonnement Stripe, **Reprendre** le relance. L'athlète voit la pause sur son espace mais ne peut pas la déclencher lui-même.
 6. Traite les **Demandes de résiliation** en haut de page : le motif, le message, le **Justificatif** à ouvrir, puis **Approuver** ou **Refuser** (avec un motif de refus optionnel). Ces demandes viennent des athlètes encore engagés.
 7. Traite les **Demandes de changement de formule**, juste en dessous : elles viennent des membres qui paient au comptoir. **Accepter** applique la nouvelle formule tout de suite et le membre règle la différence au comptoir ; **Refuser** la laisse inchangée. Le membre est prévenu dans les deux cas. Un membre qui paie en ligne change seul, depuis son compte : la bascule est programmée à sa prochaine échéance, sans prorata, et sa ligne affiche la nouvelle formule et sa date (« → … le … »).
 8. Un abonnement terminé descend dans **Anciens membres**, avec son statut (**Annulé**, **Remboursé**) et sa fin d'abonnement.
+
+## Suivre les accès au comptoir
+
+1. Le bloc **À encaisser**, en haut de page, réunit les membres dont le premier paiement manque : ceux qui ont rejoint la box par une invitation **Encaissement box** non réglée, et ceux à qui tu as attribué une formule payante depuis **Membres** (« Formule attribuée, aucun paiement enregistré »). Ils ne peuvent pas réserver tant que tu n'as pas cliqué **Encaissement reçu**.
+2. Le bloc **Fin d’accès proche** liste les accès qui se terminent dans 14 jours au plus, ou qui sont finis depuis moins de 30 jours. Le membre est prévenu 7 jours avant, la veille et le jour de la fin : « Tu n’as rien à relancer. » <Screenshot src="/tutorials/abonnes-et-facturation/3.png" alt="Blocs Fin d’accès proche et À encaisser de la page Abonnés, avec le bouton Encaissement reçu" />
+3. Une fois la date passée, la ligne affiche **Accès terminé** et le membre ne peut plus réserver. Un nouvel encaissement, ou un abonnement en ligne, rouvre son accès.
+4. « Renouvellement au comptoir désactivé » à la place du bouton : ta box vend en ligne et le réglage **Autoriser le renouvellement au comptoir** est coupé dans **Réglages**. Le membre passe au paiement en ligne depuis son compte, et rien n'est prélevé avant la fin de l'accès déjà payé.
 
 <Callout>
 **Sur les abonnements d'accès à la salle, AthleX ne prend aucune commission : tu encaisses 100 % du montant.** Les frais Stripe restent dus, et les programmes vendus sur la Marketplace suivent leur propre règle de commission.
@@ -30,7 +37,8 @@ order: 77
 ## Erreurs fréquentes
 
 - **Un membre passe en « Impayé ».** Son prélèvement a échoué : il apparaît aussi dans le panneau **Impayés** de la page. Le délai de grâce avant suspension de son accès se règle dans **Réglages**, dans « Impayé : délai avant suspension (jours) », `0` suspendant immédiatement.
-- **Le bouton « Encaissement reçu » n'apparaît pas.** Il ne concerne que les membres sans abonnement Stripe (encaissement box) et non résiliés.
+- **Le bouton « Encaissement reçu » n'apparaît pas.** Il ne concerne que les membres sans abonnement Stripe et non résiliés. S'il est remplacé par « Renouvellement au comptoir désactivé », voir **Réglages**.
+- **« Ce membre a un paiement en ligne en attente… »** Il a été invité en **Paiement Stripe** et n'a pas encore payé : rien à encaisser au comptoir tant que ce paiement n'est pas réglé ou annulé.
 - **« Geler » est absent sur une ligne.** Le gel agit sur un abonnement Stripe : un membre réglé au comptoir n'en a pas.
 - **Un remboursement n'apparaît pas.** Il se fait depuis ton tableau de bord Stripe ; la ligne passe ensuite en **Remboursé** ici.
 - **Le revenu mensuel ne colle pas à ta caisse.** Le compteur **Revenu mensuel (salle)** ne compte que les abonnements d'accès à la salle : les programmes et les encaissements ponctuels sont ailleurs (voir « Lire tes statistiques »).

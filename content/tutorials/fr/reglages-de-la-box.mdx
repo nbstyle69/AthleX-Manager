@@ -1,16 +1,16 @@
 ---
 slug: reglages-de-la-box
 title: Réglages de la box
-summary: Page publique, paiements Stripe, logo, bannière, CGV, informations, délai d'impayé, récapitulatif hebdomadaire et export de tes données.
+summary: Page publique, paiements Stripe, logo, bannière, CGV, informations, délai d'impayé, renouvellement au comptoir, récapitulatif hebdomadaire et export de tes données.
 role: owner
 pages: [settings]
-tags: [réglages, stripe, paiements, logo, bannière, cgv, impayé, export, rgpd]
+tags: [réglages, stripe, paiements, logo, bannière, cgv, impayé, comptoir, renouvellement, plan, export, rgpd]
 order: 81
 ---
 
 ## Avant de commencer
 
-**Réglages** rassemble tout ce qui vaut pour la box entière. La **Page publique** et les **Paiements** y sont aussi. Chaque bloc s'enregistre à part : le logo, la bannière, le PDF et le récapitulatif hebdomadaire sont pris en compte aussitôt ; **Enregistrer**, en bas du bloc **Informations de la box**, valide ce bloc, délai d'impayé compris.
+**Réglages** rassemble tout ce qui vaut pour la box entière. La **Page publique** et les **Paiements** y sont aussi. Chaque bloc s'enregistre à part : le logo, la bannière, le PDF et le récapitulatif hebdomadaire sont pris en compte aussitôt ; **Enregistrer**, en bas du bloc **Informations de la box**, valide ce bloc, délai d'impayé et renouvellement au comptoir compris. Le bandeau du plan, en haut de page, ouvre **Changer de plan** (voir « Abonnement AthleX, plans et archivage de la box »).
 
 ## Étapes
 
@@ -20,8 +20,9 @@ order: 81
 4. **Conditions générales (PDF)** : le document que l'athlète peut lire **avant le paiement**. Fichier PDF uniquement, **10 Mo maximum**. <Screenshot src="/tutorials/reglages-de-la-box/4.png" alt="Section Conditions générales (PDF)" />
 5. **Informations de la box** : nom (obligatoire), description affichée sur la page publique, adresse, site web et lien Google Maps (tous deux en `http://` ou `https://`), e-mail et téléphone de contact, et **Date d'ouverture de la salle**. **Enregistrer** valide le bloc. <Screenshot src="/tutorials/reglages-de-la-box/8.png" alt="Bloc Informations de la box, du nom au bouton Enregistrer" />
 6. En bas du même bloc, **Impayé : délai avant suspension (jours)**, entre 0 et 90, enregistré par le même **Enregistrer** : « Passé ce délai après un prélèvement refusé, le membre ne peut plus réserver. L'accès est rétabli dès le paiement. 0 = suspension immédiate. » <Screenshot src="/tutorials/reglages-de-la-box/7.png" alt="Champ Impayé : délai avant suspension (jours) et bouton Enregistrer, en bas du bloc Informations de la box" />
-7. **Notifications** → **Récapitulatif hebdomadaire** : chaque lundi, un e-mail avec les nouveaux membres, les présences pointées, les membres à relancer et les impayés de la semaine. Le réglage vaut pour cette box uniquement. <Screenshot src="/tutorials/reglages-de-la-box/5.png" alt="Section Notifications" />
-8. **Mes données** : un ZIP de CSV avec adhérents, abonnements, encaissements comptoir, réservations et présences, WOD et invitations, uniquement pour cette box. Plus bas, **Détails de la box** rappelle le **Propriétaire** et les **Coachs**. <Screenshot src="/tutorials/reglages-de-la-box/6.png" alt="Section Mes données" />
+7. Dans le même bloc, **Autoriser le renouvellement au comptoir**. Désactivé (réglage de départ) : après un premier paiement au comptoir, tes membres passent au paiement en ligne avant la fin de leur période. Activé : tu peux encaisser une nouvelle période à la main (espèces, chèque, chèques sport…). Tant que ta box ne vend pas en ligne, l'interrupteur est grisé et le comptoir reste ouvert. <Screenshot src="/tutorials/reglages-de-la-box/9.png" alt="Interrupteur Autoriser le renouvellement au comptoir dans le bloc Informations de la box" />
+8. **Notifications** → **Récapitulatif hebdomadaire** : chaque lundi, un e-mail avec les nouveaux membres, les présences pointées, les membres à relancer et les impayés de la semaine. Le réglage vaut pour cette box uniquement. <Screenshot src="/tutorials/reglages-de-la-box/5.png" alt="Section Notifications" />
+9. **Mes données** : un ZIP de CSV avec adhérents, abonnements, encaissements comptoir, réservations et présences, WOD et invitations, uniquement pour cette box. Plus bas, **Détails de la box** rappelle le **Propriétaire** et les **Coachs**. <Screenshot src="/tutorials/reglages-de-la-box/6.png" alt="Section Mes données" />
 
 <Callout>
 Change ton adresse publique le moins souvent possible : les anciens liens, QR codes et publications qui pointaient vers l'ancienne adresse ne fonctionneront plus.
@@ -36,7 +37,7 @@ Change ton adresse publique le moins souvent possible : les anciens liens, QR co
 - **Tu as tout rempli mais rien n'est enregistré.** L'adresse publique a son propre **Enregistrer** ; les images et le PDF s'enregistrent dès leur envoi ; le reste du bloc **Informations de la box** attend son **Enregistrer**.
 - **Les paiements restent inactifs après le dossier Stripe.** Clique **J'ai terminé** (actualiser) dans le bloc **Paiements** pour relire l'état du compte.
 
-{/* TODO Nab : le bloc Paiements annonce « commission AthleX 4 % » alors que le code des abonnements de salle applique 0 %. À confirmer : le texte du bloc vise-t-il seulement les programmes vendus ? */}
+{/* TODO Nab : le bloc Paiements annonce « commission AthleX 4 % », alors que la commission sur les programmes dépend maintenant du plan (lib/plans.ts) et que les abonnements de salle sont à 0 %. Texte du bloc à corriger. */}
 
 ## Y aller
 
