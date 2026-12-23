@@ -150,13 +150,20 @@ export default function PromoCodesSection({
   async function handleTogglePromo(promo: PromoCode) {
     setPromoBusyId(promo.id);
     try {
-      await fetch(`/api/promo-codes/${promo.id}`, {
+      const res = await fetch(`/api/promo-codes/${promo.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ is_active: !promo.is_active }),
       });
+      // Refus du plan ou échec Stripe (#541) : le message du serveur, en clair.
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        inform({ kind: 'error', title: ERROR_TITLE, body: data.error ?? `Erreur ${res.status}` });
+      }
       if (boxId) await loadPromoCodes(boxId);
-    } catch { /* noop */ }
+    } catch {
+      inform({ kind: 'error', title: ERROR_TITLE, body: 'Erreur réseau.' });
+    }
     setPromoBusyId(null);
   }
 

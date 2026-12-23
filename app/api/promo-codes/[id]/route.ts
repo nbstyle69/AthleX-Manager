@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { createServiceClient, getServerUser } from '@/lib/supabase/server';
 import { isBoxOwnerAdmin } from '@/lib/isBoxOwnerAdmin';
+import { planRefusEnClair } from '@/lib/planRefus';
 
 function getStripe() {
   return new Stripe(process.env.STRIPE_SECRET_KEY!, {
@@ -44,7 +45,19 @@ async function loadAuthorized(id: string) {
   return { error: null as null, supabase, promo, stripeAccount };
 }
 
-/** Active / désactive un code promo (le promotion code Stripe suit). */
+/**
+ * Active / désactive un code promo (#541). Principe : tout écart entre Stripe
+ * et la base reste du côté sûr, c'est-à-dire un code inutilisable au paiement.
+ * - Réactivation : la base d'abord. Un refus du plan de la box (PLAN_LIMITE,
+ *   déclencheur à la modification) arrête tout, sans appel Stripe. Stripe
+ *   ensuite ; s'il échoue, la base reprend son état d'avant.
+ * - Désactivation : Stripe d'abord. S'il échoue, rien n'est écrit en base. Si
+ *   la base échoue ensuite, le code est déjà inutilisable et la réponse le dit.
+ * Jamais « ok » sur un état divergent.
+ * Pas de clé d'idempotence : poser `active` est idempotent par nature, et une
+ * clé tirée de l'état (aucun compteur de version en base) rejouerait une
+ * réponse périmée sur un aller-retour en moins de 24 h.
+ */
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const stripe = getStripe();
   try {
@@ -56,18 +69,62 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     const { is_active } = await req.json();
     const active = Boolean(is_active);
 
-    if (promo.stripe_promotion_code_id && stripeAccount) {
-      await stripe.promotionCodes.update(
-        promo.stripe_promotion_code_id,
-        { active },
-        { stripeAccount },
+    const promotionCodeId = stripeAccount ? promo.stripe_promotion_code_id : null;
+    const poserChezStripe = () =>
+      stripe.promotionCodes.update(promotionCodeId!, { active }, { stripeAccount: stripeAccount! });
+    const poserEnBase = (valeur: boolean) =>
+      supabase.from('membership_promo_codes').update({ is_active: valeur }).eq('id', promo.id);
+
+    if (!active && promotionCodeId) {
+      try {
+        await poserChezStripe();
+      } catch (err: any) {
+        console.error('promo-codes PATCH : échec Stripe à la désactivation', {
+          promo_id: promo.id, stripe_code: err?.code ?? null, stripe_type: err?.type ?? null,
+        });
+        return NextResponse.json(
+          { error: 'Stripe n’a pas pu désactiver le code. Rien n’a changé, réessaie dans un instant.' },
+          { status: 502 },
+        );
+      }
+    }
+
+    const { error: updErr } = await poserEnBase(active);
+    if (updErr) {
+      const plan = planRefusEnClair(updErr);
+      if (plan && active) return NextResponse.json({ error: plan, code: 'PLAN_LIMITE' }, { status: 409 });
+      const stripeInactif = !active && promotionCodeId != null;
+      console.error('promo-codes PATCH : écriture refusée', {
+        promo_id: promo.id, code: updErr.code, stripe_inactif: stripeInactif,
+      });
+      return NextResponse.json(
+        {
+          error: stripeInactif
+            ? 'Le code est désactivé chez Stripe, l’écran n’a pas pu être mis à jour : recharge.'
+            : 'Le code n’a pas pu être modifié. Rien n’a changé.',
+        },
+        { status: 500 },
       );
     }
 
-    await supabase
-      .from('membership_promo_codes')
-      .update({ is_active: active })
-      .eq('id', promo.id);
+    if (active && promotionCodeId) {
+      try {
+        await poserChezStripe();
+      } catch (err: any) {
+        const { error: backErr } = await poserEnBase(promo.is_active);
+        console.error('promo-codes PATCH : échec Stripe à la réactivation', {
+          promo_id: promo.id, stripe_code: err?.code ?? null, stripe_type: err?.type ?? null, base_restauree: !backErr,
+        });
+        return NextResponse.json(
+          {
+            error: backErr
+              ? 'Stripe n’a pas pu activer le code, et son état n’a pas pu être rétabli : réessaie, puis contacte le support si l’erreur revient.'
+              : 'Stripe n’a pas pu activer le code. Rien n’a changé, réessaie dans un instant.',
+          },
+          { status: 502 },
+        );
+      }
+    }
 
     return NextResponse.json({ ok: true, is_active: active });
   } catch (err: any) {
