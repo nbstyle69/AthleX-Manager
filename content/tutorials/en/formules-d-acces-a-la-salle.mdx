@@ -14,7 +14,7 @@ order: 72
 
 ## Steps
 
-1. Open **Formules**, section **Offres d'accès à la salle**, then **Créer une offre**. The first choice is the **Type d'offre**, and it drives the whole rest of the form. <Screenshot src="/tutorials/formules-d-acces-a-la-salle/1.png" alt="New offer modal with the choice of offer type" />
+1. Open **Formules**, section **Offres d'accès à la salle**, then **Créer une offre**. The first choice is the **Type d'offre**, and it drives the whole rest of the form. A greyed-out type is not in your plan: **Coach+** only opens **Abonnement**, the **Box** plan opens the four types and promo codes. <Screenshot src="/tutorials/formules-d-acces-a-la-salle/1.png" alt="New offer modal with the choice of offer type" />
 2. **Abonnement** (subscription): « Mensuel récurrent ». Fill in the **Nom**, the **Description**, the **Prix (€/mois)**, the **Séances / semaine** (sessions per week, empty = unlimited) and the **Engagement**: the minimum term before the member may cancel freely; after that they can cancel monthly. The **Conditions / mentions (affichées à la souscription)** appear in the summary before payment. <Screenshot src="/tutorials/formules-d-acces-a-la-salle/7.png" alt="Abonnement fields: monthly price, sessions per week, commitment, terms" />
 3. **Drop-in** : « 1 séance ». A price is enough: the offer grants **1 booking, valid 14 days after purchase**. One-off payment, no recurring debit. <Screenshot src="/tutorials/formules-d-acces-a-la-salle/4.png" alt="New offer modal with the Drop-in type selected" />
 4. **Carnet** (pack): « N séances / X mois ». Fill in the **Prix (€)**, the number of **Séances** and the **Validité (mois)** (validity in months). The athlete spends the credits by booking classes. <Screenshot src="/tutorials/formules-d-acces-a-la-salle/5.png" alt="New offer modal with the Carnet (pack) type selected" />
@@ -23,7 +23,7 @@ order: 72
 7. Section **Codes promo**, click **Créer un code**: fill in the **Code** (3 to 30 characters, letters and digits, no space), the **Type de remise** (**Pourcentage** or **Montant fixe**) and its value, the **Durée de la remise (abonnements)** (**1 fois**, **N mois** (with the **Nombre de mois**) or **À vie**), the **Utilisations max** and **Expire le** (expiry date), then **Créer le code**. <Screenshot src="/tutorials/formules-d-acces-a-la-salle/3.png" alt="New promo code modal" />
 
 <Callout type="warning">
-**Deleting a plan does not free the members who held it: they no longer have a session limit.** The confirmation says so: « Les membres qui y sont rattachés n’auront plus de limite de séances. » If members still pay for it through Stripe, direct deletion is refused: choose **Désactiver la formule**, or stopping their subscriptions at the end of their period, then deletion (**Arrêter et supprimer**). If you only want to stop selling it, use **Désactiver**.
+**A member whose plan is deleted can no longer book.** The confirmation says « Les membres qui y sont rattachés n’auront plus de limite de séances » (no more session limit), but the app refuses bookings from a member without a plan: assign them another plan first. If members still pay for it through Stripe, direct deletion is refused: choose **Désactiver la formule**, or stopping their subscriptions at the end of their period, then deletion (**Arrêter et supprimer**). If you only want to stop selling it, use **Désactiver**.
 </Callout>
 
 ## Common mistakes

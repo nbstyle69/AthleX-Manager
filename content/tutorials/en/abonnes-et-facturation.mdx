@@ -1,10 +1,10 @@
 ---
 slug: abonnes-et-facturation
 title: Subscribers and billing
-summary: Read the Abonnés page, follow Stripe invoices and counter payments, handle failed payments, freezes and cancellation requests.
+summary: Read the Abonnés page, follow Stripe invoices, record counter payments with a duration, handle failed payments, freezes and requests.
 role: owner
 pages: [subscribers, settings]
-tags: [subscribers, billing, stripe, unpaid, counter, cancellation, commission]
+tags: [subscribers, billing, stripe, unpaid, counter, counter payment, end of access, to collect, cancellation, commission]
 order: 77
 ---
 
@@ -15,13 +15,20 @@ order: 77
 ## Steps
 
 1. Filter what you look at: **Tout** (all), **Salle** (gym access subscriptions) or **Programmes** (coaching programs sold to athletes). The search field accepts a member or a plan. <Screenshot src="/tutorials/abonnes-et-facturation/1.png" alt="Subscribers page: counters, filters, table" />
-2. Read the table: **Membre**, **Type**, **Formule / Programme**, **Inscrit le** (joined on), **Montant**, **Statut**, **Prochaine échéance** (next due date). The status is **Actif**, **Impayé** (unpaid), **Annulé** or **Remboursé** (refunded), and extra mentions appear where relevant: **En pause** (with « reprise le … »), **Résiliation prévue** (cancellation scheduled, with the end date), or « engagé jusqu'au … ». At the end of the row, **Arrêter l’abonnement** stops a gym subscription; once the stop is scheduled, the row shows **Fin programmée le …**.
+2. Read the table: **Membre**, **Type**, **Formule / Programme**, **Inscrit le** (joined on), **Montant**, **Statut**, **Prochaine échéance** (next due date). The status is **Actif**, **Impayé** (unpaid), **À encaisser** (first counter payment expected), **Paiement en attente** (online payment not made yet), **Accès terminé** (counter period over), **Annulé** or **Remboursé** (refunded), and extra mentions appear where relevant: **En pause** (with « reprise le … »), **Résiliation prévue** (cancellation scheduled, with the end date), or « engagé jusqu'au … ». At the end of the row, **Arrêter l’abonnement** stops a gym subscription; once the stop is scheduled, the row shows **Fin programmée le …**.
 3. Open a row's detail with **Factures** (Stripe payments) or **Encaissements** (counter payments): the first lists the **Historique de facturation (montants réellement prélevés)**, the second the **Encaissements au comptoir (journal, non modifiable)** log, where **Comptoir · 1re échéance** marks the payment collected with the invitation.
-4. Member paying hand to hand: click **Encaissement reçu** (payment received), then **Enregistrer le paiement**. The amount is not typed, it is read from the member's plan; the entry is **final** (an append-only log, never edited) and the membership goes back to « actif ». <Screenshot src="/tutorials/abonnes-et-facturation/2.png" alt="“Enregistrer un paiement au comptoir ?” confirmation" />
+4. Member paying hand to hand: click **Encaissement reçu** (payment received) and pick the **Durée** (duration: **1 mois**, **3 mois** or **12 mois**). Check the **Montant encaissé** (plan price × duration), the **Nouvelle période** (new period) and **Accès jusqu’au** (access until), then click **Enregistrer l’encaissement**. The amount is not typed, and the entry is **final** (an append-only log, never edited). If an access is still running, the new period starts the day after it ends: no day is lost. <Screenshot src="/tutorials/abonnes-et-facturation/2.png" alt="Encaissement reçu window: duration, amount collected, new period and end of access" />
 5. Injury, absence, holiday: **Geler** suspends the Stripe subscription, **Reprendre** restarts it. The athlete sees the pause in their account but cannot trigger it themselves.
 6. Handle the **Demandes de résiliation** (cancellation requests) at the top of the page: the reason, the message, the **Justificatif** to open, then **Approuver** or **Refuser** (with an optional refusal reason). Those requests come from athletes still under commitment.
 7. Handle the **Demandes de changement de formule** (plan change requests) just below: they come from members who pay at the front desk. **Accepter** applies the new plan right away and the member pays the difference at the desk; **Refuser** leaves it unchanged. The member is notified either way. A member who pays online changes on their own, from their account: the switch is scheduled for their next billing date, with no proration, and their row shows the new plan and its date (« → … le … »).
 8. A finished subscription drops into **Anciens membres** (former members), with its status (**Annulé**, **Remboursé**) and its end date.
+
+## Follow counter access
+
+1. The **À encaisser** (to collect) block at the top of the page gathers the members whose first payment is missing: those who joined through an unpaid **Encaissement box** invitation, and those you gave a paid plan from **Membres** (« Formule attribuée, aucun paiement enregistré »). They cannot book until you click **Encaissement reçu**.
+2. The **Fin d’accès proche** (access ending soon) block lists the accesses that end within 14 days, or that ended less than 30 days ago. The member is notified 7 days before, the day before and on the last day: « Tu n’as rien à relancer. » (nothing for you to chase). <Screenshot src="/tutorials/abonnes-et-facturation/3.png" alt="Fin d’accès proche and À encaisser blocks of the Abonnés page, with the Encaissement reçu button" />
+3. Once the date has passed, the row shows **Accès terminé** and the member can no longer book. A new counter payment, or an online subscription, reopens their access.
+4. « Renouvellement au comptoir désactivé » (counter renewal off) instead of the button: your box sells online and the **Autoriser le renouvellement au comptoir** setting is off in **Réglages**. The member moves to online payment from their account, and nothing is charged before the access already paid for ends.
 
 <Callout>
 **On gym access subscriptions AthleX takes no commission: you keep 100 % of the amount.** Stripe fees still apply, and programs sold on the Marketplace follow their own commission rule.
@@ -30,7 +37,8 @@ order: 77
 ## Common mistakes
 
 - **A member turns « Impayé ».** Their debit failed: they also appear in the page's **Impayés** panel. The grace period before their access is suspended is set in **Réglages**, dans « Impayé : délai avant suspension (jours) », with `0` suspending immediately.
-- **The « Encaissement reçu » button is missing.** It only applies to members without a Stripe subscription (paid at the box) who have not cancelled.
+- **The « Encaissement reçu » button is missing.** It only applies to members without a Stripe subscription who have not cancelled. If « Renouvellement au comptoir désactivé » shows instead, see **Réglages**.
+- **« Ce membre a un paiement en ligne en attente… »** They were invited with **Paiement Stripe** and have not paid yet: nothing to collect at the counter until that payment is made or cancelled.
 - **« Geler » is missing on a row.** Freezing acts on a Stripe subscription: a member who pays at the counter has none.
 - **A refund does not show up.** Refunds are issued from your Stripe dashboard; the row then turns **Remboursé** here.
 - **Monthly revenue does not match your till.** The **Revenu mensuel (salle)** counter only counts gym access subscriptions: programs and one-off payments are elsewhere (see « Lire tes statistiques »).

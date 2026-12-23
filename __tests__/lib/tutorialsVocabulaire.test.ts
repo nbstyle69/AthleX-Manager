@@ -67,4 +67,25 @@ describe('vocabulaire de l’Aide', () => {
       expect(readFileSync(path.join(ROOT, 'en', f), 'utf8')).toContain('The **Score** and the **Texte libre** (free text) also work for the WODs of a Marketplace offer, and they are copied to the subscribed boxes.');
     }
   });
+
+  it('règles périmées : ni « Plan Complet », ni prorata immédiat au changement de formule, ni ancienne fenêtre du comptoir (FR et EN)', () => {
+    for (const f of files) {
+      expect(readFileSync(path.join(ROOT, f), 'utf8')).not.toMatch(/Plan Complet|prorata immédiat|Enregistrer le paiement/);
+    }
+  });
+
+  it.each([
+    ['fr', 'membres-et-formules.mdx', '**Illimité** veut dire « sans formule »'],
+    ['en', 'membres-et-formules.mdx', '**Illimité** means « no plan »'],
+    ['fr', 'formules-d-acces-a-la-salle.mdx', '**Un membre dont la formule est supprimée ne peut plus réserver.**'],
+    ['en', 'formules-d-acces-a-la-salle.mdx', '**A member whose plan is deleted can no longer book.**'],
+  ])('sans formule, pas de réservation : dit dans %s/%s', (l, f, phrase) => {
+    expect(readFileSync(path.join(ROOT, l, f), 'utf8')).toContain(phrase);
+  });
+
+  it('invitation de box à box : aucun envoi promis tant qu’il n’existe pas (FR et EN)', () => {
+    for (const l of ['fr', 'en']) for (const f of ['marketplace-publier-une-offre.mdx', 'marketplace-s-abonner-a-une-programmation.mdx']) {
+      expect(readFileSync(path.join(ROOT, l, f), 'utf8')).not.toMatch(/prévenu dans le Manager|t'arrive par e-mail|Refuser\*\* prévient|notified in the Manager|comes by email|lets the publishing box know/);
+    }
+  });
 });

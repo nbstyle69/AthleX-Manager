@@ -4,13 +4,13 @@ title: Box settings
 summary: Public page, Stripe payments, logo, banner, terms, box details, unpaid grace period, weekly digest and data export.
 role: owner
 pages: [settings]
-tags: [settings, stripe, payments, logo, banner, terms, unpaid, export, gdpr]
+tags: [settings, stripe, payments, logo, banner, terms, unpaid, export, gdpr, counter, renewal, plan]
 order: 81
 ---
 
 ## Before you start
 
-**Réglages** gathers everything that applies to the whole box. The **Page publique** and the **Paiements** blocks live here too. Each block is saved on its own: the logo, the banner, the PDF and the weekly digest are applied straight away; **Enregistrer** at the bottom of **Informations de la box** saves that block, unpaid grace period included. On-screen labels are in French, so they are quoted as they appear.
+**Réglages** gathers everything that applies to the whole box. The **Page publique** and the **Paiements** blocks live here too. Each block is saved on its own: the logo, the banner, the PDF and the weekly digest are applied straight away; **Enregistrer** at the bottom of **Informations de la box** saves that block, unpaid grace period and counter renewal included. The plan banner at the top of the page opens **Changer de plan** (see « Abonnement AthleX, plans et archivage de la box »). On-screen labels are in French, so they are quoted as they appear.
 
 ## Steps
 
@@ -20,8 +20,9 @@ order: 81
 4. **Conditions générales (PDF)**: the terms document the athlete can read **before paying**. PDF only, **10 MB maximum**. <Screenshot src="/tutorials/reglages-de-la-box/4.png" alt="Terms and conditions (PDF) section" />
 5. **Informations de la box**: name (required), description shown on the public page, address, website and Google Maps link (both starting with `http://` or `https://`), contact email and phone, and **Date d'ouverture de la salle** (opening date). **Enregistrer** saves the block. <Screenshot src="/tutorials/reglages-de-la-box/8.png" alt="Informations de la box block, from the name to the Enregistrer button" />
 6. At the bottom of the same block, **Impayé : délai avant suspension (jours)** (grace period after a failed payment), between 0 and 90, saved by the same **Enregistrer**: « Passé ce délai après un prélèvement refusé, le membre ne peut plus réserver. L'accès est rétabli dès le paiement. 0 = suspension immédiate. » <Screenshot src="/tutorials/reglages-de-la-box/7.png" alt="Impayé : délai avant suspension (jours) field and Enregistrer button, at the bottom of Informations de la box" />
-7. **Notifications** → **Récapitulatif hebdomadaire**: every Monday, an email with the new members, the attendance taken, the members to chase and the week's failed payments. The setting applies to this box only. <Screenshot src="/tutorials/reglages-de-la-box/5.png" alt="Notifications section" />
-8. **Mes données**: a ZIP of CSV files with members, subscriptions, counter payments, bookings and attendance, WODs and invitations, for this box only. Further down, **Détails de la box** recalls the **Propriétaire** (owner) and the **Coachs**. <Screenshot src="/tutorials/reglages-de-la-box/6.png" alt="My data section" />
+7. In the same block, **Autoriser le renouvellement au comptoir** (allow counter renewal). Off (the default): after a first counter payment, your members move to online payment before their period ends. On: you can collect a new period by hand (cash, cheque, sport vouchers…). As long as your box does not sell online, the switch is greyed out and the counter stays open. <Screenshot src="/tutorials/reglages-de-la-box/9.png" alt="Autoriser le renouvellement au comptoir switch in the Informations de la box block" />
+8. **Notifications** → **Récapitulatif hebdomadaire**: every Monday, an email with the new members, the attendance taken, the members to chase and the week's failed payments. The setting applies to this box only. <Screenshot src="/tutorials/reglages-de-la-box/5.png" alt="Notifications section" />
+9. **Mes données**: a ZIP of CSV files with members, subscriptions, counter payments, bookings and attendance, WODs and invitations, for this box only. Further down, **Détails de la box** recalls the **Propriétaire** (owner) and the **Coachs**. <Screenshot src="/tutorials/reglages-de-la-box/6.png" alt="My data section" />
 
 <Callout>
 Change your public address as rarely as possible: old links, QR codes and posts pointing at the previous address will stop working.
@@ -36,7 +37,7 @@ Change your public address as rarely as possible: old links, QR codes and posts 
 - **You filled everything in but nothing was saved.** The public address has its own **Enregistrer**; images and the PDF are saved as soon as they are uploaded; the rest of **Informations de la box** waits for its **Enregistrer**.
 - **Payments stay off after the Stripe file is done.** Click **J'ai terminé** (actualiser) in the **Paiements** block to re-read the account status.
 
-{/* TODO Nab : le bloc Paiements annonce « commission AthleX 4 % » alors que le code des abonnements de salle applique 0 %. À confirmer : le texte du bloc vise-t-il seulement les programmes vendus ? */}
+{/* TODO Nab : le bloc Paiements annonce « commission AthleX 4 % », alors que la commission sur les programmes dépend maintenant du plan (lib/plans.ts) et que les abonnements de salle sont à 0 %. Texte du bloc à corriger. */}
 
 ## Go there
 

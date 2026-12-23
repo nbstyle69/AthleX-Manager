@@ -789,11 +789,10 @@ const SHOTS: Shot[] = [
     slug: 'abonnes-et-facturation',
     n: 2,
     route: '/subscribers',
-    prepare: async (page) => {
-      await page.getByRole('button', { name: /Encaissement reçu/ }).first().scrollIntoViewIfNeeded();
-      await page.evaluate(() => window.scrollBy(0, -200));
-      await page.waitForTimeout(500);
-    },
+    // Fenêtre « Encaissement reçu » : ouverte puis fermée, jamais enregistrée.
+    prepare: click(/Encaissement reçu/),
+    cleanup: escape,
+    area: '[data-testid="fenetre-encaissement"]',
   },
   {
     slug: 'statistiques',
@@ -818,14 +817,11 @@ const SHOTS: Shot[] = [
   {
     slug: 'abonnement-en-ligne-et-compte-athlete',
     n: 3,
-    route: '/box/athlex-fitness',
-    anon: true,
-    prepare: async (page) => {
-      await page.getByRole('button', { name: /Changer de formule/ }).first().click();
-      await page.waitForTimeout(1200);
-    },
+    // Le choix de la formule vit sur /compte ; « Confirmer le changement » n'est jamais cliqué.
+    route: '/compte',
+    prepare: click(/Changer de formule/),
     cleanup: escape,
-    area: PUBLIC_MODAL,
+    area: (page) => page.getByTestId('choix-formule').locator('xpath=ancestor::section[1]'),
   },
   {
     slug: 'abonnement-en-ligne-et-compte-athlete',
