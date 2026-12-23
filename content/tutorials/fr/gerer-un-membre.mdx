@@ -23,12 +23,12 @@ Tout se passe dans **Membres** (Communauté → Membres), une ligne par membre, 
 
 1. Clique **Bannir** au bout de la ligne. La fenêtre « Bannir … ? » rappelle son e-mail et prévient : un abonnement en cours (Stripe ou au comptoir) est arrêté aujourd'hui, sans remboursement, avec un e-mail au membre ; ses réservations à venir sont annulées. Confirme avec **Bannir le membre**. <Screenshot src="/tutorials/gerer-un-membre/2.png" alt="Fenêtre Bannir Thomas Laurent ? avec le bouton rouge Bannir le membre" />
 2. Le membre passe en **Banni** dans la colonne **Statut**, son nom est barré et son bouton **Rôle** est grisé.
-3. **Débannir** réactive le membre tout de suite, sans fenêtre de confirmation. Il revient sans formule (la colonne **Contrat** affiche **Illimité**) et son ancien abonnement n'est pas relancé : il devra en souscrire un nouveau.
+3. **Débannir** réactive le membre tout de suite, sans fenêtre de confirmation. Il revient sans formule (la colonne **Contrat** affiche **Illimité**) et son ancien abonnement n'est pas relancé : il devra en souscrire un nouveau avant de pouvoir réserver.
 
 ## Fiche, contrat et groupes
 
-1. **Fiche** ouvre un panneau latéral en lecture seule : **Niveau**, **ELO**, **Genre**, **Records 1RM** et **Séries réalisées**. <Screenshot src="/tutorials/gerer-un-membre/3.png" alt="Fiche d'un athlète avec ses records 1RM et ses séries réalisées" />
-2. La colonne **Contrat** montre sa formule, ou **Illimité**. Clique-la pour en choisir une autre : le membre entre aussi dans les groupes que la formule inclut (menu **Cours inclus** du panneau **Contrats**).
+1. **Fiche** ouvre un panneau latéral en lecture seule : **Niveau**, **ELO**, **Genre**, **Records 1RM**, **Records de gymnastique** (en reps) et **Séries réalisées**. Pour un membre actif, **Envoyer une notification** ouvre la page **Notifications** avec lui déjà choisi. <Screenshot src="/tutorials/gerer-un-membre/3.png" alt="Fiche d'un athlète avec ses records 1RM et ses séries réalisées" />
+2. La colonne **Contrat** montre sa formule, ou **Illimité**. Clique-la pour en choisir une autre : le membre entre aussi dans les groupes que la formule inclut (menu **Cours inclus** du panneau **Contrats**). Une formule payante posée ici n'ouvre pas les réservations à elle seule : **Encaissement reçu** apparaît sous son pseudo, clique-le quand il t'a réglé.
 3. Le menu **Groupes** de la ligne coche ou décoche ses groupes, un clic chacun.
 
 ## Modifier ou supprimer un groupe
@@ -39,6 +39,7 @@ Tout se passe dans **Membres** (Communauté → Membres), une ligne par membre, 
 
 ## Erreurs fréquentes
 
+- **Coach ou Owner est grisé dans le menu Rôle.** Ton plan n'en permet pas plus : 1 coach en **Coach**, 3 en **Coach+** (gérant compris), co-gérant en **Box** seulement → **Réglages**, **Changer de plan**.
 - **Le bouton Rôle est grisé.** Le membre est banni → clique **Débannir** d'abord. S'il est co-gérant et que tu es toi-même co-gérant, seul le gérant principal peut changer son rôle.
 - **« Seul le gérant principal de la box peut nommer ou retirer un co-gérant. »** La base a refusé le changement → demande-le au gérant principal.
 - **« Réactivation impossible ».** Un abonnement Stripe est encore en cours pour ce membre → arrête-le dans **Abonnés**, puis débannis.

@@ -14,7 +14,7 @@ order: 72
 
 ## Étapes
 
-1. Ouvre **Formules**, section **Offres d'accès à la salle**, puis **Créer une offre**. Le premier choix est le **Type d'offre**, et il commande tout le reste du formulaire. <Screenshot src="/tutorials/formules-d-acces-a-la-salle/1.png" alt="Modale Nouvelle offre avec le choix du type d'offre" />
+1. Ouvre **Formules**, section **Offres d'accès à la salle**, puis **Créer une offre**. Le premier choix est le **Type d'offre**, et il commande tout le reste du formulaire. Un type grisé n'est pas dans ton plan : **Coach+** n'ouvre que l'**Abonnement**, le plan **Box** ouvre les quatre types et les codes promo. <Screenshot src="/tutorials/formules-d-acces-a-la-salle/1.png" alt="Modale Nouvelle offre avec le choix du type d'offre" />
 2. **Abonnement** : « Mensuel récurrent ». Renseigne le **Nom**, la **Description**, le **Prix (€/mois)**, les **Séances / semaine** (vide = illimité) et l'**Engagement** : c'est la durée minimale avant résiliation libre ; au-delà, l'adhérent peut résilier au mois. Les **Conditions / mentions (affichées à la souscription)** apparaissent dans le récapitulatif avant paiement. <Screenshot src="/tutorials/formules-d-acces-a-la-salle/7.png" alt="Champs du type Abonnement : prix mensuel, séances par semaine, engagement, conditions" />
 3. **Drop-in** : « 1 séance ». Un prix suffit : l'offre donne droit à **1 réservation, valable 14 jours après l'achat**. Paiement unique, aucun prélèvement récurrent. <Screenshot src="/tutorials/formules-d-acces-a-la-salle/4.png" alt="Modale Nouvelle offre avec le type Drop-in sélectionné" />
 4. **Carnet** : « N séances / X mois ». Renseigne le **Prix (€)**, le nombre de **Séances** et la **Validité (mois)**. L'athlète consomme ses crédits en réservant des cours. <Screenshot src="/tutorials/formules-d-acces-a-la-salle/5.png" alt="Modale Nouvelle offre avec le type Carnet sélectionné" />
@@ -23,7 +23,7 @@ order: 72
 7. Section **Codes promo**, clique **Créer un code** : renseigne le **Code** (3 à 30 caractères, lettres et chiffres sans espace), le **Type de remise** (**Pourcentage** ou **Montant fixe**) et sa valeur, la **Durée de la remise (abonnements)** (**1 fois**, **N mois** (avec le **Nombre de mois**) ou **À vie**), les **Utilisations max** et **Expire le**, puis **Créer le code**. <Screenshot src="/tutorials/formules-d-acces-a-la-salle/3.png" alt="Modale Nouveau code promo" />
 
 <Callout type="warning">
-**Supprimer une formule ne libère pas les membres qui l'avaient : ils n'ont plus de limite de séances.** La confirmation le dit : « Les membres qui y sont rattachés n’auront plus de limite de séances. » Si des membres la paient encore par Stripe, la suppression directe est refusée : choisis **Désactiver la formule**, ou l'arrêt de leurs abonnements à la fin de leur période, puis la suppression (**Arrêter et supprimer**). Si tu veux juste arrêter d'en vendre, utilise **Désactiver**.
+**Un membre dont la formule est supprimée ne peut plus réserver.** La confirmation annonce « Les membres qui y sont rattachés n’auront plus de limite de séances », mais l'app refuse les réservations d'un membre sans formule : attribue-lui d'abord une autre formule. Si des membres la paient encore par Stripe, la suppression directe est refusée : choisis **Désactiver la formule**, ou l'arrêt de leurs abonnements à la fin de leur période, puis la suppression (**Arrêter et supprimer**). Si tu veux juste arrêter d'en vendre, utilise **Désactiver**.
 </Callout>
 
 ## Erreurs fréquentes

@@ -1,10 +1,10 @@
 ---
 slug: marketplace-publier-une-offre
 title: Publier une offre sur la Marketplace
-summary: Créer une programmation, la remplir semaine par semaine et la publier dans le catalogue.
+summary: Créer une programmation, la remplir semaine par semaine, la publier dans le catalogue ou la réserver aux box que tu invites.
 role: owner
 pages: [marketplace-offers, whiteboard]
-tags: [marketplace, offre, publication, vente, semaines]
+tags: [marketplace, offre, publication, vente, semaines, inviter une box, sur invitation, offerte]
 order: 52
 ---
 
@@ -14,11 +14,18 @@ Publier une offre, c'est proposer ta programmation aux autres box. L'onglet **Me
 
 ## Étapes
 
-1. Ouvre **Marketplace → Mes offres** (`/programming/offers`) et clique **Nouvelle programmation** : **Titre**, **Description**, **Objectif**, **Public visé**, **Matériel**, **Discipline**, **Niveau**, **Jours / semaine**, **Nombre de semaines** et **Facturation** (Gratuit, Paiement unique ou Mensuel, avec son **Prix (€)**), puis **Créer et ajouter des WOD**. <Screenshot src="/tutorials/marketplace-publier-une-offre/1.png" alt="Fenêtre Nouvelle programmation : titre, description, objectif, public visé, matériel, discipline, niveau, semaines, facturation" />
+1. Ouvre **Marketplace → Mes offres** (`/programming/offers`) et clique **Nouvelle programmation** : **Titre**, **Description**, **Objectif**, **Public visé**, **Matériel**, **Discipline**, **Niveau**, **Jours / semaine**, **Nombre de semaines** et **Facturation** (Gratuit, Paiement unique ou Mensuel, avec son **Prix (€)**) et **Visibilité** : **Catalogue** (toutes les box la voient) ou **Sur invitation seulement** (invisible du catalogue). Termine par **Créer et ajouter des WOD**. <Screenshot src="/tutorials/marketplace-publier-une-offre/1.png" alt="Fenêtre Nouvelle programmation : titre, description, objectif, public visé, matériel, discipline, niveau, semaines, facturation" />
 2. Remplis ses semaines. Le plus rapide : depuis le Whiteboard, affiche une semaine réussie et clique **Copier vers une offre**, puis choisis l'offre et le numéro de semaine. Tu peux aussi le faire dans la fenêtre de l'offre : choisis la **Semaine**, puis **Ajouter** un jour (Lun…Dim), ou **Importer (CSV, JSON, PDF)**. Le **Score** et le **Texte libre** marchent aussi pour les WOD d'une offre Marketplace, et ils sont recopiés vers les box abonnées. Un **PDF** ouvre l'écran de relecture : choisis la **Semaine cible** (les autres semaines du document suivent), ajuste la semaine et le jour carte par carte, puis clique **Importer N WOD** ; les WOD déjà dans l'offre ne changent pas. Importe seulement une programmation que tu as le droit de vendre. Un WOD importé par CSV ou JSON arrive sans Score : il s'ouvre en « Non défini ».
 3. Vérifie le contenu semaine par semaine : chaque semaine vide est en orange, et toutes doivent avoir au moins un WOD pour publier.
-4. Clique **Publier** sur la ligne de l'offre : elle passe **Publiée**, rejoint le **Catalogue** et devient visible des autres box. **Dépublier** la remet en **Brouillon**.
+4. Clique **Publier** sur la ligne de l'offre : elle passe **Publiée**, rejoint le **Catalogue** et devient visible des autres box. Une offre sur invitation affiche **Sur invitation** et reste réservée aux box invitées. **Dépublier** la remet en **Brouillon**.
 5. Si tu gères plusieurs box, l'offre est publiée au nom de la box active (sélecteur en haut de la barre latérale) ; aucune de tes box ne la voit dans son catalogue.
+
+## Inviter une box
+
+1. Sur une offre publiée, clique **Inviter une box**, tape au moins 2 lettres de son nom et choisis-la. <Screenshot src="/tutorials/marketplace-publier-une-offre/2.png" alt="Fenêtre Inviter une box : box choisie, tarif Offerte ou Au prix de l’offre, message facultatif" />
+2. Choisis le **Tarif pour cette box** : **Offerte** (gratuit, sans date de fin) ou **Au prix de l’offre** (elle paie par Stripe). Ajoute un **Message (facultatif)**, 280 caractères au plus, puis **Envoyer l'invitation**. Son gérant est prévenu dans le Manager et par e-mail ; il a 14 jours pour répondre.
+3. Suis les réponses sous l'offre, dans **Invitations envoyées** : **En attente**, **Acceptée**, **Refusée**, **Expirée** ou **Annulée**. **Annuler** retire une invitation en attente, **Renvoyer** en refait une.
+4. **Retirer l’accès offert** arrête une offre donnée gratuitement : plus aucune semaine ne se pose à partir du lundi suivant. Les séances déjà posées, les scores et l'ELO restent.
 
 ## Erreurs fréquentes
 
