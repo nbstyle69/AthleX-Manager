@@ -14,6 +14,9 @@ import {
   BLOCK_COLOR, BLOCK_LABEL, DAY_LABELS, EMPTY_WOD_FORM, TYPE_COLOR, WodFormState, formatCap,
 } from '@/lib/wodFields';
 import { OfferWod as ProgWod, offerWodForm, offerWodPayload } from '@/lib/offerWod';
+import {
+  OFFER_SAVE_INITIAL, OfferSaveState, runOfferSave, saveFailed, saveStarted, saveSucceeded, showsSaved,
+} from '@/lib/offerSave';
 import { SCORE_FREE } from '@/lib/wodScoreType';
 import { disciplineLabel } from '@/lib/disciplines';
 import { softVar, textTint } from '@/lib/colorVars';
@@ -1019,8 +1022,8 @@ function MyOffers({ offers, activeBoxId, onChanged }: {
         <OfferEditor
           offer={editing === 'new' ? null : editing}
           publisherBoxId={activeBoxId}
-          onClose={() => setEditing(null)}
-          onSaved={() => { setEditing(null); onChanged(); }}
+          // Relire à la fermeture, jamais à l'enregistrement : le chargement démonte la fenêtre.
+          onClose={(changed) => { setEditing(null); if (changed) onChanged(); }}
         />
       )}
     </div>
@@ -1028,9 +1031,10 @@ function MyOffers({ offers, activeBoxId, onChanged }: {
 }
 
 /* ────────────────── Offer editor (offer + weekly WODs) ────────────────── */
-function OfferEditor({ offer, publisherBoxId, onClose, onSaved }: {
+function OfferEditor({ offer, publisherBoxId, onClose }: {
   offer: Programming | null; publisherBoxId: string | null;
-  onClose: () => void; onSaved: () => void;
+  /** `changed` : au moins un enregistrement a réussi depuis l'ouverture. */
+  onClose: (changed: boolean) => void;
 }) {
   const supabase = createClient();
   const [form, setForm] = useState(offer ? {
@@ -1041,7 +1045,9 @@ function OfferEditor({ offer, publisherBoxId, onClose, onSaved }: {
     visibility: offer.visibility ?? 'catalogue',
   } : { ...EMPTY_OFFER });
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [save, setSave] = useState<OfferSaveState<typeof form>>(OFFER_SAVE_INITIAL);
+  const saved = showsSaved(save, form);
+  const close = () => onClose(save.reloadOnClose);
   const [offerId, setOfferId] = useState<string | null>(offer?.id ?? null);
   const [wods, setWods] = useState<ProgWod[]>([]);
   const [week, setWeek] = useState(1);
@@ -1066,9 +1072,9 @@ function OfferEditor({ offer, publisherBoxId, onClose, onSaved }: {
   useEffect(() => { if (offerId) loadWods(offerId); else setWodsLoaded(true); }, [offerId, loadWods]);
 
   async function saveOffer() {
-    if (!form.title.trim()) { setError('Titre requis'); return; }
-    if (!publisherBoxId) { setError('Aucune box active'); return; }
-    setError(null); setSaving(true);
+    if (!form.title.trim()) { setSave((s) => saveFailed(s, 'Titre requis')); return; }
+    if (!publisherBoxId) { setSave((s) => saveFailed(s, 'Aucune box active')); return; }
+    setSave(saveStarted); setSaving(true);
     const payload = {
       publisher_box_id: publisherBoxId,
       title: form.title.trim(),
@@ -1085,23 +1091,22 @@ function OfferEditor({ offer, publisherBoxId, onClose, onSaved }: {
       visibility: form.visibility,
       updated_at: new Date().toISOString(),
     };
-    if (offerId) {
-      // Une offre garde sa box éditrice : la box active (celle de la barre
-      // latérale) peut être une autre box du même gérant.
-      const { error: err } = await supabase.from('box_programming')
-        .update({ ...payload, publisher_box_id: undefined }).eq('id', offerId);
-      setSaving(false);
-      if (err) { setError(err.message); return; }
-      setSavedWeeks(payload.weeks_count);
-    } else {
+    const result = await runOfferSave(async () => {
+      if (offerId) {
+        // Une offre garde sa box éditrice : la box active (celle de la barre
+        // latérale) peut être une autre box du même gérant.
+        return supabase.from('box_programming')
+          .update({ ...payload, publisher_box_id: undefined }).eq('id', offerId).select('id');
+      }
       const { data: { user } } = await supabase.auth.getUser();
-      const { data, error: err } = await supabase.from('box_programming')
-        .insert({ ...payload, created_by: user?.id ?? null }).select('id').single();
-      setSaving(false);
-      if (err) { setError(err.message); return; }
-      setSavedWeeks(payload.weeks_count);
-      setOfferId((data as { id: string }).id);
-    }
+      return supabase.from('box_programming')
+        .insert({ ...payload, created_by: user?.id ?? null }).select('id');
+    });
+    setSaving(false);
+    if ('error' in result) { setSave((s) => saveFailed(s, result.error)); return; }
+    setSavedWeeks(payload.weeks_count);
+    setOfferId(result.id);
+    setSave(saveSucceeded(form));
   }
 
   // Éditeur de WOD partagé avec le Whiteboard, en contexte « programmation » :
@@ -1155,11 +1160,11 @@ function OfferEditor({ offer, publisherBoxId, onClose, onSaved }: {
   const weekWods = wods.filter((w) => w.week_number === week).sort((a, b) => a.day_of_week - b.day_of_week);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ax-overlay backdrop-blur-ax-glass p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ax-overlay backdrop-blur-ax-glass p-4" onClick={close}>
       <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-ax-panel shadow-ax-panel p-6" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-black text-ax-text">{offerId ? 'Modifier la programmation' : 'Nouvelle programmation'}</h3>
-          <button onClick={onClose} className="text-ax-text-muted hover:text-ax-text"><X size={18} /></button>
+          <button onClick={close} className="text-ax-text-muted hover:text-ax-text"><X size={18} /></button>
         </div>
 
         <div className="space-y-3 mb-4">
@@ -1236,7 +1241,12 @@ function OfferEditor({ offer, publisherBoxId, onClose, onSaved }: {
               })}
             </div>
           </fieldset>
-          {error && <p className="text-xs text-ax-danger">{error}</p>}
+          {save.error && <p className="text-xs text-ax-danger">{save.error}</p>}
+          {/* Toujours dans la page : un lecteur d'écran n'annonce que ce qui
+              change dans une zone déjà présente. Vide, elle ne prend pas de place. */}
+          <p role="status" className={saved ? 'flex items-center gap-1.5 text-xs text-ax-success' : 'sr-only'}>
+            {saved && <><Check size={14} aria-hidden /> Enregistré</>}
+          </p>
           <Button variant="ax-white" onClick={saveOffer} disabled={saving} className="w-full">
             {saving && <Loader2 size={15} className="animate-spin" />}
             {offerId ? 'Enregistrer' : 'Créer et ajouter des WOD'}
