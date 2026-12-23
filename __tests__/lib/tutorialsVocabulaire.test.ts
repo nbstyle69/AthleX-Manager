@@ -82,4 +82,10 @@ describe('vocabulaire de l’Aide', () => {
   ])('sans formule, pas de réservation : dit dans %s/%s', (l, f, phrase) => {
     expect(readFileSync(path.join(ROOT, l, f), 'utf8')).toContain(phrase);
   });
+
+  it('invitation de box à box : aucun envoi promis tant qu’il n’existe pas (FR et EN)', () => {
+    for (const l of ['fr', 'en']) for (const f of ['marketplace-publier-une-offre.mdx', 'marketplace-s-abonner-a-une-programmation.mdx']) {
+      expect(readFileSync(path.join(ROOT, l, f), 'utf8')).not.toMatch(/prévenu dans le Manager|t'arrive par e-mail|Refuser\*\* prévient|notified in the Manager|comes by email|lets the publishing box know/);
+    }
+  });
 });
