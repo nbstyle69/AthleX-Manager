@@ -138,7 +138,7 @@ describe('PATCH — réactivation', () => {
     expect(res._status).toBe(200);
     expect(res._data).toEqual({ ok: true, is_active: true });
     expect(journal).toEqual(['base.update:{"is_active":true}', 'stripe.promotionCodes.update:true']);
-    expect(mockPromoUpdate).toHaveBeenCalledWith('promo_1', { active: true }, { stripeAccount: 'acct_1' });
+    expect(mockPromoUpdate.mock.calls).toEqual([['promo_1', { active: true }, { stripeAccount: 'acct_1' }]]);
   });
 
   it('refus du plan par la base : aucun appel Stripe, message en clair, 409 PLAN_LIMITE', async () => {
@@ -196,7 +196,7 @@ describe('PATCH — désactivation', () => {
     expect(res._status).toBe(200);
     expect(res._data).toEqual({ ok: true, is_active: false });
     expect(journal).toEqual(['stripe.promotionCodes.update:false', 'base.update:{"is_active":false}']);
-    expect(mockPromoUpdate).toHaveBeenCalledWith('promo_1', { active: false }, { stripeAccount: 'acct_1' });
+    expect(mockPromoUpdate.mock.calls).toEqual([['promo_1', { active: false }, { stripeAccount: 'acct_1' }]]);
   });
 
   it('échec Stripe : aucune écriture en base, 502, journal sans donnée personnelle', async () => {
@@ -263,9 +263,14 @@ describe('POST — création', () => {
     ]);
     expect(promo.writes[0].values).toMatchObject({ code: 'BIENVENUE', is_active: true });
     expect(promo.writes[0].values).not.toHaveProperty('stripe_coupon_id');
-    expect(mockCouponCreate.mock.calls[0][1]).toEqual({ stripeAccount: 'acct_1', idempotencyKey: 'promo-coupon-pc-9' });
-    expect(mockPromoCreate.mock.calls[0][0]).toMatchObject({ coupon: 'co_1', code: 'BIENVENUE', active: true });
-    expect(mockPromoCreate.mock.calls[0][1]).toEqual({ stripeAccount: 'acct_1', idempotencyKey: 'promo-code-pc-9' });
+    expect(mockCouponCreate.mock.calls).toEqual([[
+      { name: 'BIENVENUE', duration: 'once', percent_off: 20 },
+      { stripeAccount: 'acct_1', idempotencyKey: 'promo-coupon-pc-9' },
+    ]]);
+    expect(mockPromoCreate.mock.calls).toEqual([[
+      { coupon: 'co_1', code: 'BIENVENUE', active: true },
+      { stripeAccount: 'acct_1', idempotencyKey: 'promo-code-pc-9' },
+    ]]);
   });
 
   it('refus du plan par la base : aucun appel Stripe, message en clair', async () => {
@@ -303,7 +308,7 @@ describe('POST — création', () => {
     const res: any = await post();
     expect(res._status).toBe(502);
     expect(journal).toEqual(['base.insert', 'stripe.coupons.create', 'stripe.promotionCodes.create', 'stripe.coupons.del', 'base.delete']);
-    expect(mockCouponDel).toHaveBeenCalledWith('co_1', { stripeAccount: 'acct_1' });
+    expect(mockCouponDel.mock.calls).toEqual([['co_1', {}, { stripeAccount: 'acct_1' }]]);
     expect(errSpy).toHaveBeenCalledWith('promo-codes POST : échec après l’écriture en base', expect.objectContaining({
       promo_id: 'pc-9', etape: 'promotion_code', coupon_retire: true, ligne_retiree: true,
     }));

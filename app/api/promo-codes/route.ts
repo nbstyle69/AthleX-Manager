@@ -229,7 +229,7 @@ export async function POST(req: NextRequest) {
       let couponRetire = couponId == null;
       if (couponId) {
         try {
-          await stripe.coupons.del(couponId, { stripeAccount });
+          await stripe.coupons.del(couponId, {}, { stripeAccount });
           couponRetire = true;
         } catch { /* journalisé ci-dessous */ }
       }

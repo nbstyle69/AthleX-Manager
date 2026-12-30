@@ -148,8 +148,10 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
       // Stripe alors qu'il aurait disparu de l'écran. Un coupon déjà absent
       // (`resource_missing`, suppression rejouée) vaut succès : c'est
       // l'idempotence d'un DELETE, où Stripe n'accepte pas de clé.
+      // Paramètres puis options : le SDK est positionnel. `{ stripeAccount }` en
+      // 2e argument viserait la plateforme, dont le 404 passerait pour un succès.
       try {
-        await stripe.coupons.del(promo.stripe_coupon_id, { stripeAccount });
+        await stripe.coupons.del(promo.stripe_coupon_id, {}, { stripeAccount });
       } catch (err: any) {
         if (err?.code !== 'resource_missing') {
           return NextResponse.json(
