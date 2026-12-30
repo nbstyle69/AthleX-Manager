@@ -396,7 +396,7 @@ describe('B6 — suppression d’un code promo', () => {
     setupPromo();
     const res: any = await call();
     expect(res._data).toEqual({ ok: true });
-    expect(mockCouponDel).toHaveBeenCalledWith('co_1', { stripeAccount: 'acct_1' });
+    expect(mockCouponDel).toHaveBeenCalledWith('co_1', {}, { stripeAccount: 'acct_1' });
     expect(chains.membership_promo_codes.delete).toHaveBeenCalledTimes(1);
   });
 
@@ -405,6 +405,8 @@ describe('B6 — suppression d’un code promo', () => {
     mockCouponDel.mockRejectedValue(Object.assign(new Error('No such coupon'), { code: 'resource_missing' }));
     const res: any = await call();
     expect(res._data).toEqual({ ok: true });
+    // Ne vaut succès que parce que l'appel visait le compte connecté.
+    expect(mockCouponDel.mock.calls).toEqual([['co_1', {}, { stripeAccount: 'acct_1' }]]);
     expect(chains.membership_promo_codes.delete).toHaveBeenCalledTimes(1);
   });
 });
